@@ -158,3 +158,16 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
 - Next action: stage 0 (read-only capability probes on reference data; no changes to any system).
+
+## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
+
+Environment: R 4.6.2; nlme 3.1.172; lme4 2.1.0; mmrm 0.3.19; glmmTMB 1.1.15.2; TMB 1.9.25; Matrix 1.7.6 (system).
+
+- **Host pitfall**: Matrix 1.8-0 (non-CRAN) made TMB random-effects models return NaN (even a plain RTMB toy). Matrix 1.7-6 fixes it. The package should run a startup self-test (`lmm_engines()`): tiny random-effect `glmmTMB` fit, report broken engine instead of failing deep inside a fit.
+- **Cross-engine equivalence confirmed** (mmrm::fev_data, REML logLik): UN -1715.0411 (mmrm = gls = glmmTMB us); CSH -1718.704 (gls = glmmTMB `cs`); ARH1 -1722.4865 (mmrm = gls = glmmTMB `hetar1`); AR1 -1777.9646 (mmrm = gls, glmmTMB `ar1` -1777.9644); DIAG_HET -1734.15 (gls = glmmTMB `diag`); VC -1786.77 (gls = glmmTMB `homdiag`); TOEPH -1718.378 (mmrm `toeph` = glmmTMB `toep`).
+- **Naming traps for the registry**: glmmTMB `cs` is HETEROGENEOUS (= CSH, not CS); glmmTMB `toep` is heterogeneous (= TOEPH); glmmTMB `ar1` is homogeneous; `diag` heterogeneous, `homdiag` homogeneous. The registry maps by mathematical definition, never by name.
+- **npar conventions differ**: mmrm logLik df = covariance parameters only (UN: 10); gls/glmmTMB df = fixed + covariance (UN: 19). Fit record must store `npar_cov` and `npar_fixed` separately and state which convention each criterion uses; REML AIC/BIC must be computed by ONE package rule, not taken from the engine.
+- mmrm 0.3.19 has no `ads`; supports us, toep, toeph, ar1, ar1h, ad, adh, cs, csh, sp_exp. nlme has no Toeplitz. lme4 is G-side only; mmrm is Gaussian marginal only.
+- glmmTMB convergence: false-convergence warnings on several visit-factor structures (UN, CS, AR1, TOEP, ARH1, DIAG_HET on fev_data) with logLik still equal to the other engines; `diag(Days | Subject)` and RI+AR1 on sleepstudy gave a non-positive-definite Hessian (logLik NA). Status must be derived from convergence + Hessian, not from "no error".
+- Harness lesson: glmmTMB structured-covariance fits on cbpp (cs/ar1/us) errored with "argument of length zero" inside the probe wrapper for an order-dependent reason, yet fit fine when called directly (cs logLik -84.95788, df 9). Fit engine must evaluate each fit in a clean, self-contained call (do.call with data object, no reliance on caller frame) — to be investigated at stage 4/5.
+- Data too thin for G-structure checks: lme4 cbpp `(0+period||herd)` and `(0+period|herd)` gave identical logLik (-81.755, 56 obs, convergence warnings) — choose a richer binary longitudinal set for stage 5 tests.
