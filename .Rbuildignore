@@ -1,0 +1,5 @@
+^docs$
+^\.git$
+^\.Rproj\.user$
+^.*\.Rproj$
+^\.Rhistory$

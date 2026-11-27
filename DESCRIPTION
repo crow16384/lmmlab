@@ -1,0 +1,17 @@
+Package: lmmlab
+Type: Package
+Title: Deterministic Model Selection for Longitudinal Mixed Models
+Version: 0.0.0.9000
+Authors@R: person("Vladimir", "Larchenko", email = "crow16384@gmail.com", role = c("aut", "cre"))
+Description: Guided, reproducible workflow for longitudinal linear and
+    generalized linear mixed models: data checks, variable roles, model
+    specification, comparison of covariance structures (G and R sides) across
+    'nlme', 'mmrm', 'lme4' and 'glmmTMB', deterministic selection, and
+    diagnostics. Console wizard plus a scripting API.
+License: GPL-3
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: stats, utils, nlme, ggplot2, cli
+Suggests: lme4, mmrm, glmmTMB, emmeans, DHARMa, Matrix, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.2
