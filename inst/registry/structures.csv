@@ -1,0 +1,17 @@
+id,name,kind,hetero,requires,equal_spacing,min_p,direct_super,refs,note
+VC,"Variance components (independent, equal variance)",ident,FALSE,none,FALSE,1,CS;DIAG_HET;AR1,Verbeke & Molenberghs (2000),theta = sigma
+DIAG_HET,"Diagonal, heterogeneous variances",ident,TRUE,visit_index,FALSE,2,CSH;ARH1,Verbeke & Molenberghs (2000),theta = sd_1..sd_p
+CS,Compound symmetry,cs,FALSE,visit_index,FALSE,2,CSH;TOEP,Pinheiro & Bates (2000); Verbeke & Molenberghs (2000),"theta = sigma, rho"
+CSH,"Compound symmetry, heterogeneous variances",cs,TRUE,visit_index,FALSE,2,TOEPH,Verbeke & Molenberghs (2000),"theta = sd_1..sd_p, rho"
+AR1,First-order autoregressive,ar1,FALSE,visit_index,TRUE,2,ARH1;TOEP;ARMA11;ANTE1,Pinheiro & Bates (2000); Verbeke & Molenberghs (2000),"theta = sigma, rho; corr = rho^|i-j| on the visit index"
+ARH1,"First-order autoregressive, heterogeneous variances",ar1,TRUE,visit_index,TRUE,2,TOEPH;ANTE1H,Verbeke & Molenberghs (2000),"theta = sd_1..sd_p, rho"
+TOEP,Toeplitz,toep,FALSE,visit_index,FALSE,3,TOEPH,Verbeke & Molenberghs (2000),"theta = sigma, rho_1..rho_{p-1}; corr = rho_|i-j|"
+TOEPH,"Toeplitz, heterogeneous variances",toep,TRUE,visit_index,FALSE,3,UN,Verbeke & Molenberghs (2000),"theta = sd_1..sd_p, rho_1..rho_{p-1}"
+ARMA11,"ARMA(1,1) correlation",arma,FALSE,visit_index,TRUE,3,TOEP,Pinheiro & Bates (2000),"theta = sigma, phi, theta; r(1) = (1+phi*th)(phi+th)/(1+2*phi*th+th^2), r(k) = phi^(k-1) r(1)"
+ANTE1,First-order ante-dependence,ante,FALSE,visit_index,FALSE,3,ANTE1H,"Gabriel (1962); Zimmerman, Nunez-Anton & El-Barmi (1998)","theta = sigma, rho_1..rho_{p-1}; corr[i,j] = prod of adjacent correlations rho_i..rho_{j-1}"
+ANTE1H,"First-order ante-dependence, heterogeneous variances",ante,TRUE,visit_index,FALSE,3,UN,"Gabriel (1962); Zimmerman, Nunez-Anton & El-Barmi (1998)","theta = sd_1..sd_p, rho_1..rho_{p-1}"
+UN,Unstructured,un,TRUE,visit_index,FALSE,2,,Jennrich & Schluchter (1986); Mallinckrodt et al. (2008),"theta = sd_1..sd_p, t_ij (i>j, lower.tri order) of a unit lower-triangular T; Corr = cov2cor(T T'); p(p+1)/2 parameters"
+SP_EXP,Exponential spatial correlation (continuous time),sp_exp,FALSE,time_coordinate,FALSE,2,,Pinheiro & Bates (2000),"theta = sigma, range; corr = exp(-|dt|/range)"
+SP_GAU,Gaussian spatial correlation (continuous time),sp_gau,FALSE,time_coordinate,FALSE,2,,Pinheiro & Bates (2000),"theta = sigma, range; corr = exp(-(dt/range)^2)"
+SP_SPH,Spherical spatial correlation (continuous time),sp_sph,FALSE,time_coordinate,FALSE,2,,Pinheiro & Bates (2000),"theta = sigma, range; corr = 1 - 1.5 u + 0.5 u^3 for u = dt/range < 1, else 0"
+SP_LIN,Linear spatial correlation (continuous time),sp_lin,FALSE,time_coordinate,FALSE,2,,Pinheiro & Bates (2000),"theta = sigma, range; corr = max(0, 1 - dt/range)"

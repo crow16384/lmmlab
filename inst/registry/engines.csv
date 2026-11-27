@@ -1,0 +1,50 @@
+id,engine,probe_engine,status,syntax,args,note
+UN,mmrm,mmrm,native,us(<visit> | <subject>),,
+TOEP,mmrm,mmrm,native,toep(<visit> | <subject>),,homogeneous variance
+TOEPH,mmrm,mmrm,native,toeph(<visit> | <subject>),,
+AR1,mmrm,mmrm,native,ar1(<visit> | <subject>),,
+ARH1,mmrm,mmrm,native,ar1h(<visit> | <subject>),,
+CS,mmrm,mmrm,native,cs(<visit> | <subject>),,homogeneous variance
+CSH,mmrm,mmrm,native,csh(<visit> | <subject>),,
+ANTE1,mmrm,mmrm,native,ad(<visit> | <subject>),,
+ANTE1H,mmrm,mmrm,native,adh(<visit> | <subject>),,
+SP_EXP,mmrm,mmrm,native,sp_exp(<time> | <subject>),,
+SP_GAU,mmrm,mmrm,native,sp_gau(<time> | <subject>),,
+VC,mmrm,mmrm,unsupported,,,not in mmrm::cov_types()
+DIAG_HET,mmrm,mmrm,unsupported,,,not in mmrm::cov_types()
+ARMA11,mmrm,mmrm,unsupported,,,not in mmrm::cov_types()
+SP_SPH,mmrm,mmrm,unsupported,,,not in mmrm::cov_types()
+SP_LIN,mmrm,mmrm,unsupported,,,not in mmrm::cov_types()
+UN,nlme,nlme_gls,emulated,"gls(correlation = corSymm(form = ~ <index> | <subject>), weights = varIdent(form = ~ 1 | <visit>))",,
+VC,nlme,nlme_gls,native,gls(),,
+DIAG_HET,nlme,nlme_gls,native,gls(weights = varIdent(form = ~ 1 | <visit>)),,
+CS,nlme,nlme_gls,native,gls(correlation = corCompSymm(form = ~ <index> | <subject>)),,
+CSH,nlme,nlme_gls,emulated,"gls(correlation = corCompSymm(form = ~ <index> | <subject>), weights = varIdent(form = ~ 1 | <visit>))",,
+AR1,nlme,nlme_gls,native,gls(correlation = corAR1(form = ~ <index> | <subject>)),,
+ARH1,nlme,nlme_gls,emulated,"gls(correlation = corAR1(form = ~ <index> | <subject>), weights = varIdent(form = ~ 1 | <visit>))",,
+ARMA11,nlme,nlme_gls,native,"gls(correlation = corARMA(form = ~ <index> | <subject>, p = 1, q = 1))",,
+SP_EXP,nlme,nlme_gls,native,gls(correlation = corExp(form = ~ <time> | <subject>)),,
+SP_GAU,nlme,nlme_gls,native,gls(correlation = corGaus(form = ~ <time> | <subject>)),,
+SP_SPH,nlme,nlme_gls,native,gls(correlation = corSpher(form = ~ <time> | <subject>)),,
+SP_LIN,nlme,nlme_gls,native,gls(correlation = corLin(form = ~ <time> | <subject>)),,
+TOEP,nlme,nlme_gls,unsupported,,,no Toeplitz corStruct class in nlme
+TOEPH,nlme,nlme_gls,unsupported,,,no Toeplitz corStruct class in nlme
+ANTE1,nlme,nlme_gls,unsupported,,,no ante-dependence corStruct class in nlme
+ANTE1H,nlme,nlme_gls,unsupported,,,no ante-dependence corStruct class in nlme
+UN,glmmTMB,glmmTMB,native,us(0 + <visit> | <subject>),dispformula = ~ 0,
+CS,glmmTMB,glmmTMB,native,homcs(0 + <visit> | <subject>),dispformula = ~ 0,homogeneous; glmmTMB `cs` is heterogeneous
+CSH,glmmTMB,glmmTMB,native,cs(0 + <visit> | <subject>),dispformula = ~ 0,glmmTMB `cs` is heterogeneous
+AR1,glmmTMB,glmmTMB,native,ar1(0 + <visit> | <subject>),dispformula = ~ 0,homogeneous
+ARH1,glmmTMB,glmmTMB,native,hetar1(0 + <visit> | <subject>),dispformula = ~ 0,
+TOEP,glmmTMB,glmmTMB,native,homtoep(0 + <visit> | <subject>),dispformula = ~ 0,homogeneous; glmmTMB `toep` is heterogeneous
+TOEPH,glmmTMB,glmmTMB,native,toep(0 + <visit> | <subject>),dispformula = ~ 0,glmmTMB `toep` is heterogeneous
+DIAG_HET,glmmTMB,glmmTMB,native,diag(0 + <visit> | <subject>),dispformula = ~ 0,
+VC,glmmTMB,glmmTMB,native,homdiag(0 + <visit> | <subject>),dispformula = ~ 0,
+SP_EXP,glmmTMB,glmmTMB,native,exp(0 + <times> | <subject>),dispformula = ~ 0,<times> must be a glmmTMB::numFactor(<time>) column
+SP_GAU,glmmTMB,glmmTMB,native,gau(0 + <times> | <subject>),dispformula = ~ 0,<times> must be a glmmTMB::numFactor(<time>) column
+ANTE1,glmmTMB,glmmTMB,unsupported,,,not in glmmTMB covariance structures
+ANTE1H,glmmTMB,glmmTMB,unsupported,,,not in glmmTMB covariance structures
+ARMA11,glmmTMB,glmmTMB,unsupported,,,not in glmmTMB covariance structures
+SP_SPH,glmmTMB,glmmTMB,unsupported,,,not in glmmTMB covariance structures
+SP_LIN,glmmTMB,glmmTMB,unsupported,,,not in glmmTMB covariance structures
+*,lme4,lme4,unsupported,,,lme4 has no residual (R-side) covariance structure; G-side only

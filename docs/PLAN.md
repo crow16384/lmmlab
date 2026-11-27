@@ -1,7 +1,7 @@
 # lmmlab — design and roadmap
 
 Working name: `lmmlab`. Designed from scratch; no code or conventions inherited from other packages.
-Status: planning (stage 0 not started). Decisions below are owner-approved unless marked OPEN.
+Status: stages 0-1 done and audited; stage 2 (structure registry) rebuilt after the audit (section 12). Decisions below are owner-approved unless marked OPEN.
 
 ## 0. Goal
 
@@ -157,7 +157,8 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 0 (read-only capability probes on reference data; no changes to any system).
+- Next action: stage 3 (model spec and families; formula builder from roles; one spec prints code for every engine).
+- OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
 
@@ -167,9 +168,11 @@ Environment: R 4.6.2; nlme 3.1.172; lme4 2.1.0; mmrm 0.3.19; glmmTMB 1.1.15.2; T
 - **Cross-engine equivalence confirmed** (mmrm::fev_data, REML logLik): UN -1715.0411 (mmrm = gls = glmmTMB us); CSH -1718.704 (gls = glmmTMB `cs`); ARH1 -1722.4865 (mmrm = gls = glmmTMB `hetar1`); AR1 -1777.9646 (mmrm = gls, glmmTMB `ar1` -1777.9644); DIAG_HET -1734.15 (gls = glmmTMB `diag`); VC -1786.77 (gls = glmmTMB `homdiag`); TOEPH -1718.378 (mmrm `toeph` = glmmTMB `toep`).
 - **Naming traps for the registry**: glmmTMB `cs` is HETEROGENEOUS (= CSH, not CS); glmmTMB `toep` is heterogeneous (= TOEPH); glmmTMB `ar1` is homogeneous; `diag` heterogeneous, `homdiag` homogeneous. The registry maps by mathematical definition, never by name.
 - **npar conventions differ**: mmrm logLik df = covariance parameters only (UN: 10); gls/glmmTMB df = fixed + covariance (UN: 19). Fit record must store `npar_cov` and `npar_fixed` separately and state which convention each criterion uses; REML AIC/BIC must be computed by ONE package rule, not taken from the engine.
-- mmrm 0.3.19 has no `ads`; supports us, toep, toeph, ar1, ar1h, ad, adh, cs, csh, sp_exp. nlme has no Toeplitz. lme4 is G-side only; mmrm is Gaussian marginal only.
+- mmrm 0.3.19 supports us, toep, toeph, ar1, ar1h, ad, adh, cs, csh, sp_exp, sp_gau (`mmrm::cov_types()`); no vc/diag/arma/sp_sph/sp_lin. mmrm `toep` is HOMOGENEOUS (4 parameters at p = 4), `toeph` heterogeneous (7). nlme exports no Toeplitz or ante-dependence corStruct class (there is no `corAutoRegressive`). glmmTMB has homogeneous `homcs`, `homtoep` and spatial `exp`/`gau`/`ou`/`mat` besides `cs`/`toep`/`ar1`/`hetar1`/`diag`/`homdiag`/`us`. lme4 is G-side only; mmrm is Gaussian marginal only.
 - glmmTMB convergence: false-convergence warnings on several visit-factor structures (UN, CS, AR1, TOEP, ARH1, DIAG_HET on fev_data) with logLik still equal to the other engines; `diag(Days | Subject)` and RI+AR1 on sleepstudy gave a non-positive-definite Hessian (logLik NA). Status must be derived from convergence + Hessian, not from "no error".
-- Harness lesson: glmmTMB structured-covariance fits on cbpp (cs/ar1/us) errored with "argument of length zero" inside the probe wrapper for an order-dependent reason, yet fit fine when called directly (cs logLik -84.95788, df 9). Fit engine must evaluate each fit in a clean, self-contained call (do.call with data object, no reliance on caller frame) — to be investigated at stage 4/5.
+- Harness lesson (corrected at the stage-2 audit): the glmmTMB cbpp cells (cs/ar1/us) failed with "argument of length zero" because the probe passed an lme4 `glmerControl()` object to `glmmTMB()`; it was a probe bug, not an order-dependent engine effect. Without it: cs logLik -84.95788 (pdHess TRUE), ar1 -87.32824, us not identifiable on 15 herds (pdHess FALSE, logLik NA). Rule: never pass one engine's control object to another; every fit is a self-contained call.
+- Probe status now carries a `converged` flag per engine (glmmTMB: pdHess and optimizer code; lme4: no convergence messages and not singular; mmrm: optimizer code) and the status `nonconverged`. 15 of 86 cells are flagged; 8 are glmmTMB gaussian R-side fits on fev_data (`false convergence (8)`) whose logLik nevertheless equals mmrm/gls.
+- Structure labels in the capability matrix are MATHEMATICAL names (glmmTMB `cs` is stored as CSH, `toep` as TOEPH). The earlier "sleepstudy glmmTMB RI -897.04 vs lme4 -893.23" gap is ML vs REML (glmmTMB ML -897.0393 = lmer ML -897.0393; lmer REML -893.2325), not an engine difference.
 - Data too thin for G-structure checks: lme4 cbpp `(0+period||herd)` and `(0+period|herd)` gave identical logLik (-81.755, 56 obs, convergence warnings) — choose a richer binary longitudinal set for stage 5 tests.
 
 ## 11. Stage 1 status (data, roles, validators) — DONE
@@ -183,3 +186,29 @@ Implemented (base R only; Imports used: stats, utils, tools):
 - `lmm_response_type()`: binary / integer_nonneg (poisson, nbinom2, gaussian; user choice required) / proportion (beta) / positive_continuous (gaussian, Gamma) / continuous; non-finite values are check C003, not a type.
 - Design decisions: R-level checks never mutate data; visit order = factor levels, or radix-sorted unique values for character; continuous-time levels are used for patterns only when <= 30 distinct values.
 - Tests: 89 expectations in 20 tests green (`testthat::test_local`), no R CMD check run (build-on-command).
+
+## 12. Stage 2 status (covariance-structure registry) — DONE, rebuilt after an audit
+
+An independent audit of stages 0-2 found defects in the first stage-2 draft and in the stage-0 probe; the draft was replaced, not patched.
+
+Defects found (each reproduced by a live probe, then fixed):
+- **UN was wrong**: the registry gave 1 + p(p-1)/2 parameters (7 at p = 4), i.e. a homogeneous-variance correlation model; unstructured is p(p+1)/2 (10), as in mmrm `us` and gls `corSymm + varIdent`. The UN builder also normalised the Cholesky factor by columns instead of rows.
+- **mmrm `toep` is homogeneous** (4 parameters) and native; the draft called it heterogeneous and "not available". mmrm also has `sp_gau`.
+- A note claimed nlme has `corAutoRegressive`; no such class exists (nlme has no Toeplitz or ante-dependence class).
+- glmmTMB has homogeneous `homcs` / `homtoep` and spatial `exp` / `gau`; the draft mapped math CS / TOEP onto the heterogeneous `cs` / `toep` as an "emulation", which fits a different model.
+- Tests were partly tautological (builder round-trip through itself). The unresolved "order-dependent glmmTMB error" of stage 0 was a probe bug (an lme4 `glmerControl` object passed to `glmmTMB`).
+- Unverifiable citations were removed; only references that are certain remain.
+
+Design (R/cov.R, R/registry.R, inst/registry/*.csv):
+- A structure is a correlation **kind** (ident, cs, ar1, toep, arma, ante, un, sp_exp/gau/sph/lin) x a heterogeneity flag; parameter count and builder derive from the same kind. theta = c(sd part, correlation part): one sigma when homogeneous, p sds when heterogeneous. UN: T unit lower-triangular filled in `lower.tri()` order, Corr = cov2cor(T T').
+- 16 structures: VC, DIAG_HET, CS, CSH, AR1, ARH1, TOEP, TOEPH, ARMA11, ANTE1, ANTE1H, UN, SP_EXP, SP_GAU, SP_SPH, SP_LIN. `min_p`, `requires` (none / visit_index / time_coordinate) and `equal_spacing` are data. Index-based structures use the visit index only; spatial ones use time coordinates.
+- Nesting = direct edges in the CSV, transitive closure computed in code, each edge verified numerically (a sub-structure matrix is reproduced by the super-structure).
+- `inst/registry/engines.csv`: one row per structure x engine (4 engines; lme4 by wildcard), status native / emulated / unsupported / unprobed, executable syntax with placeholders (`<visit>`, `<subject>`, `<index>`, `<time>`, `<times>`), extra arguments. Latent-G use of visit structures (GLMM) is NOT registered: the cbpp probe cells were unusable (see section 10), so it is decided at stage 3/5 with richer GLMM data.
+- API: `lmm_cov_list()`, `lmm_cov(id)`, `lmm_cov_npar()`, `lmm_cov_matrix()`, `lmm_cov_start()` (deterministic admissible start values), `lmm_cov_nested_in()`.
+
+Verification:
+- `test-cov-registry.R` (546 expectations): table integrity, closure, numeric nesting, npar = theta length at p = 2..6, hand-computed closed forms, UN round-trip of planted positive-definite matrices, identity with `nlme::corMatrix` (AR1, CS, ARMA11, exp/gau/spher/lin on unequal spacing) to 1e-12, classed errors. Mutation-checked: re-introducing the old UN bugs and an ARMA sign error makes the suite fail.
+- `test-registry-capability.R` (287): registry <-> capability matrix reconciled in both directions.
+- `test-registry-engines.R` (92, opt-in: `LMMLAB_ENGINE_TESTS=1`, a few minutes): the syntax stored in the registry is executed on `mmrm::fev_data` in mmrm, nlme::gls and glmmTMB: all 34 cells fit; covariance-parameter counts equal the registry in all 34; REML logLik agrees across engines for 11 structures (1e-6 relative); mmrm fitted matrices lie in the registry family; glmmTMB `cs`/`toep` heterogeneous and `homcs`/`homtoep` homogeneous confirmed.
+- Probe rerun: 86 cells (was 68), `converged` flag added; 15 flagged `nonconverged` (8 are glmmTMB gaussian R-side fits whose logLik still equals mmrm/gls).
+
