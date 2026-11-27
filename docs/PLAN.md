@@ -182,4 +182,4 @@ Implemented (base R only; Imports used: stats, utils, tools):
 - Profile: obs per subject, per-level counts, subject classes (complete / monotone_dropout / late_entry / intermittent / no_observations), visit-pattern table (X/. strings, sorted n desc then pattern), equal-spacing flag on the global observed time grid, response NA count. Invariant to row order (tested).
 - `lmm_response_type()`: binary / integer_nonneg (poisson, nbinom2, gaussian; user choice required) / proportion (beta) / positive_continuous (gaussian, Gamma) / continuous; non-finite values are check C003, not a type.
 - Design decisions: R-level checks never mutate data; visit order = factor levels, or radix-sorted unique values for character; continuous-time levels are used for patterns only when <= 30 distinct values.
-- Tests: 97 expectations green (`testthat::test_local`), no R CMD check run (build-on-command).
+- Tests: 89 expectations in 20 tests green (`testthat::test_local`), no R CMD check run (build-on-command).
