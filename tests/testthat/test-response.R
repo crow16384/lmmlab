@@ -1,0 +1,16 @@
+test_that("response types and family proposals", {
+  expect_identical(lmm_response_type(c(0, 1, 1, 0, NA))$type, "binary")
+  expect_identical(lmm_response_type(c(TRUE, FALSE))$type, "binary")
+  expect_identical(lmm_response_type(factor(c("no", "yes", "no")))$type, "binary")
+  r <- lmm_response_type(c(0, 3, 7, 2, 11))
+  expect_identical(r$type, "integer_nonneg")
+  expect_true(r$needs_user_choice)
+  expect_identical(r$family_candidates, c("poisson", "nbinom2", "gaussian"))
+  expect_identical(lmm_response_type(c(0.2, 0.5, 0.9))$type, "proportion")
+  expect_identical(lmm_response_type(c(1.5, 2.2, 9.1))$type, "positive_continuous")
+  g <- lmm_response_type(c(-1.5, 2.2, 0))
+  expect_identical(g$type, "continuous"); expect_identical(g$family_candidates, "gaussian")
+  expect_identical(lmm_response_type(factor(letters[1:4]))$type, "unsupported")
+  expect_identical(lmm_response_type(c(2.5, Inf))$type, "positive_continuous")   # Inf is check C003, not a type
+  expect_identical(lmm_response_type(NA_real_)$type, "empty")
+})

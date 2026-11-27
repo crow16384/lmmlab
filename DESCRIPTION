@@ -11,7 +11,7 @@ Description: Guided, reproducible workflow for longitudinal linear and
 License: GPL-3
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: stats, utils, nlme, ggplot2, cli
+Imports: stats, utils, tools, nlme, ggplot2, cli
 Suggests: lme4, mmrm, glmmTMB, emmeans, DHARMa, Matrix, testthat (>= 3.0.0)
 Config/testthat/edition: 3
-RoxygenNote: 7.3.2
+Config/roxygen2/version: 8.1.1

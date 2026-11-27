@@ -171,3 +171,15 @@ Environment: R 4.6.2; nlme 3.1.172; lme4 2.1.0; mmrm 0.3.19; glmmTMB 1.1.15.2; T
 - glmmTMB convergence: false-convergence warnings on several visit-factor structures (UN, CS, AR1, TOEP, ARH1, DIAG_HET on fev_data) with logLik still equal to the other engines; `diag(Days | Subject)` and RI+AR1 on sleepstudy gave a non-positive-definite Hessian (logLik NA). Status must be derived from convergence + Hessian, not from "no error".
 - Harness lesson: glmmTMB structured-covariance fits on cbpp (cs/ar1/us) errored with "argument of length zero" inside the probe wrapper for an order-dependent reason, yet fit fine when called directly (cs logLik -84.95788, df 9). Fit engine must evaluate each fit in a clean, self-contained call (do.call with data object, no reliance on caller frame) — to be investigated at stage 4/5.
 - Data too thin for G-structure checks: lme4 cbpp `(0+period||herd)` and `(0+period|herd)` gave identical logLik (-81.755, 56 obs, convergence warnings) — choose a richer binary longitudinal set for stage 5 tests.
+
+## 11. Stage 1 status (data, roles, validators) — DONE
+
+Implemented (base R only; Imports used: stats, utils, tools):
+- `lmm_data()` -> `lmm_data` (data untouched, column info, md5 content hash, data-level issues D001-D007).
+- `lmm_roles(x, ...)` / `lmm_propose_roles(x)` -> `lmm_study` = data + roles + profile + response type + issues. `lmm_roles` on an existing study updates only the named roles (`NULL` clears). `time_cont`/`time_cat` may share one column; any other double assignment is R005.
+- Proposal is rule-based and conservative: exact lower-case name patterns by priority, type checks, `group` must be constant within subject; unmatched roles stay unset, remaining columns are listed as `covariate_candidates` (never auto-assigned).
+- Issue catalogue (`.issue_catalog()`): D001-D007, R001-R012, C001-C010; severities error/warning/note; blocking set = D001, R001-R008, R011 (profile and C-checks are skipped when blocked). Tests enforce two-way reconciliation: every catalogue code is emitted by a planted-defect scenario and every emitted code is in the catalogue.
+- Profile: obs per subject, per-level counts, subject classes (complete / monotone_dropout / late_entry / intermittent / no_observations), visit-pattern table (X/. strings, sorted n desc then pattern), equal-spacing flag on the global observed time grid, response NA count. Invariant to row order (tested).
+- `lmm_response_type()`: binary / integer_nonneg (poisson, nbinom2, gaussian; user choice required) / proportion (beta) / positive_continuous (gaussian, Gamma) / continuous; non-finite values are check C003, not a type.
+- Design decisions: R-level checks never mutate data; visit order = factor levels, or radix-sorted unique values for character; continuous-time levels are used for patterns only when <= 30 distinct values.
+- Tests: 97 expectations green (`testthat::test_local`), no R CMD check run (build-on-command).
