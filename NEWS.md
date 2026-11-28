@@ -18,7 +18,8 @@ First complete version of the package.
 * Diagnostics: `lmm_diagnose()` for Gaussian models (covariance against empirical, variogram,
   autocorrelation, random effects, influence by leaving one subject out) and for non-Gaussian models
   (simulation-based quantile residuals with a seed from the specification hash, tests of uniformity,
-  outliers, dispersion and zeros, calibration, binned residuals); `lmm_plot()` with one set of plots for
+  outliers, dispersion and zeros, a conditional Pearson dispersion ratio for counts, calibration, binned
+  residuals); `lmm_plot()` with one set of plots for
   Gaussian and another for non-Gaussian models, one theme, `theme_lmmlab()`.
 * Interface: `lmm_wizard()` with three prompt back ends (console, scripted, preset), sessions with a
   replayable journal (`lmm_session()`, `lmm_session_save()`, `lmm_session_load()`), `lmm_session_script()`.

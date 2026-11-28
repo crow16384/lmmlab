@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: none planned. Open points: section 21 (conditional dispersion ratio, axis labels of the profile plot).
+- Next action: none planned. Open: section 21 points are closed by section 22; build/check on request.
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -431,4 +431,14 @@ Open points:
 
 ### Build and check (run on request)
 `R CMD build` (installs the package, renders the four vignettes: 68 s, tarball 925 kB) and `R CMD check` with tests and plot snapshots (`NOT_CRAN=true`, 3 min): **Status: OK**, no error, warning or note. The first run had two notes, both fixed: `NEWS.md` needs a heading with the version, and `density` of `after_stat(density)` is declared with `utils::globalVariables()`. The rendered vignettes contain no error or warning output and the number of figures equals the number of plot calls in each. Build and check ran in a scratch directory; the repository holds no build artifacts.
+
+## 22. Follow-up: conditional dispersion check and axis labels — DONE
+
+Owner decisions: add a sharper dispersion check; name the variables on generic axis labels.
+
+`conditional_dispersion` (fifth row of the non-Gaussian `tests`): Pearson chi-square of the engine's Pearson residuals (random effects at their predictions) over the residual degrees of freedom `n - fixed - covariance parameters`, referred to chisq(rdf) in the upper tail; count families only (Poisson, negative binomial), because only there the variance has no free scale; `NA` and a note for the others. It is one-sided and conservative: probe over 40 simulated data sets per case (40 subjects x 6 visits, random intercept) gave a ratio of 0.84 (sd 0.09) for correct Poisson and negative binomial models, so a two-sided test rejected 45% of correct models and was dropped; the upper tail rejected none at 5%; for negative binomial data fitted as Poisson the ratio was 3.6 (sd 0.53). On the real example (`MASS::epil`, Poisson) the ratio is 1.58 (p 4e-8) where the simulation check gives 1.46 (p 0.10); the negative binomial fit gives 0.77. lme4 and glmmTMB give the same ratio. The `dispersion` plot subtitle carries the conditional ratio for counts.
+
+Axis labels: `profiles`, `resid_visit`, `q_visit` and `obs_pred` use the names of the response and time variables of the model (the visit factor when the model has one) instead of "Response", "Time", "Visit", "Fitted value".
+
+Verification: `test-diagnose-glmm.R` 305 expectations (helper unit tests, by-hand recomputation of the Poisson statistic and the residual df, scope (binary and Gamma give `NA`), correct models over five seeds stay in the band (ratio 0.6-1.1, p > 0.05), negative binomial data as Poisson give a ratio over 2 and over 3 times the correct one, sharper than the simulation check on the same fit, engine agreement, print, plot subtitle, axis labels for Gaussian, visit-factor and non-Gaussian models); the `glmm-dispersion` snapshot was updated (subtitle) and is stable over two runs; 13 mutations applied and caught. Documents re-run (README, four vignettes, examples): no error. Build and check were not repeated.
 

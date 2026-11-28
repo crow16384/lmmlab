@@ -67,11 +67,19 @@
 #' `re = "fitted"` the estimated ones are kept. `residuals` carries the randomised quantile
 #' residuals (uniform on (0, 1) under a correct model; `quantile`, and `quantile_z` on the normal
 #' scale), the simulated population-level mean (`pred_pop`) and the engine's conditional and Pearson
-#' residuals. `tests` has four rows: `uniformity` (Kolmogorov-Smirnov distance of the quantile
+#' residuals. `tests` has five rows: `uniformity` (Kolmogorov-Smirnov distance of the quantile
 #' residuals from the uniform distribution), `outliers` (observations beyond every simulated value;
 #' binomial test against the rate expected from the number of simulations), `dispersion` (observed
-#' against simulated sum of squared standardised deviations, two-sided simulation p-value) and
-#' `zeros` (observed against simulated number of zeros, count families only). `calibration` compares
+#' against simulated sum of squared standardised deviations, two-sided simulation p-value), `zeros`
+#' (observed against simulated number of zeros, count families only) and `conditional_dispersion`
+#' (Pearson chi-square over the residual degrees of freedom, `n` minus fixed minus covariance
+#' parameters, with the random effects at their predictions; count families only). The simulation check
+#' `dispersion` draws new random effects, which already spread the simulated data, and detects
+#' overdispersion weakly; `conditional_dispersion` is sharper. It is one-sided (overdispersion) and
+#' conservative: the predicted random effects absorb part of the variation, so for a correct model the
+#' ratio lies below 1 (0.84 on average in simulated Poisson counts of 40 subjects with six visits and
+#' a random intercept), and the
+#' lower tail says nothing about underdispersion. `calibration` compares
 #' the observed mean with the simulated mean in ten equal-count bins; `binned` holds binned
 #' residuals with 2-standard-error bounds (binomial); `qbins` holds quartiles of the quantile
 #' residuals by predicted-mean bin. `missing`, `boundary`, `ranef` and `influence` are shared with
@@ -189,12 +197,14 @@ print.lmm_diagnosis <- function(x, ...) {
   sm <- x$sim; t <- x$tests
   cat(sprintf("\nSimulation-based residual checks (%d simulated data sets, %s random effects, seed %d from the specification hash)\n",
               sm$nsim, if (identical(sm$re, "new")) "new" else "estimated", sm$seed))
-  cat(sprintf("  %-12s %10s  %-8s %s\n", "test", "statistic", "p-value", "reading"))
+  cat(sprintf("  %-22s %10s  %-8s %s\n", "test", "statistic", "p-value", "reading"))
   rd <- c(uniformity = "quantile residuals are uniform under a correct model",
           outliers = t$note[t$test == "outliers"],
           dispersion = "above 1: more spread than the model produces; below 1: less",
-          zeros = t$note[t$test == "zeros"])
-  cat(sprintf("  %-12s %10s  %-8s %s\n", t$test, ifelse(is.na(t$statistic), "-", sprintf("%.3f", t$statistic)), .fmt_p(t$p.value), rd[t$test]), sep = "")
+          zeros = t$note[t$test == "zeros"],
+          conditional_dispersion = if (is.na(t$statistic[t$test == "conditional_dispersion"])) "only for count families"
+                                   else "Pearson chi-square / residual df at the predicted random effects; above 1 = overdispersed (one-sided)")
+  cat(sprintf("  %-22s %10s  %-8s %s\n", t$test, ifelse(is.na(t$statistic), "-", sprintf("%.3f", t$statistic)), .fmt_p(t$p.value), rd[t$test]), sep = "")
   flag <- t$test[!is.na(t$p.value) & t$p.value < 0.01]
   cat(if (length(flag)) sprintf("  p < 0.01: %s\n", paste(flag, collapse = ", ")) else "  no check below 0.01\n")
   cal <- x$calibration

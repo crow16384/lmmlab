@@ -79,7 +79,7 @@ theme_lmmlab <- function(base_size = 11) {
     ggplot2::geom_hline(yintercept = 0, colour = "grey40") +
     ggplot2::geom_boxplot(fill = "grey92", colour = .col_point, outlier.alpha = 0.5) +
     ggplot2::labs(title = "Standardised residuals by visit", subtitle = .wrap("Marginal residual divided by the model standard deviation of its observation"),
-                  x = if (all(is.na(r$visit))) "Time" else "Visit", y = "Pearson residual", caption = .cap(d)) +
+                  x = .time_name(d), y = "Pearson residual", caption = .cap(d)) +
     theme_lmmlab()
 }
 
@@ -140,8 +140,16 @@ theme_lmmlab <- function(base_size = 11) {
     ggplot2::geom_abline(intercept = 0, slope = 1, colour = .col_model) +
     ggplot2::geom_point(alpha = 0.45, colour = .col_point) +
     ggplot2::labs(title = "Observed against fitted", subtitle = "Fitted: population-level mean (random effects at zero)",
-                  x = "Fitted value", y = "Observed value", caption = .cap(d)) +
+                  x = paste("Fitted", .resp_name(d)), y = paste("Observed", .resp_name(d)), caption = .cap(d)) +
     theme_lmmlab()
+}
+
+# Names of the response and of the time variable for axis labels
+.resp_name <- function(d) { v <- d$fit$spec$roles$response; if (is.null(v) || is.na(v)) "Response" else v }
+.time_name <- function(d) {
+  tm <- d$fit$spec$time
+  v <- if (!is.null(tm$cat_var) && !is.na(tm$cat_var) && !all(is.na(d$residuals$visit))) tm$cat_var else tm$cont_var
+  if (is.null(v) || is.na(v)) "Time" else v
 }
 
 .p_profiles <- function(d) {
@@ -154,8 +162,8 @@ theme_lmmlab <- function(base_size = 11) {
     ggplot2::geom_line(data = m, ggplot2::aes(y = .data$fitted, colour = "model mean"), linewidth = 1) +
     ggplot2::geom_point(data = m, ggplot2::aes(y = .data$observed, colour = "observed mean"), size = 2) +
     ggplot2::scale_colour_manual(values = c(`model mean` = .col_model, `observed mean` = .col_point), name = NULL) +
-    ggplot2::labs(title = "Individual profiles with observed and model means", x = if (all(is.na(r$visit))) "Time" else "Visit",
-                  y = "Response", caption = .cap(d)) +
+    ggplot2::labs(title = "Individual profiles with observed and model means", x = .time_name(d),
+                  y = .resp_name(d), caption = .cap(d)) +
     theme_lmmlab()
   if (!all(is.na(r$visit))) {
     ax <- unique(r[, c("time", "visit")]); ax <- ax[order(ax$time), ]
@@ -352,7 +360,7 @@ theme_lmmlab <- function(base_size = 11) {
     ggplot2::geom_boxplot(fill = "grey92", colour = .col_point, outlier.alpha = 0.5) +
     ggplot2::scale_y_continuous(limits = c(0, 1)) +
     ggplot2::labs(title = "Quantile residuals by visit", subtitle = "Median 0.5 and quartiles 0.25 / 0.75 at every visit under a correct model",
-                  x = if (all(is.na(r$visit))) "Time" else "Visit", y = "Quantile residual", caption = .cap(d)) +
+                  x = .time_name(d), y = "Quantile residual", caption = .cap(d)) +
     theme_lmmlab()
 }
 
@@ -385,14 +393,15 @@ theme_lmmlab <- function(base_size = 11) {
 }
 
 .p_dispersion <- function(d) {
-  t <- .tst(d, "dispersion"); ds <- d$sim$dispersion
+  t <- .tst(d, "dispersion"); ds <- d$sim$dispersion; cd <- .tst(d, "conditional_dispersion")
+  extra <- if (is.na(cd$statistic)) "" else sprintf(" Conditional Pearson ratio %.2f, p %s (one-sided).", cd$statistic, format.pval(cd$p.value, digits = 2, eps = 1e-4))
   a <- data.frame(stat = ds$simulated)
   ggplot2::ggplot(a, ggplot2::aes(.data$stat)) +
     ggplot2::geom_histogram(bins = 30L, fill = .col_point, colour = "white", alpha = 0.8) +
     ggplot2::geom_vline(xintercept = ds$observed, colour = .col_model, linewidth = 1) +
     ggplot2::labs(title = "Dispersion check",
-                  subtitle = .wrap(sprintf("Orange: observed. Dispersion ratio %.2f (above 1: overdispersed), simulation p %s. %s.", t$statistic,
-                                           format.pval(t$p.value, digits = 2, eps = 1e-4), .sim_sub(d))),
+                  subtitle = .wrap(paste0(sprintf("Orange: observed. Dispersion ratio %.2f (above 1: overdispersed), simulation p %s. %s.", t$statistic,
+                                           format.pval(t$p.value, digits = 2, eps = 1e-4), .sim_sub(d)), extra)),
                   x = "Sum of squared standardised deviations", y = "Simulated data sets", caption = .cap(d)) +
     theme_lmmlab()
 }

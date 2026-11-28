@@ -77,17 +77,22 @@
   fam <- fit$family
   counts <- fam %in% c("poisson", "nbinom2")
   z_obs <- sum(y == 0); z_sim <- colSums(S == 0)
+  # conditional Pearson dispersion (count families, whose variance has no free scale): Pearson chi-square over the
+  # residual degrees of freedom, with the random effects at their predictions; one-sided, overdispersion only
+  pr <- lmm_residuals(fit, "pearson")$residual
+  pe <- .pearson_dispersion(pr, n - fit$npar_fixed - fit$npar_cov, counts)
   ks <- suppressWarnings(stats::ks.test(u, "punif", exact = FALSE))
   n_out <- sum(hi == 0 | lo == 1)
   ot <- stats::binom.test(n_out, n, p = 2 / (nsim + 1))
   tests <- data.frame(
-    test = c("uniformity", "outliers", "dispersion", "zeros"),
-    statistic = c(unname(ks$statistic), n_out / n, T_obs / mean(T_sim), if (counts) z_obs / max(mean(z_sim), 1e-12) else NA_real_),
-    p.value = c(ks$p.value, ot$p.value, .two_sided(T_obs, T_sim), if (counts) .two_sided(z_obs, z_sim) else NA_real_),
+    test = c("uniformity", "outliers", "dispersion", "zeros", "conditional_dispersion"),
+    statistic = c(unname(ks$statistic), n_out / n, T_obs / mean(T_sim), if (counts) z_obs / max(mean(z_sim), 1e-12) else NA_real_, pe$ratio),
+    p.value = c(ks$p.value, ot$p.value, .two_sided(T_obs, T_sim), if (counts) .two_sided(z_obs, z_sim) else NA_real_, pe$p),
     note = c("Kolmogorov-Smirnov distance of the quantile residuals from the uniform distribution",
              sprintf("%d of %d observations outside every simulated value (about %.2f expected)", n_out, n, n * 2 / (nsim + 1)),
              "observed / mean simulated sum of squared standardised deviations; above 1 = overdispersed",
-             if (counts) sprintf("observed %d zeros; simulated mean %.1f", z_obs, mean(z_sim)) else "only for count families"),
+             if (counts) sprintf("observed %d zeros; simulated mean %.1f", z_obs, mean(z_sim)) else "only for count families",
+             if (!is.na(pe$ratio)) sprintf("Pearson chi-square %.1f on %.0f residual df; one-sided (overdispersion)", pe$chisq, pe$rdf) else "only for count families"),
     stringsAsFactors = FALSE)
   fr <- fit$frame
   res <- fr
@@ -95,7 +100,7 @@
   res$pred_pop <- m
   res$marginal <- fr$observed - fr$fitted
   res$conditional <- lmm_residuals(fit, "conditional")$residual
-  res$pearson <- lmm_residuals(fit, "pearson")$residual
+  res$pearson <- pr
   res$quantile <- u
   res$quantile_z <- stats::qnorm(pmin(pmax(u, 1 / (2 * nsim)), 1 - 1 / (2 * nsim)))
   # calibration of the population-level mean: observed against the simulated mean, ten equal-count bins
@@ -121,6 +126,19 @@
     data.frame(bin = j, n = sum(i), predicted = mean(m[i]), q25 = q[1L], q50 = q[2L], q75 = q[3L])
   }))
   list(residuals = res, tests = tests, calibration = cal, binned = binned, qbins = qbins,
-       sim = list(nsim = nsim, seed = seed, re = re, dispersion = list(observed = T_obs, simulated = T_sim),
+       sim = list(nsim = nsim, seed = seed, re = re, dispersion = list(observed = T_obs, simulated = T_sim), pearson = pe,
                   zeros = if (counts) list(observed = z_obs, simulated = z_sim) else NULL))
 }
+
+# Conditional Pearson dispersion: ratio = sum of squared Pearson residuals / residual df, referred to
+# chisq(rdf) in the upper tail. The predicted random effects absorb part of the variation, so for a correct
+# model the ratio lies below 1 and the lower tail is not interpretable: the test is one-sided and
+# conservative. Only for count families (poisson, nbinom2), whose variance has no free scale.
+.pearson_dispersion <- function(pr, rdf, counts) {
+  na <- list(ratio = NA_real_, p = NA_real_, chisq = NA_real_, rdf = NA_real_)
+  pr <- pr[is.finite(pr)]
+  if (!counts || !length(pr) || !is.finite(rdf) || rdf < 1) return(na)
+  x <- sum(pr^2)
+  list(ratio = x / rdf, p = stats::pchisq(x, rdf, lower.tail = FALSE), chisq = x, rdf = rdf)
+}
+

@@ -156,13 +156,20 @@ dg_n$tests[, c("test", "statistic", "p.value")]
 ```
 
 The tests are uniformity of the quantile residuals, outliers (observations beyond every simulated value),
-dispersion (observed against simulated sum of squared standardised deviations) and the number of zeros.
-They answer different questions and are reported separately. For the Poisson model the dispersion ratio is
-`r round(dg_p$tests$statistic[3L], 2)` and for the negative binomial model `r round(dg_n$tests$statistic[3L], 2)`;
-the checks move in the right direction but are modest evidence, much weaker than the difference of the
-likelihoods above. The reason is that the simulations draw new random effects, which already spread the
-simulated data, so a simulated sum of squares varies a lot. Read the checks together with the likelihood
-and with the calibration and quantile plots, and do not treat a p-value above 0.05 as proof of a good fit.
+dispersion (observed against simulated sum of squared standardised deviations), the number of zeros and
+the conditional dispersion. They answer different questions and are reported separately.
+
+The two dispersion checks differ. The simulation check draws new random effects, which already spread the
+simulated data, so a simulated sum of squares varies a lot and the check is weak: for the Poisson model its
+ratio is `r round(dg_p$tests$statistic[3L], 2)` with p `r round(dg_p$tests$p.value[3L], 2)`, much less
+than the difference of the likelihoods above. The conditional dispersion is the Pearson chi-square over the
+residual degrees of freedom, with the random effects at their predictions; it is sharp
+(`r round(dg_p$tests$statistic[5L], 2)` for the Poisson model, p `r format(dg_p$tests$p.value[5L], digits = 2)`, against
+`r round(dg_n$tests$statistic[5L], 2)` for the negative binomial model). It is one-sided and conservative:
+the predicted random effects absorb part of the variation, so for a correct model the ratio is below 1
+(0.84 on average in simulated Poisson counts of 40 subjects with six visits and a random intercept), and a ratio below 1 does not show underdispersion. It is
+defined for count families only. Use it for overdispersion, and read the other checks with it, the
+likelihood and the plots.
 
 ```{r count-plots}
 lmm_plot(dg_p, "q_qq")

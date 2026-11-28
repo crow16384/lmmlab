@@ -64,7 +64,7 @@ session <- lmm_session_load("analysis-session.rds", data = trees)   # checks the
 | Residual structures (marginal models) | `VC`, `DIAG_HET`, `CS`, `CSH`, `AR1`, `ARH1`, `TOEP`, `TOEPH`, `ARMA11`, `ANTE1`, `ANTE1H`, `UN`, and the spatial `SP_EXP`, `SP_GAU`, `SP_SPH`, `SP_LIN` |
 | Random-effect structures | random intercept; random intercept and slope, uncorrelated or correlated |
 | Comparison | Akaike weights, a corridor, likelihood ratio tests with boundary correction, equivalent structures, pooling of engines for Gaussian models |
-| Diagnostics | Gaussian: covariance against the data, variogram, autocorrelation, random effects, leave-one-subject-out influence. Non-Gaussian: simulation-based quantile residuals, uniformity, outliers, dispersion, zeros, calibration, binned residuals |
+| Diagnostics | Gaussian: covariance against the data, variogram, autocorrelation, random effects, leave-one-subject-out influence. Non-Gaussian: simulation-based quantile residuals, uniformity, outliers, dispersion, zeros, conditional Pearson dispersion (counts), calibration, binned residuals |
 
 ## Limits
 
@@ -75,7 +75,8 @@ session <- lmm_session_load("analysis-session.rds", data = trees)   # checks the
 * The roles `weights` and `cluster_outer` can be assigned but are not used by the specification yet.
 * Zero-inflation and dispersion sub-models, and ordinal or multinomial responses, are not covered.
 * The simulation-based dispersion check is a weak detector of overdispersion when new random effects are
-  simulated; read it with the likelihood and the plots (see `vignette("random-slopes")`).
+  simulated. For counts, `conditional_dispersion` (Pearson chi-square over the residual degrees of freedom)
+  is sharper; it tests overdispersion only and is conservative (see `vignette("random-slopes")`).
 
 ## Documentation
 

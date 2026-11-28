@@ -76,7 +76,41 @@ test_that("tests: hand recomputation from the simulations", {
   z <- tv(d_nb_p, "zeros"); expect_equal(z$statistic, sum(y == 0) / mean(colSums(S == 0)), tolerance = 1e-10)
   expect_equal(d_nb_p$sim$zeros$observed, sum(y == 0))
   expect_true(is.na(tv(d_bin, "zeros")$p.value)); expect_null(d_bin$sim$zeros)         # not defined for binary responses
-  expect_equal(nrow(d_pois$tests), 4L); expect_equal(d_pois$tests$test, c("uniformity", "outliers", "dispersion", "zeros"))
+  expect_equal(nrow(d_pois$tests), 5L); expect_equal(d_pois$tests$test, c("uniformity", "outliers", "dispersion", "zeros", "conditional_dispersion"))
+})
+
+test_that("conditional Pearson dispersion: definition, scope, known processes, engines", {
+  pd <- lmmlab:::.pearson_dispersion
+  # the helper: ratio and upper tail of chisq(rdf); only for counts; needs positive df
+  x <- c(1.2, -0.7, 0.4, 2.1, -1.5)
+  r <- pd(x, 3, TRUE); expect_equal(r$ratio, sum(x^2) / 3); expect_equal(r$p, stats::pchisq(sum(x^2), 3, lower.tail = FALSE)); expect_equal(r$chisq, sum(x^2)); expect_equal(r$rdf, 3)
+  expect_true(is.na(pd(x, 3, FALSE)$ratio)); expect_true(is.na(pd(x, 0, TRUE)$ratio)); expect_true(is.na(pd(numeric(), 3, TRUE)$ratio))
+  expect_equal(pd(c(x, NA, Inf), 3, TRUE)$ratio, sum(x^2) / 3)                          # non-finite residuals are left out
+  # by hand for a Poisson fit: Pearson residual = (y - mu_cond) / sqrt(mu_cond), residual df = n - fixed - covariance parameters
+  fc <- d_pois$residuals$fitted_cond; y <- d_pois$residuals$observed
+  chisq <- sum(((y - fc) / sqrt(fc))^2); rdf <- f_pois$nobs - f_pois$npar_fixed - f_pois$npar_cov
+  t <- tv(d_pois, "conditional_dispersion")
+  expect_equal(t$statistic, chisq / rdf, tolerance = 1e-6); expect_equal(t$p.value, stats::pchisq(chisq, rdf, lower.tail = FALSE), tolerance = 1e-6)
+  expect_equal(d_pois$sim$pearson$rdf, rdf); expect_equal(rdf, 240 - 2 - 1)
+  expect_match(t$note, "Pearson chi-square .* on 237 residual df; one-sided")
+  # scope: count families only
+  expect_true(is.na(tv(d_bin, "conditional_dispersion")$statistic)); expect_true(is.na(tv(d_bin, "conditional_dispersion")$p.value))
+  expect_equal(tv(d_bin, "conditional_dispersion")$note, "only for count families")
+  d_g <- diag_of(quiet(lmm_fit(lmm_spec(sleep_study(), family = "Gamma"), sleep_study(), "lme4")))
+  expect_true(is.na(tv(d_g, "conditional_dispersion")$statistic))
+  # known processes. A correct model: ratio below 1 (predicted random effects absorb variation), never flagged;
+  # overdispersed counts fitted as Poisson: ratio far above 1; the right family is back in the correct band
+  ok <- vapply(21:25, function(s) { st <- gen(s, "pois"); d <- diag_of(fit_of(st, "poisson")); unlist(tv(d, "conditional_dispersion")[c("statistic", "p.value")]) }, c(0, 0))
+  expect_true(all(ok["statistic", ] > 0.6 & ok["statistic", ] < 1.1)); expect_true(all(ok["p.value", ] > 0.05))
+  bad <- tv(d_nb_p, "conditional_dispersion"); good <- tv(d_nb_n, "conditional_dispersion")
+  expect_gt(bad$statistic, 2); expect_lt(bad$p.value, 1e-10)
+  expect_lt(good$statistic, 1.15); expect_gt(good$p.value, 0.05)
+  expect_gt(bad$statistic / good$statistic, 3)                                          # the contrast that matters
+  # it is sharper than the simulation check on the same fit
+  expect_lt(bad$p.value, tv(d_nb_p, "dispersion")$p.value)
+  # both engines give the same ratio
+  e <- tv(diag_of(fit_of(st_pois, "poisson", "glmmTMB")), "conditional_dispersion")
+  expect_equal(e$statistic, t$statistic, tolerance = 1e-3)
 })
 
 test_that("a correct model passes, a misspecified one is flagged", {
@@ -170,10 +204,23 @@ test_that("shared parts: boundary, observations, random effects, influence", {
   expect_s3_class(quiet(lmm_diagnose(fit_of(big, "poisson"), big, influence = "yes", max_subjects = 80L)), "lmm_diagnosis") -> z
 })
 
+test_that("axis labels name the variables of the model", {
+  lab <- function(d, nm) { p <- lmm_plot(d, nm); c(x = p$labels$x, y = p$labels$y) }
+  expect_equal(lab(d_pois, "profiles"), c(x = "t", y = "y")); expect_equal(lab(d_pois, "q_visit")[["x"]], "t")
+  g <- quiet(lmm_diagnose(quiet(lmm_fit(lmm_spec(sleep_study()), sleep_study(), "lme4")), influence = "no"))
+  expect_equal(lab(g, "profiles"), c(x = "Days", y = "Reaction")); expect_equal(lab(g, "resid_visit")[["x"]], "Days")
+  expect_equal(lab(g, "obs_pred"), c(x = "Fitted Reaction", y = "Observed Reaction"))
+  fv <- fev_study(); dv <- quiet(lmm_diagnose(quiet(lmm_fit(lmm_spec(fv, resid = "CS"), fv, "mmrm")), influence = "no"))
+  expect_equal(lab(dv, "profiles"), c(x = "AVISIT", y = "FEV1")); expect_equal(lab(dv, "resid_visit")[["x"]], "AVISIT")
+  expect_false(any(c("Time", "Response", "Visit") %in% c(lab(dv, "profiles"), lab(g, "profiles"))))
+})
+
 test_that("print reads the simulation checks", {
   o <- capture.output(print(d_pois))
   expect_true(any(grepl("Simulation-based residual checks \\(250 simulated data sets, new random effects, seed [0-9]+ from the specification hash\\)", o)))
   expect_true(any(grepl("uniformity", o))); expect_true(any(grepl("no check below 0.01", o)))
+  expect_true(any(grepl("conditional_dispersion .*Pearson chi-square / residual df", o)))
+  expect_true(any(grepl("conditional_dispersion .*only for count families", capture.output(print(d_bin)))))
   expect_true(any(grepl("^Calibration \\(10 bins", o))); expect_true(any(grepl("Quantile residuals: mean", o)))
   expect_false(any(grepl("Autocorrelation of decorrelated", o)))
   o2 <- capture.output(print(d_nb_p)); expect_true(any(grepl("p < 0.01: .*uniformity", o2)))
@@ -210,6 +257,9 @@ test_that("plots of non-Gaussian diagnoses", {
   expect_equal(nrow(P$profiles$data), nrow(d_bin$residuals)); expect_equal(nrow(P$G_matrix$data), 1L)
   # a plot says what it found
   expect_match(lmm_plot(d_nb_p, "dispersion")$labels$subtitle, "Dispersion ratio")
+  flat <- function(p) gsub("\\s+", " ", p$labels$subtitle)                                 # the subtitle is wrapped over lines
+  expect_match(flat(lmm_plot(d_nb_p, "dispersion")), "Conditional Pearson ratio [0-9.]+, p ")
+  expect_false(grepl("Conditional Pearson", flat(lmm_plot(d_bin, "dispersion"))))
   expect_match(lmm_plot(d_pois, "q_qq")$labels$subtitle, "KS distance")
   expect_error(lmm_plot(d_pois, "q_qq") -> p1, NA)
 })
