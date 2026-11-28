@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 7 (compare and select: AIC/AICc/BIC, boundary-corrected LRT, comparison groups; known-answer tests).
+- Next action: stage 8 (LMM diagnostics: print + ggplot2 plots; snapshot + visual review; this is the cut line for a working LMM package).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -311,3 +311,24 @@ Open points:
 - A ladder rung can change a result only through the optimizer; a likelihood that differs between rungs by more than 1e-6 on an accepted attempt is not examined further (stage 7 compares candidates, not rungs).
 - Candidate counts for large mixed grids (ranef x resid) are bounded only by `max_fits`.
 - `lmm_fit_all` does not yet persist; session save/load is stage 10.
+
+## 17. Stage 7 status (compare and select) — DONE
+
+Files: `R/compare.R`; `inst/registry/ranef.csv` gained `nvar` (variance components of the G structure: RI 1, RI_SLOPE_DIAG 2, RI_SLOPE_UN 2).
+
+API: `lmm_compare(set, criterion = "BIC", corridor = 2, force = NULL, pool_engines = FALSE, equiv_tol = 1e-3)` -> `lmm_select(cmp, id = NULL)`.
+
+Rules:
+- Groups (nothing is compared outside a group): family, link, estimation method, quadrature, time term, fixed formula and engine. `pool_engines = TRUE` merges Gaussian groups across engines (identical models give equal logLik and IC across mmrm, nlme, lme4 and glmmTMB, verified in stages 4-5); non-Gaussian groups always stay within one engine (variance conventions differ, e.g. Gamma).
+- Ranked: status `ok` or `warning` with a finite criterion. `nonconverged`, `singular` and `error` fits stay in the table with their reason; `force =` ranks a fit that has finite criteria (an error fit with no likelihood cannot be forced).
+- Equivalent candidates: same covariance-parameter count, equal likelihood, fixed effects and (Gaussian) per-subject V within `equiv_tol`: the later one gets `equivalent_to`, no rank, no weight (SP_EXP = AR1 and SP_LIN = SP_SPH on unit-spaced visits are found this way). The earliest job is kept.
+- `delta` = criterion - group minimum; `weight` = exp(-delta/2) normalised (for BIC an approximate posterior probability); `in_corridor` = delta <= corridor (a convention for near-equivalence, not a test). Recommendation = lowest criterion; ties: fewer covariance parameters, then job order.
+- LRT: between every nested pair (registry nesting; same design; mixed = both sides nested or equal) of ranked fits in a group; df = difference of covariance parameters; REML is valid because the mean model is identical in the group. Reference: chi-square(df), except when exactly one variance component is tested at zero (RI against a random slope): 0.5 chi-square(df-1) + 0.5 chi-square(df) (Self & Liang 1987; Stram & Lee 1994); two or more boundary variances would be marked conservative. All R-side nestings in the registry are interior (correlations in an open interval). `print` shows adjacent pairs only; the full table is `$lrt` (`adjacent` column). A negative statistic is clamped and noted ("a fit has probably not reached its optimum").
+- `lmm_select()` keeps the automatic recommendation and a manual choice side by side per group, with the criterion gap and the reason when the chosen fit was not ranked.
+
+Verification (`test-compare.R`): sleepstudy ML RI vs RI_SLOPE_UN statistic 42.139 (df 2) equals an independent lme4 computation, boundary p = 0.5 chisq(1) + 0.5 chisq(2) and smaller than the naive chisq(2); RI vs RI_SLOPE_DIAG p = 0.5 chisq(1); DIAG vs UN interior chisq(1); CS vs CSH matches direct `nlme::gls` fits; weights, deltas and corridor checked by hand for BIC, AICc and AIC; two runs identical; mutation checks (see the Obsidian note).
+
+Open points:
+- LRT for R-side candidates uses the registry's nesting only; spatial structures have none, so they are compared by criterion only.
+- Boundary correction covers one tested variance component (the only case the registry can produce); a user-defined structure with more would need a chi-bar-square weights table.
+- The recommendation is a screening result: stage 8 diagnostics and the user decide; `lmm_select()` records both.

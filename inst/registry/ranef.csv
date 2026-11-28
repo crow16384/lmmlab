@@ -1,4 +1,4 @@
-id,name,needs_time,npar,direct_super,refs,note
-RI,Random intercept,FALSE,1,RI_SLOPE_DIAG,Laird & Ware (1982),one subject-level intercept variance
-RI_SLOPE_DIAG,"Random intercept and slope, uncorrelated",TRUE,2,RI_SLOPE_UN,Pinheiro & Bates (2000),"two variances, correlation fixed at 0"
-RI_SLOPE_UN,"Random intercept and slope, correlated",TRUE,3,,Laird & Ware (1982),two variances and their correlation (3 parameters)
+id,name,needs_time,npar,nvar,direct_super,refs,note
+RI,Random intercept,FALSE,1,1,RI_SLOPE_DIAG,Laird & Ware (1982),one subject-level intercept variance
+RI_SLOPE_DIAG,"Random intercept and slope, uncorrelated",TRUE,2,2,RI_SLOPE_UN,Pinheiro & Bates (2000),"two variances, correlation fixed at 0"
+RI_SLOPE_UN,"Random intercept and slope, correlated",TRUE,3,2,,Laird & Ware (1982),two variances and their correlation (3 parameters)
