@@ -1,0 +1,13 @@
+id,engine,status,syntax,args,note
+RI,lme4,native,(1 | <subject>),,
+RI,nlme,native,~ 1 | <subject>,,
+RI,glmmTMB,native,(1 | <subject>),,
+RI,mmrm,unsupported,,,mmrm has no random-effect terms
+RI_SLOPE_UN,lme4,native,(<time> | <subject>),,
+RI_SLOPE_UN,nlme,native,~ <time> | <subject>,,
+RI_SLOPE_UN,glmmTMB,native,(<time> | <subject>),,
+RI_SLOPE_UN,mmrm,unsupported,,,mmrm has no random-effect terms
+RI_SLOPE_DIAG,lme4,native,(<time> || <subject>),,`||` splits only numeric <time> into an uncorrelated slope
+RI_SLOPE_DIAG,nlme,native,list(<subject> = nlme::pdDiag(~ <time>)),,
+RI_SLOPE_DIAG,glmmTMB,native,diag(<time> | <subject>),,stage-0 probe: sleepstudy fit flagged nonconverged
+RI_SLOPE_DIAG,mmrm,unsupported,,,mmrm has no random-effect terms

@@ -1,0 +1,7 @@
+family,links,default_link,types,mmrm,nlme,lme4,glmmTMB,note
+gaussian,identity,identity,continuous;positive_continuous;integer_nonneg;proportion,yes,yes,yes,yes,REML or ML; the only family for marginal (R-side) models
+binomial,logit;probit;cloglog,logit,binary,-,-,"binomial(link = ""<link>"")","binomial(link = ""<link>"")",Bernoulli response; subject-specific (conditional) coefficients
+poisson,log,log,integer_nonneg,-,-,"poisson(link = ""<link>"")","poisson(link = ""<link>"")",counts; no separate dispersion
+nbinom2,log,log,integer_nonneg,-,-,glmer.nb,"glmmTMB::nbinom2(link = ""<link>"")",counts with quadratic variance; lme4 estimates theta via glmer.nb (log link only)
+Gamma,log;inverse;identity,log,positive_continuous,-,-,"Gamma(link = ""<link>"")","Gamma(link = ""<link>"")",positive skewed continuous
+beta,logit;probit;cloglog,logit,proportion,-,-,-,"glmmTMB::beta_family(link = ""<link>"")","response strictly inside (0, 1); glmmTMB only"

@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 3 (model spec and families; formula builder from roles; one spec prints code for every engine).
+- Next action: stage 4 (adapters: fit the generated code, unified `lmm_fit` record with status from convergence + Hessian + singularity, own AIC/BIC, extraction of G/R/V matrices and residuals).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -212,3 +212,28 @@ Verification:
 - `test-registry-engines.R` (92, opt-in: `LMMLAB_ENGINE_TESTS=1`, a few minutes): the syntax stored in the registry is executed on `mmrm::fev_data` in mmrm, nlme::gls and glmmTMB: all 34 cells fit; covariance-parameter counts equal the registry in all 34; REML logLik agrees across engines for 11 structures (1e-6 relative); mmrm fitted matrices lie in the registry family; glmmTMB `cs`/`toep` heterogeneous and `homcs`/`homtoep` homogeneous confirmed.
 - Probe rerun: 86 cells (was 68), `converged` flag added; 15 flagged `nonconverged` (8 are glmmTMB gaussian R-side fits whose logLik still equals mmrm/gls).
 
+
+## 13. Stage 3 status (model specification, families, code generation) — DONE
+
+Files: `R/spec.R`, `R/code.R`, `inst/registry/{families,ranef,ranef_engines}.csv`.
+
+API: `lmm_spec(study, family, design, resid, ranef, time, interaction, baseline_by_time, fixed, estimation, df_method, link, nagq)`, `lmm_spec_engines()`, `lmm_code(spec, engine)`, `lmm_family_list()`, `lmm_ranef_list()`.
+
+Design:
+- A spec is a plain, hashable list (schema version, study data hash, roles, family/link, design, resid, ranef, time term, mean formula, estimation, df method, nAGQ). The hash covers the content, not how it was reached, so explicit options and applied defaults give the same hash. Applied defaults are recorded and printed.
+- Designs: `marginal` (R-side over visits, Gaussian), `ranef` (G-side, Gaussian or GLMM), `mixed` (G + R, Gaussian, nlme only). Non-Gaussian families are `ranef` only; R-side structures are refused with the reason.
+- Mean model is built from roles (group x time, baseline, covariates; options for additive terms and baseline x time) or given as `fixed`; non-syntactic names are back-ticked; time_cat and time_cont on one column get a separate `.lmm_visit` factor.
+- Families: gaussian, binomial (logit/probit/cloglog), poisson, nbinom2, Gamma (log/inverse/identity), beta. Response type gates the family (counts need an explicit choice). betabinomial is deferred (needs a trials role).
+- G structures: RI, RI_SLOPE_DIAG, RI_SLOPE_UN with per-engine syntax; nesting edges RI < RI_SLOPE_DIAG < RI_SLOPE_UN (variance components on the boundary; LRT correction at stage 6).
+- Engine support per spec is computed from the registries (family x R structure x G structure x design); unsupported engines carry the reason (e.g. nlme for GLMM: quasi-likelihood; mixed: nlme only).
+- `lmm_code()` emits self-contained, fully qualified code per engine (helper columns, ordering for nlme, binary recoding).
+
+Verification:
+- `test-spec.R` (189 expectations): defaults, hash, formula builder, 20+ early-failure cases with classed errors, exact code text, syntax validity of generated code over a spec grid, table consistency.
+- `test-spec-engines.R` (111, opt-in `LMMLAB_ENGINE_TESTS=1`, ~4 min): the generated code is executed. Marginal UN/CSH/AR1/ARH1/CS/VC/TOEP/TOEPH/SP_EXP (also ML, covariates, KR df): mmrm, gls and glmmTMB agree on logLik (1e-6 relative) and coefficients (1e-3), and covariance parameter counts equal the registry. Random effects: lme4, lme and glmmTMB agree (RI, RI_SLOPE_UN). Mixed G+R equals the hand-written `lme` call to 1e-10. GLMM: binomial and poisson agree between lme4 and glmmTMB; nAGQ is honoured.
+- Mutation check: restoring the old CS -> glmmTMB `cs` mapping makes the engine tests fail (see below).
+
+Findings that shape later stages:
+- `RI_SLOPE_DIAG`, REML, sleepstudy: the intercept SD goes to the boundary (0.02); glmmTMB returns a non-positive-definite Hessian and logLik NA while lme4 and lme agree (-871.8346); under ML all three agree (-876.0016). The adapter must report this as a flagged fit, not as a number.
+- Gamma(log) RI_SLOPE_UN on sleepstudy: coefficients agree (5.532/5.533, 0.0338) but logLik is -863.97 (lme4) vs -866.02 (glmmTMB), with different dispersion estimates (0.0827 vs 0.0809). Information criteria are compared within one engine only, as already planned; nbinom2 shows the same kind of gap (glmer.nb alternates theta, glmmTMB estimates it jointly; within 0.5).
+- `lme4::grouseticks$INDEX` is a factor; the roles validator correctly refuses it as continuous time (R007).

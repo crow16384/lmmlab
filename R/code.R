@@ -1,0 +1,180 @@
+# Code generation: one spec -> self-contained R code per engine ---------------------------
+
+.nlme_fns <- c("corSymm", "corCompSymm", "corAR1", "corARMA", "corExp", "corGaus", "corSpher",
+               "corLin", "varIdent", "pdDiag")
+
+.qualify_nlme <- function(s) {
+  gsub(paste0("\\b(", paste(.nlme_fns, collapse = "|"), ")\\("), "nlme::\\1(", s, perl = TRUE)
+}
+
+.fill <- function(s, spec) {
+  tm <- spec$time
+  subs <- c(subject = .bq(spec$roles$subject),
+            visit = if (is.null(tm$vis_var) || is.na(tm$vis_var)) "" else .bq(tm$vis_var),
+            index = ".lmm_index",
+            time = if (is.na(tm$cont_var)) "" else .bq(tm$cont_var),
+            times = ".lmm_times", link = spec$link)
+  for (nm in names(subs)) s <- gsub(paste0("<", nm, ">"), subs[[nm]], s, fixed = TRUE)
+  s
+}
+
+# Split "a = f(x, y), b = g(z)" at top-level commas.
+.split_args <- function(s) {
+  ch <- strsplit(s, "", fixed = TRUE)[[1L]]; depth <- 0L; cut <- 0L; out <- character()
+  for (i in seq_along(ch)) {
+    if (ch[i] == "(") depth <- depth + 1L else if (ch[i] == ")") depth <- depth - 1L
+    else if (ch[i] == "," && depth == 0L) { out <- c(out, substr(s, cut + 1L, i - 1L)); cut <- i }
+  }
+  trimws(c(out, substr(s, cut + 1L, nchar(s))))
+}
+
+.resid_syntax <- function(spec, engine) {
+  en <- lmm_cov(spec$resid)$engine(engine)
+  list(syntax = .fill(en$syntax, spec), args = .fill(en$args, spec))
+}
+
+.ranef_row <- function(spec, engine) {
+  g <- .ranef_engine_tbl()
+  g <- g[g$id == spec$ranef & g$engine == engine, , drop = FALSE]
+  list(syntax = .fill(g$syntax, spec), args = g$args)
+}
+
+.needs_visit <- function(spec) {
+  spec$time$term == "cat" ||
+    (!is.null(spec$resid) && lmm_cov(spec$resid)$requires == "visit_index")
+}
+
+.code_prelude <- function(spec, engine) {
+  r <- spec$roles; tm <- spec$time; out <- character()
+  out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]])", .q(r$subject), .q(r$subject)))
+  if (.needs_visit(spec)) {
+    out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]], levels = %s)", .q(tm$vis_var), .q(tm$cat_var), .q(tm$levels)))
+  }
+  rq <- if (!is.null(spec$resid)) lmm_cov(spec$resid)$requires else "none"
+  if (rq == "visit_index" && engine == "nlme") {
+    out <- c(out, sprintf("data$.lmm_index <- as.integer(data[[%s]])", .q(tm$vis_var)))
+  }
+  if (rq == "time_coordinate" && engine == "glmmTMB") {
+    out <- c(out, sprintf("data$.lmm_times <- glmmTMB::numFactor(data[[%s]])", .q(tm$cont_var)))
+  }
+  if (!is.null(spec$resid) && engine == "nlme") {   # nlme correlation classes are row-order dependent
+    ord <- if (rq == "visit_index") "data$.lmm_index" else sprintf("data[[%s]]", .q(tm$cont_var))
+    out <- c(out, sprintf("data <- data[order(data[[%s]], %s), , drop = FALSE]", .q(r$subject), ord))
+  }
+  if (spec$family == "binomial" && !spec$response_numeric) {
+    out <- c(out, sprintf("# binary response: the second level (sorted) is coded 1 = event"),
+             sprintf("data[[%s]] <- as.integer(factor(data[[%s]], levels = sort(unique(as.character(data[[%s]])), method = \"radix\"))) - 1L",
+                     .q(r$response), .q(r$response), .q(r$response)))
+  }
+  out
+}
+
+.family_arg <- function(spec, engine) {
+  fam <- .families_tbl(); f <- fam[fam$family == spec$family, engine]
+  gsub("<link>", spec$link, f, fixed = TRUE)
+}
+
+#' Generate R code for a specification
+#'
+#' Renders one `lmm_spec` as plain, self-contained R code for an engine (or for every engine
+#' that supports it). The code expects the study data in a data frame called `data`, uses
+#' fully qualified calls and creates the helper columns it needs. Nothing is executed.
+#'
+#' @param spec An `lmm_spec`.
+#' @param engine `"mmrm"`, `"nlme"`, `"lme4"`, `"glmmTMB"`, or `NULL` for all supported ones.
+#' @return An `lmm_code` (character vector, one engine) or a named list of them.
+#' @export
+lmm_code <- function(spec, engine = NULL) {
+  if (!inherits(spec, "lmm_spec")) .spec_abort("`spec` must be an lmm_spec.", "spec")
+  e <- spec$engines
+  if (is.null(engine)) {
+    ok <- e$engine[e$status != "unsupported"]
+    out <- stats::setNames(lapply(ok, function(k) lmm_code(spec, k)), ok)
+    return(structure(out, class = "lmm_code_set"))
+  }
+  if (!is.character(engine) || length(engine) != 1L || !engine %in% e$engine) {
+    .abort(paste0("Unknown engine. Known: ", paste(e$engine, collapse = ", "), "."), "lmmlab_bad_arg")
+  }
+  st <- e[e$engine == engine, ]
+  if (st$status == "unsupported") {
+    .spec_abort(paste0("Engine ", engine, " cannot fit this specification: ", st$note), "engine")
+  }
+  F <- spec$fixed$formula
+  gauss <- spec$family == "gaussian"
+  reml <- spec$estimation == "REML"
+  head <- c(sprintf("# lmmlab spec %s | %s | %s (%s link) | engine: %s", substr(spec$hash, 1L, 8L),
+                    spec$design, spec$family, spec$link, engine),
+            "# expects a long-format data frame called `data`")
+  body <- .code_prelude(spec, engine)
+  call <- switch(engine,
+    mmrm = {
+      rs <- .resid_syntax(spec, "mmrm")
+      c("fit <- mmrm::mmrm(",
+        sprintf("  formula = %s + %s,", F, rs$syntax),
+        "  data = data,",
+        sprintf("  reml = %s,", if (reml) "TRUE" else "FALSE"),
+        sprintf("  control = mmrm::mmrm_control(method = %s)", .q(spec$df_method)),
+        ")")
+    },
+    nlme = {
+      args <- character()
+      if (!is.null(spec$resid)) {
+        rs <- .resid_syntax(spec, "nlme")
+        inner <- .qualify_nlme(sub("^gls\\((.*)\\)$", "\\1", rs$syntax))
+        if (nzchar(inner)) args <- paste0("  ", .split_args(inner), ",")
+      }
+      if (is.null(spec$ranef)) {
+        c("fit <- nlme::gls(",
+          sprintf("  model = %s,", F), "  data = data,", args,
+          sprintf("  method = %s,", .q(spec$estimation)), "  na.action = stats::na.omit", ")")
+      } else {
+        g <- .ranef_row(spec, "nlme")
+        c("fit <- nlme::lme(",
+          sprintf("  fixed = %s,", F), "  data = data,",
+          sprintf("  random = %s,", g$syntax), args,
+          sprintf("  method = %s,", .q(spec$estimation)), "  na.action = stats::na.omit", ")")
+      }
+    },
+    lme4 = {
+      g <- .ranef_row(spec, "lme4")
+      form <- sprintf("  formula = %s + %s,", F, g$syntax)
+      if (gauss) {
+        c("fit <- lme4::lmer(", form, "  data = data,",
+          sprintf("  REML = %s", if (reml) "TRUE" else "FALSE"), ")")
+      } else if (spec$family == "nbinom2") {
+        c("fit <- lme4::glmer.nb(", form, if (spec$nagq > 1L) "  data = data," else "  data = data",
+          if (spec$nagq > 1L) sprintf("  nAGQ = %d", spec$nagq), ")")
+      } else {
+        c("fit <- lme4::glmer(", form, "  data = data,",
+          sprintf("  family = %s%s", .family_arg(spec, "lme4"), if (spec$nagq > 1L) "," else ""),
+          if (spec$nagq > 1L) sprintf("  nAGQ = %d", spec$nagq), ")")
+      }
+    },
+    glmmTMB = {
+      terms <- character(); extra <- character()
+      if (!is.null(spec$ranef)) terms <- c(terms, .ranef_row(spec, "glmmTMB")$syntax)
+      if (!is.null(spec$resid)) {
+        rs <- .resid_syntax(spec, "glmmTMB"); terms <- c(terms, rs$syntax)
+        if (nzchar(rs$args)) extra <- c(extra, sub(";.*$", "", rs$args))   # `dispformula = ~ 0`
+      }
+      lines <- c(sprintf("  formula = %s + %s", F, paste(terms, collapse = " + ")), "  data = data")
+      if (!gauss) lines <- c(lines, sprintf("  family = %s", .family_arg(spec, "glmmTMB")))
+      if (gauss) lines <- c(lines, sprintf("  REML = %s", if (reml) "TRUE" else "FALSE"))
+      if (length(extra)) lines <- c(lines, paste0("  ", extra))
+      lines <- paste0(lines, c(rep(",", length(lines) - 1L), ""))
+      c("fit <- glmmTMB::glmmTMB(", lines, ")")
+    })
+  if (gauss && engine != "mmrm") {
+    body <- c(body, sprintf("# df method: not controlled by lmmlab for %s (spec df_method applies to mmrm)", engine))
+  }
+  structure(c(head, body, call), class = "lmm_code", engine = engine, spec_hash = spec$hash)
+}
+
+#' @export
+print.lmm_code <- function(x, ...) { cat(unclass(x), sep = "\n"); invisible(x) }
+
+#' @export
+print.lmm_code_set <- function(x, ...) {
+  for (k in names(x)) { print(x[[k]]); cat("\n") }
+  invisible(x)
+}
