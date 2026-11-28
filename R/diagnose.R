@@ -5,7 +5,8 @@
   vc <- fit$varcomp
   if (!is.null(vc$G)) {
     G <- vc$G
-    return(c(G[lower.tri(G, diag = TRUE)], sigma2 = if (is.null(vc$sigma)) NA_real_ else vc$sigma^2))
+    sg <- if (is.null(vc$sigma) || !is.finite(vc$sigma)) NULL else c(sigma2 = vc$sigma^2)
+    return(c(G[lower.tri(G, diag = TRUE)], sg))
   }
   if (!is.null(vc$visit_cov)) { V <- vc$visit_cov; return(V[lower.tri(V, diag = TRUE)]) }
   NA_real_
@@ -45,38 +46,62 @@
   out
 }
 
-#' Diagnostics of a fitted Gaussian model
+#' Diagnostics of a fitted model
 #'
 #' Collects the numeric diagnostics that the printed report and the plots are built from. The
 #' object is deterministic: refits for the influence analysis run in sorted subject order with the
-#' same engine and settings, and nothing is random.
+#' same engine and settings, simulations use a seed derived from the specification hash, and
+#' nothing else is random.
 #'
-#' Contents: `residuals` (marginal, conditional, Pearson and decorrelated (Cholesky) residuals next
-#' to the observation key); `missing` (observations by visit or time point); `boundary` (variance
-#' components and boundary flags); `cov_compare` (model-implied against empirical covariance of
-#' the marginal residuals by visit, when the time is a visit factor); `variogram` (semivariogram of
-#' the marginal residuals, empirical against the model, over the same pairs); `acf` (autocorrelation
-#' of the decorrelated residuals by lag); `ranef` (predicted random effects); `influence`
-#' (leave-one-subject-out, each refit with the optimizer ladder; a refit that still does not converge leaves its values empty: Cook's distance of the fixed effects with the full model's covariance
-#' matrix, the largest standardised change of a coefficient, and the relative change of the
-#' covariance parameters). Cook's distance above `4 / n_subjects` is flagged; that is a common
-#' convention, not a test.
+#' **Gaussian models** (`kind = "lmm"`): `residuals` (marginal, conditional, Pearson and
+#' decorrelated (Cholesky) residuals next to the observation key); `missing` (observations by visit
+#' or time point); `boundary` (variance components and boundary flags); `cov_compare` (model-implied
+#' against empirical covariance of the marginal residuals by visit, when the time is a visit
+#' factor); `variogram` (semivariogram of the marginal residuals, empirical against the model, over
+#' the same pairs); `acf` (autocorrelation of the decorrelated residuals by lag); `ranef`
+#' (predicted random effects); `influence`.
 #'
-#' Non-Gaussian fits are covered by the quantile-residual diagnostics of the GLMM stage and are
-#' refused here (`lmmlab_not_available`).
+#' **Non-Gaussian models** (`kind = "glmm"`, lme4 and glmmTMB fits): the response is simulated
+#' `nsim` times from the fitted model with the engine's own `simulate()`; with `re = "new"` (the
+#' default) new random effects are drawn, so the check covers the model as a whole, with
+#' `re = "fitted"` the estimated ones are kept. `residuals` carries the randomised quantile
+#' residuals (uniform on (0, 1) under a correct model; `quantile`, and `quantile_z` on the normal
+#' scale), the simulated population-level mean (`pred_pop`) and the engine's conditional and Pearson
+#' residuals. `tests` has four rows: `uniformity` (Kolmogorov-Smirnov distance of the quantile
+#' residuals from the uniform distribution), `outliers` (observations beyond every simulated value;
+#' binomial test against the rate expected from the number of simulations), `dispersion` (observed
+#' against simulated sum of squared standardised deviations, two-sided simulation p-value) and
+#' `zeros` (observed against simulated number of zeros, count families only). `calibration` compares
+#' the observed mean with the simulated mean in ten equal-count bins; `binned` holds binned
+#' residuals with 2-standard-error bounds (binomial); `qbins` holds quartiles of the quantile
+#' residuals by predicted-mean bin. `missing`, `boundary`, `ranef` and `influence` are shared with
+#' the Gaussian case.
 #'
-#' @param fit An `lmm_fit` (Gaussian, status other than `error`).
+#' Influence is the leave-one-subject-out analysis: each refit goes through the optimizer ladder; a
+#' refit that still does not converge leaves its values empty. Cook's distance of the fixed effects
+#' above `4 / n_subjects` is flagged; that is a common convention, not a test.
+#'
+#' @param fit An `lmm_fit` (status other than `error`).
 #' @param study The `lmm_study` of the fit; needed for the influence analysis and to count dropped rows.
 #' @param influence `"auto"` (run when `study` is given and the number of subjects is within
 #'   `max_subjects`), `"yes"` or `"no"`.
-#' @param max_subjects Largest number of subject refits allowed.
+#' @param max_subjects Largest number of subject refits allowed (default 300 for Gaussian models and 60
+#'   for non-Gaussian ones, whose refits are slow; `influence = "yes"` still refuses above it).
+#' @param nsim Number of simulated data sets (non-Gaussian models).
+#' @param re `"new"` or `"fitted"` random effects in the simulations (non-Gaussian models). `"fitted"`
+#'   needs a lme4 fit: glmmTMB's `simulate()` cannot condition on the estimated random effects.
 #' @return An `lmm_diagnosis`.
 #' @export
-lmm_diagnose <- function(fit, study = NULL, influence = c("auto", "yes", "no"), max_subjects = 300L) {
+lmm_diagnose <- function(fit, study = NULL, influence = c("auto", "yes", "no"), max_subjects = NULL,
+                         nsim = 250L, re = c("new", "fitted")) {
   .check_fit(fit)
-  influence <- match.arg(influence)
-  if (!identical(fit$family, "gaussian")) {
-    .abort("Diagnostics of non-Gaussian models are provided by the GLMM stage (quantile residuals); not available for this fit.", "lmmlab_not_available")
+  influence <- match.arg(influence); re <- match.arg(re)
+  gauss <- identical(fit$family, "gaussian")
+  if (is.null(max_subjects)) max_subjects <- if (gauss) 300L else 60L       # GLMM refits are slow
+  if (!gauss) {
+    if (!fit$engine %in% c("lme4", "glmmTMB")) .abort("Simulation-based diagnostics need a lme4 or glmmTMB fit.", "lmmlab_not_available")
+    if (!is.numeric(nsim) || length(nsim) != 1L || nsim < 50L) .abort("`nsim` must be a number of at least 50.", "lmmlab_bad_arg")
+    nsim <- as.integer(nsim)
   }
   if (!is.null(study)) {
     if (!inherits(study, "lmm_study")) .spec_abort("`study` must be an lmm_study.", "study")
@@ -87,27 +112,30 @@ lmm_diagnose <- function(fit, study = NULL, influence = c("auto", "yes", "no"), 
   if (influence == "yes" && is.null(study)) .abort("`influence = \"yes\"` needs `study`.", "lmmlab_bad_arg")
   run_inf <- influence == "yes" || (influence == "auto" && !is.null(study) && fit$n_subjects <= max_subjects)
   has_g <- !is.null(fit$spec$ranef)
-  res <- .diag_residuals(fit)
+  g <- if (gauss) NULL else .glmm_diag(fit, nsim, re)
+  res <- if (gauss) .diag_residuals(fit) else g$residuals
   gv <- fit$spec$roles$group
   if (!is.null(study) && !is.null(gv) && !is.na(gv)) {            # treatment / group column for profile plots
     dd <- study$data_obj$data
     res$group <- dd[[gv]][match(as.character(res$.row), rownames(dd))]
   }
-  structure(list(
+  common <- list(
     fit = fit, residuals = res, missing = .diag_missing(fit, study), boundary = .diag_boundary(fit),
-    cov_compare = .diag_cov_compare(fit), variogram = .diag_variogram(fit), acf = .diag_acf(fit),
     ranef = if (has_g) lmm_ranef(fit) else NULL,
     influence = if (run_inf) .diag_influence(fit, study, max_subjects) else NULL,
     influence_note = if (run_inf) NA_character_ else if (influence == "no") "not requested"
-                     else if (is.null(study)) "needs `study`" else "number of subjects above max_subjects"),
-    class = "lmm_diagnosis")
+                     else if (is.null(study)) "needs `study`" else "number of subjects above max_subjects")
+  parts <- if (gauss) list(kind = "lmm", cov_compare = .diag_cov_compare(fit), variogram = .diag_variogram(fit), acf = .diag_acf(fit))
+           else list(kind = "glmm", tests = g$tests, calibration = g$calibration, binned = g$binned, qbins = g$qbins, sim = g$sim)
+  structure(c(parts[1L], common, parts[-1L]), class = "lmm_diagnosis")
 }
 
 #' @export
 print.lmm_diagnosis <- function(x, ...) {
   f <- x$fit
   cat(sprintf("<lmm_diagnosis> %s | spec %s | status %s\n", f$engine, substr(f$spec_hash, 1L, 8L), f$status))
-  cat(sprintf("  %d obs, %d subjects; logLik %.4f (%s); %d covariance parameters\n", f$nobs, f$n_subjects, f$logLik, f$estimation, f$npar_cov))
+  cat(sprintf("  %d obs, %d subjects; %s family, %s link; logLik %s (%s); %d covariance parameters\n", f$nobs, f$n_subjects, f$family, f$spec$link,
+              if (is.finite(f$logLik)) sprintf("%.4f", f$logLik) else "not available", f$estimation, f$npar_cov))
   cat("\nConvergence\n")
   if (nrow(f$reasons)) cat(paste0("  ", f$reasons$level, ": ", gsub("\n", " ", substr(f$reasons$text, 1L, 100)), "\n"), sep = "") else cat("  no warnings; optimizer reports convergence\n")
   if (!is.null(f$attempts) && nrow(f$attempts) > 1L) cat(sprintf("  optimizer ladder: attempt %d of %d used\n", f$rung, nrow(f$attempts)))
@@ -118,18 +146,20 @@ print.lmm_diagnosis <- function(x, ...) {
   cat("\nObservations by visit / time point\n")
   cat(sprintf("  %-8s %6d obs  %4d subjects (%.0f%%)\n", m$by_point$point, m$by_point$n_obs, m$by_point$n_subjects, m$by_point$pct_of_subjects), sep = "")
   if (!is.na(m$rows_dropped)) cat(sprintf("  rows in the data %d, used %d, dropped %d (missing values in the model variables)\n", m$rows_in_data, m$rows_used, m$rows_dropped))
-  cc <- x$cov_compare
-  cat("\nModel against empirical covariance\n")
-  if (is.null(cc)) {
-    cat("  not available (continuous time without visit factor, or no per-subject matrix); see the variogram\n")
-  } else {
-    cat(sprintf("  largest difference %.3f (%.1f%% of the largest model covariance)\n", cc$max_abs_diff, 100 * cc$rel_diff))
+  if (identical(x$kind, "glmm")) .print_glmm_middle(x) else {
+    cc <- x$cov_compare
+    cat("\nModel against empirical covariance\n")
+    if (is.null(cc)) {
+      cat("  not available (continuous time without visit factor, or no per-subject matrix); see the variogram\n")
+    } else {
+      cat(sprintf("  largest difference %.3f (%.1f%% of the largest model covariance)\n", cc$max_abs_diff, 100 * cc$rel_diff))
+    }
+    a <- x$acf
+    if (nrow(a)) cat(sprintf("\nAutocorrelation of decorrelated residuals: lag 1 = %.3f (bound +/- %.3f)%s\n", a$acf[1L], a$bound[1L],
+                             if (nrow(a) > 1L) sprintf("; largest |acf| over lags = %.3f", max(abs(a$acf), na.rm = TRUE)) else ""))
+    r <- x$residuals$cholesky
+    cat(sprintf("Decorrelated residuals: mean %.3f, variance %.3f (1 for a well-fitting covariance model)\n", mean(r), stats::var(r)))
   }
-  a <- x$acf
-  if (nrow(a)) cat(sprintf("\nAutocorrelation of decorrelated residuals: lag 1 = %.3f (bound +/- %.3f)%s\n", a$acf[1L], a$bound[1L],
-                           if (nrow(a) > 1L) sprintf("; largest |acf| over lags = %.3f", max(abs(a$acf), na.rm = TRUE)) else ""))
-  r <- x$residuals$cholesky
-  cat(sprintf("Decorrelated residuals: mean %.3f, variance %.3f (1 for a well-fitting covariance model)\n", mean(r), stats::var(r)))
   cat("\nInfluence of subjects (leave one subject out)\n")
   if (is.null(x$influence)) cat("  not run: ", x$influence_note, "\n", sep = "") else {
     i <- x$influence; fl <- i[i$flag %in% TRUE, ]; fl <- fl[order(-fl$cook_beta), ]
@@ -140,4 +170,26 @@ print.lmm_diagnosis <- function(x, ...) {
                                              paste(utils::head(i$subject[is.na(i$cook_beta)], 6L), collapse = ", ")))
   }
   invisible(x)
+}
+
+.fmt_p <- function(p) ifelse(is.na(p), "     -", ifelse(p < 1e-4, "<1e-04", sprintf("%.4f", p)))
+
+.print_glmm_middle <- function(x) {
+  sm <- x$sim; t <- x$tests
+  cat(sprintf("\nSimulation-based residual checks (%d simulated data sets, %s random effects, seed %d from the specification hash)\n",
+              sm$nsim, if (identical(sm$re, "new")) "new" else "estimated", sm$seed))
+  cat(sprintf("  %-12s %10s  %-8s %s\n", "test", "statistic", "p-value", "reading"))
+  rd <- c(uniformity = "quantile residuals are uniform under a correct model",
+          outliers = t$note[t$test == "outliers"],
+          dispersion = "above 1: more spread than the model produces; below 1: less",
+          zeros = t$note[t$test == "zeros"])
+  cat(sprintf("  %-12s %10s  %-8s %s\n", t$test, ifelse(is.na(t$statistic), "-", sprintf("%.3f", t$statistic)), .fmt_p(t$p.value), rd[t$test]), sep = "")
+  flag <- t$test[!is.na(t$p.value) & t$p.value < 0.01]
+  cat(if (length(flag)) sprintf("  p < 0.01: %s\n", paste(flag, collapse = ", ")) else "  no check below 0.01\n")
+  cal <- x$calibration
+  cat(sprintf("Calibration (10 bins of the simulated mean): largest |observed - predicted| = %.3f; %d of %d bins outside the 95%% interval\n",
+              max(abs(cal$observed - cal$predicted)), sum(cal$predicted < cal$lower | cal$predicted > cal$upper), nrow(cal)))
+  if (!is.null(x$binned)) cat(sprintf("Binned residuals: %d of %d bins outside the 2-standard-error bounds\n", sum(x$binned$outside), nrow(x$binned)))
+  q <- x$residuals$quantile
+  cat(sprintf("Quantile residuals: mean %.3f, variance %.3f (0.5 and 0.083 for a correct model)\n", mean(q), stats::var(q)))
 }

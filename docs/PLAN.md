@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 9 (GLMM diagnostics: simulation-based quantile residuals, dispersion, calibration; same verification).
+- Next action: stage 10 (console wizard: a thin layer over the script API with a replay journal; same verification).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -357,3 +357,28 @@ Open points:
 - Plots are drawn to the active device by `plot()`; export (PDF/PNG report) belongs to the interface stage.
 - `cov_compare` is not available for models with continuous time only (no visit factor); the variogram covers them.
 - The influence analysis refits `n_subjects` models; for studies above the cap use `influence = "no"` or raise the cap.
+
+## 19. Stage 9 status (GLMM diagnostics: simulation-based residuals) — DONE
+
+Files: `R/diag-glmm.R` (numeric layer); `R/diagnose.R` (`lmm_diagnose()` branches on the family, print), `R/plot-diag.R` (plot registry with a `kinds` field per plot).
+
+API: `lmm_diagnose(fit, study, influence = "auto", max_subjects = NULL, nsim = 250, re = c("new", "fitted"))`; the diagnosis carries `kind` = `"lmm"` or `"glmm"`. Gaussian fits keep the stage 8 content. `max_subjects` defaults to 300 for Gaussian and 60 for non-Gaussian fits (their refits are slow).
+
+Method (lme4 and glmmTMB fits): the response is simulated `nsim` times with the engine's own `simulate()`, seeded from the specification hash (RNG state restored afterwards; the tie-breaking draw uses the same seed + 1). Randomised quantile residual u = P(sim < y) + U (P(sim <= y) - P(sim < y)); `re = "new"` draws new random effects (the model as a data-generating process), `re = "fitted"` conditions on the estimated ones (lme4 only: glmmTMB's `simulate()` has no conditional simulation, `re.form = NULL` equals the default; the request is refused, not substituted). Tests: `uniformity` (KS), `outliers` (observations outside every simulated value, binomial test against 2 / (nsim + 1)), `dispersion` (sum of squared standardised deviations, observed over simulated mean, two-sided simulation p), `zeros` (count families only). Calibration of the mean: observed against simulated mean in ten equal-count bins (Wilson interval for binary, normal for others); binned residuals (binary, bins of about sqrt(n)) with 2-standard-error bounds; quartiles of the quantile residuals by predicted-mean bin.
+
+Plots (non-Gaussian): `q_qq`, `q_hist`, `q_fitted`, `q_visit`, `calibration`, `binned`, `dispersion`, `zeros`; shared with Gaussian: `profiles`, `blup_qq`, `blup_pairs`, `G_matrix`, `influence`. A plot of the other kind is refused with the reason. Dense continuous time is summarised in ten intervals (observations table, visit plot).
+
+Engine facts found by probing: glmmTMB `simulate()` for a binomial response returns a (successes, failures) matrix per simulation (taken as the proportion of successes; without that every simulated mean collapsed to 0.5); lme4 and glmmTMB `simulate(seed = )` leave the caller's RNG state changed (the seed is applied by `.with_seed()` around the call instead); the dispersion check with new random effects is weak for overdispersion that the uniformity test sees at once (negative binomial counts fitted as Poisson: dispersion ratio 2.4, p 0.024; uniformity p < 1e-20, zeros p 0.008) — the report states each check separately.
+
+Verification (`test-diagnose-glmm.R`, 267 expectations plus 6 snapshots; full suite 2230 expectations, 0 failures, identical over two runs):
+- By hand: quantile residuals lie between P(sim < y) and P(sim <= y); dispersion, outlier, uniformity and zero statistics recomputed from the simulation matrix; calibration bins, Wilson bounds, binned residuals and quartiles recomputed; determinism and an untouched caller RNG stream.
+- Known generating processes: correct Poisson and binary models over five seeds each stay above 0.001 on every check; overdispersed counts fitted as Poisson are flagged (the negative binomial fit passes); zero-inflated counts show a zero ratio above 1.3; a quadratic effect fitted as linear shows in calibration and binned residuals.
+- Cross-engine: lme4 and glmmTMB simulations agree (binary and Poisson); estimated random effects reproduce the subject means (lme4), new ones do not.
+- Plots: element data checked against the numeric tables; no plot touches the image edge (pixel test); each plot rendered and inspected. Subtitle wrap width 72 and a right margin were added after a caption touched the image edge (stage 8 snapshots re-accepted for that reason).
+- Mutations: 14 applied and caught.
+
+Open points:
+- `re = "fitted"` is lme4-only.
+- No conditional-mean (cluster-level) calibration and no residual-by-covariate plots; both can be added on the same residual table.
+- Zero-inflation and dispersion models (`ziformula`, `dispformula`) are not part of the specification yet, so their fits are not diagnosed.
+

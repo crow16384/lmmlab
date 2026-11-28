@@ -1,0 +1,126 @@
+# GLMM diagnostics, numeric layer: simulation-based quantile residuals and tests ----------------
+
+# Run `expr` with a fixed RNG state (Mersenne-Twister, inversion, rejection sampling) and restore
+# the caller's state afterwards.
+.with_seed <- function(seed, expr) {
+  had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+  old <- if (had) get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
+  on.exit({
+    if (had) assign(".Random.seed", old, envir = globalenv())
+    else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv())
+  }, add = TRUE)
+  suppressWarnings(set.seed(seed, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection"))
+  force(expr)
+}
+
+# Seed derived from the specification hash: the same specification always simulates the same data.
+.sim_seed <- function(fit) {
+  s <- strtoi(substr(fit$spec_hash, 1L, 7L), 16L)
+  if (is.na(s)) .abort("The fit has no specification hash to derive a seed from.", "lmmlab_internal_error")
+  as.integer(s)
+}
+
+# n x nsim matrix of simulated responses, rows aligned with fit$frame. `re = "new"` draws new
+# random effects (the model as a data-generating process); "fitted" conditions on the estimated ones.
+.simulate_matrix <- function(fit, nsim, re = c("new", "fitted")) {
+  re <- match.arg(re)
+  if (identical(fit$engine, "glmmTMB") && identical(re, "fitted")) {
+    .abort("glmmTMB cannot simulate conditionally on the estimated random effects (its simulate() always draws new ones); use re = \"new\" or a lme4 fit.", "lmmlab_not_available")
+  }
+  seed <- .sim_seed(fit)
+  # the engines' own simulate() with the seed applied around it, so the caller's RNG state is restored
+  raw <- .with_seed(seed, switch(fit$engine,
+    lme4 = stats::simulate(fit$native, nsim = nsim, use.u = identical(re, "fitted")),
+    glmmTMB = stats::simulate(fit$native, nsim = nsim),
+    .abort("Simulation-based diagnostics need a lme4 or glmmTMB fit.", "lmmlab_not_available")))
+  rn <- row.names(raw)
+  # glmmTMB returns (successes, failures) pairs for binomial responses: use the proportion of successes
+  one <- function(v) if (is.matrix(v)) v[, 1L] / rowSums(v) else as.numeric(v)
+  s <- vapply(raw, one, numeric(nrow(raw)))
+  rownames(s) <- rn
+  ix <- match(as.character(fit$frame$.row), rownames(s))
+  if (anyNA(ix) || nrow(s) != nrow(fit$frame)) stop("simulated rows do not match the rows of the fit")
+  s <- s[ix, , drop = FALSE]
+  storage.mode(s) <- "double"
+  dimnames(s) <- NULL
+  s
+}
+
+.two_sided <- function(obs, sim) {
+  n <- length(sim)
+  min(1, 2 * min((1 + sum(sim >= obs)) / (n + 1), (1 + sum(sim <= obs)) / (n + 1)))
+}
+
+# Equal-count bins in the order of `x` (ties broken by position: deterministic)
+.bins <- function(x, k) {
+  k <- max(1L, min(as.integer(k), length(x)))
+  r <- rank(x, ties.method = "first")
+  ceiling(r * k / length(x))
+}
+
+.wilson <- function(x, n, z = 1.96) {
+  p <- x / n; d <- 1 + z^2 / n
+  ctr <- (p + z^2 / (2 * n)) / d; hw <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / d
+  cbind(lower = ctr - hw, upper = ctr + hw)
+}
+
+.glmm_diag <- function(fit, nsim, re) {
+  y <- fit$frame$observed; n <- length(y)
+  S <- .simulate_matrix(fit, nsim, re)
+  seed <- .sim_seed(fit)
+  lo <- rowMeans(S < y); hi <- rowMeans(S <= y)
+  U <- .with_seed(seed + 1L, stats::runif(n))
+  u <- lo + U * (hi - lo)                                  # randomised probability integral transform
+  m <- rowMeans(S); v <- rowSums((S - m)^2) / (nsim - 1L)
+  keep <- v > 0
+  T_obs <- sum((y[keep] - m[keep])^2 / v[keep]); T_sim <- colSums((S[keep, , drop = FALSE] - m[keep])^2 / v[keep])
+  fam <- fit$family
+  counts <- fam %in% c("poisson", "nbinom2")
+  z_obs <- sum(y == 0); z_sim <- colSums(S == 0)
+  ks <- suppressWarnings(stats::ks.test(u, "punif", exact = FALSE))
+  n_out <- sum(hi == 0 | lo == 1)
+  ot <- stats::binom.test(n_out, n, p = 2 / (nsim + 1))
+  tests <- data.frame(
+    test = c("uniformity", "outliers", "dispersion", "zeros"),
+    statistic = c(unname(ks$statistic), n_out / n, T_obs / mean(T_sim), if (counts) z_obs / max(mean(z_sim), 1e-12) else NA_real_),
+    p.value = c(ks$p.value, ot$p.value, .two_sided(T_obs, T_sim), if (counts) .two_sided(z_obs, z_sim) else NA_real_),
+    note = c("Kolmogorov-Smirnov distance of the quantile residuals from the uniform distribution",
+             sprintf("%d of %d observations outside every simulated value (about %.2f expected)", n_out, n, n * 2 / (nsim + 1)),
+             "observed / mean simulated sum of squared standardised deviations; above 1 = overdispersed",
+             if (counts) sprintf("observed %d zeros; simulated mean %.1f", z_obs, mean(z_sim)) else "only for count families"),
+    stringsAsFactors = FALSE)
+  fr <- fit$frame
+  res <- fr
+  res$fitted_cond <- fr$observed - lmm_residuals(fit, "conditional")$residual
+  res$pred_pop <- m
+  res$marginal <- fr$observed - fr$fitted
+  res$conditional <- lmm_residuals(fit, "conditional")$residual
+  res$pearson <- lmm_residuals(fit, "pearson")$residual
+  res$quantile <- u
+  res$quantile_z <- stats::qnorm(pmin(pmax(u, 1 / (2 * nsim)), 1 - 1 / (2 * nsim)))
+  # calibration of the population-level mean: observed against the simulated mean, ten equal-count bins
+  b <- .bins(m, 10L)
+  cal <- do.call(rbind, lapply(sort(unique(b)), function(k) {
+    i <- b == k; nn <- sum(i); ob <- mean(y[i])
+    ci <- if (identical(fam, "binomial")) .wilson(sum(y[i]), nn) else {
+      se <- stats::sd(y[i]) / sqrt(nn); cbind(lower = ob - 1.96 * se, upper = ob + 1.96 * se) }
+    data.frame(bin = k, n = nn, predicted = mean(m[i]), observed = ob, lower = ci[, "lower"], upper = ci[, "upper"])
+  }))
+  binned <- NULL
+  if (identical(fam, "binomial")) {                        # binned residuals (Gelman & Hill)
+    k <- max(2L, min(50L, floor(sqrt(n)))); bb <- .bins(m, k)
+    binned <- do.call(rbind, lapply(sort(unique(bb)), function(j) {
+      i <- bb == j; pj <- mean(m[i]); nn <- sum(i)
+      data.frame(bin = j, n = nn, predicted = pj, residual = mean(y[i] - m[i]), bound = 2 * sqrt(pj * (1 - pj) / nn))
+    }))
+    binned$outside <- abs(binned$residual) > binned$bound
+  }
+  qb <- .bins(m, 10L)
+  qbins <- do.call(rbind, lapply(sort(unique(qb)), function(j) {
+    i <- qb == j; q <- stats::quantile(u[i], c(0.25, 0.5, 0.75), names = FALSE, type = 7)
+    data.frame(bin = j, n = sum(i), predicted = mean(m[i]), q25 = q[1L], q50 = q[2L], q75 = q[3L])
+  }))
+  list(residuals = res, tests = tests, calibration = cal, binned = binned, qbins = qbins,
+       sim = list(nsim = nsim, seed = seed, re = re, dispersion = list(observed = T_obs, simulated = T_sim),
+                  zeros = if (counts) list(observed = z_obs, simulated = z_sim) else NULL))
+}

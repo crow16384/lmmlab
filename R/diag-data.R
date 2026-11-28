@@ -67,6 +67,7 @@ lmm_ranef <- function(fit) {
 # Observations by visit (or time point) ----------------------------------------------------------
 .diag_missing <- function(fit, study = NULL) {
   fr <- fit$frame; k <- .time_key(fr)
+  if (nlevels(k) > 20L) k <- cut(fr$time, breaks = 10L, dig.lab = 3)      # dense continuous time: ten intervals
   n <- as.integer(table(k)); tot <- fit$n_subjects
   tab <- data.frame(point = levels(k), n_obs = n, n_subjects = as.integer(tapply(fr$subject, k, function(z) length(unique(z)))),
                     stringsAsFactors = FALSE)
@@ -83,7 +84,8 @@ lmm_ranef <- function(fit) {
   add <- function(component, estimate, note = NA_character_) {
     out[[length(out) + 1L]] <<- data.frame(component = component, estimate = estimate, note = note, stringsAsFactors = FALSE)
   }
-  scale <- if (!is.null(vc$sigma) && is.finite(vc$sigma)) vc$sigma^2 else 1
+  gauss <- identical(fit$family, "gaussian")
+  scale <- if (gauss && !is.null(vc$sigma) && is.finite(vc$sigma)) vc$sigma^2 else 1
   if (!is.null(vc$G)) {
     G <- vc$G; sd <- sqrt(pmax(diag(G), 0))
     for (i in seq_along(sd)) {
@@ -98,7 +100,7 @@ lmm_ranef <- function(fit) {
       }
     }
   }
-  if (!is.null(vc$sigma) && is.finite(vc$sigma)) add("sd(residual)", vc$sigma)
+  if (!is.null(vc$sigma) && is.finite(vc$sigma)) add(if (gauss) "sd(residual)" else "dispersion parameter (sigma)", vc$sigma)
   if (is.null(vc$G) && !is.null(vc$visit_cov)) {
     V <- vc$visit_cov; sdv <- sqrt(pmax(diag(V), 0)); lv <- if (!is.null(rownames(V))) rownames(V) else if (length(fit$spec$time$levels) == length(sdv)) fit$spec$time$levels else seq_along(sdv)
     if (length(sdv) <= 8L) for (i in seq_along(sdv)) add(paste0("sd(", lv[i], ")"), sdv[i])

@@ -2,24 +2,32 @@
 % Please edit documentation in R/diagnose.R
 \name{lmm_diagnose}
 \alias{lmm_diagnose}
-\title{Diagnostics of a fitted Gaussian model}
+\title{Diagnostics of a fitted model}
 \usage{
 lmm_diagnose(
   fit,
   study = NULL,
   influence = c("auto", "yes", "no"),
-  max_subjects = 300L
+  max_subjects = NULL,
+  nsim = 250L,
+  re = c("new", "fitted")
 )
 }
 \arguments{
-\item{fit}{An `lmm_fit` (Gaussian, status other than `error`).}
+\item{fit}{An `lmm_fit` (status other than `error`).}
 
 \item{study}{The `lmm_study` of the fit; needed for the influence analysis and to count dropped rows.}
 
 \item{influence}{`"auto"` (run when `study` is given and the number of subjects is within
 `max_subjects`), `"yes"` or `"no"`.}
 
-\item{max_subjects}{Largest number of subject refits allowed.}
+\item{max_subjects}{Largest number of subject refits allowed (default 300 for Gaussian models and 60
+for non-Gaussian ones, whose refits are slow; `influence = "yes"` still refuses above it).}
+
+\item{nsim}{Number of simulated data sets (non-Gaussian models).}
+
+\item{re}{`"new"` or `"fitted"` random effects in the simulations (non-Gaussian models). `"fitted"`
+needs a lme4 fit: glmmTMB's `simulate()` cannot condition on the estimated random effects.}
 }
 \value{
 An `lmm_diagnosis`.
@@ -27,20 +35,35 @@ An `lmm_diagnosis`.
 \description{
 Collects the numeric diagnostics that the printed report and the plots are built from. The
 object is deterministic: refits for the influence analysis run in sorted subject order with the
-same engine and settings, and nothing is random.
+same engine and settings, simulations use a seed derived from the specification hash, and
+nothing else is random.
 }
 \details{
-Contents: `residuals` (marginal, conditional, Pearson and decorrelated (Cholesky) residuals next
-to the observation key); `missing` (observations by visit or time point); `boundary` (variance
-components and boundary flags); `cov_compare` (model-implied against empirical covariance of
-the marginal residuals by visit, when the time is a visit factor); `variogram` (semivariogram of
-the marginal residuals, empirical against the model, over the same pairs); `acf` (autocorrelation
-of the decorrelated residuals by lag); `ranef` (predicted random effects); `influence`
-(leave-one-subject-out, each refit with the optimizer ladder; a refit that still does not converge leaves its values empty: Cook's distance of the fixed effects with the full model's covariance
-matrix, the largest standardised change of a coefficient, and the relative change of the
-covariance parameters). Cook's distance above `4 / n_subjects` is flagged; that is a common
-convention, not a test.
+**Gaussian models** (`kind = "lmm"`): `residuals` (marginal, conditional, Pearson and
+decorrelated (Cholesky) residuals next to the observation key); `missing` (observations by visit
+or time point); `boundary` (variance components and boundary flags); `cov_compare` (model-implied
+against empirical covariance of the marginal residuals by visit, when the time is a visit
+factor); `variogram` (semivariogram of the marginal residuals, empirical against the model, over
+the same pairs); `acf` (autocorrelation of the decorrelated residuals by lag); `ranef`
+(predicted random effects); `influence`.
 
-Non-Gaussian fits are covered by the quantile-residual diagnostics of the GLMM stage and are
-refused here (`lmmlab_not_available`).
+**Non-Gaussian models** (`kind = "glmm"`, lme4 and glmmTMB fits): the response is simulated
+`nsim` times from the fitted model with the engine's own `simulate()`; with `re = "new"` (the
+default) new random effects are drawn, so the check covers the model as a whole, with
+`re = "fitted"` the estimated ones are kept. `residuals` carries the randomised quantile
+residuals (uniform on (0, 1) under a correct model; `quantile`, and `quantile_z` on the normal
+scale), the simulated population-level mean (`pred_pop`) and the engine's conditional and Pearson
+residuals. `tests` has four rows: `uniformity` (Kolmogorov-Smirnov distance of the quantile
+residuals from the uniform distribution), `outliers` (observations beyond every simulated value;
+binomial test against the rate expected from the number of simulations), `dispersion` (observed
+against simulated sum of squared standardised deviations, two-sided simulation p-value) and
+`zeros` (observed against simulated number of zeros, count families only). `calibration` compares
+the observed mean with the simulated mean in ten equal-count bins; `binned` holds binned
+residuals with 2-standard-error bounds (binomial); `qbins` holds quartiles of the quantile
+residuals by predicted-mean bin. `missing`, `boundary`, `ranef` and `influence` are shared with
+the Gaussian case.
+
+Influence is the leave-one-subject-out analysis: each refit goes through the optimizer ladder; a
+refit that still does not converge leaves its values empty. Cook's distance of the fixed effects
+above `4 / n_subjects` is flagged; that is a common convention, not a test.
 }

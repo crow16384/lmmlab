@@ -18,10 +18,11 @@ theme_lmmlab <- function(base_size = 11) {
                    strip.text = ggplot2::element_text(face = "bold"),
                    plot.title = ggplot2::element_text(face = "bold"),
                    plot.caption = ggplot2::element_text(colour = "grey40", size = ggplot2::rel(0.8)),
+                   plot.margin = ggplot2::margin(8, 18, 8, 8),
                    legend.position = "bottom")
 }
 
-.wrap <- function(x, w = 88L) paste(strwrap(x, w), collapse = "\n")
+.wrap <- function(x, w = 72L) paste(strwrap(x, w), collapse = "\n")
 .col_point <- "#2C6E9E"   # data
 .col_model <- "#D95F02"   # model / reference
 .cap <- function(d) paste0("lmmlab ", substr(d$fit$spec_hash, 1L, 8L), " | ", d$fit$engine, " | ", d$fit$estimation)
@@ -253,34 +254,160 @@ theme_lmmlab <- function(base_size = 11) {
     theme_lmmlab()
 }
 
+# kinds: "lmm" = Gaussian models, "glmm" = non-Gaussian models
+.P <- function(title, build, kinds, need = function(d) NULL) list(title = title, build = build, kinds = kinds, need = need)
+.no_visit <- function(d) if (is.null(d$cov_compare)) "needs a visit factor and per-subject matrices" else NULL
+
 .diag_plots <- function() {
+  both <- c("lmm", "glmm"); lmm <- "lmm"; glmm <- "glmm"
   list(
-    resid_fitted = list(title = "Residuals against fitted values", build = .p_resid_fitted, need = function(d) NULL),
-    qq = list(title = "QQ plot of decorrelated residuals", build = .p_qq, need = function(d) NULL),
-    hist = list(title = "Histogram of decorrelated residuals", build = .p_hist, need = function(d) NULL),
-    resid_visit = list(title = "Standardised residuals by visit", build = .p_resid_visit, need = function(d) NULL),
-    variogram = list(title = "Semivariogram", build = .p_variogram,
-                     need = function(d) if (!nrow(d$variogram)) "no within-subject pairs" else NULL),
-    acf = list(title = "Autocorrelation of decorrelated residuals", build = .p_acf,
-               need = function(d) if (!nrow(d$acf)) "no subject has two observations" else NULL),
-    blup_qq = list(title = "QQ plot of random effects", build = .p_blup_qq,
-                   need = function(d) if (is.null(d$ranef)) "the model has no random effects" else NULL),
-    blup_pairs = list(title = "Random effects scatter", build = .p_blup_pairs,
-                      need = function(d) if (is.null(d$ranef) || ncol(d$ranef) < 3L) "needs a model with two random-effect terms" else NULL),
-    obs_pred = list(title = "Observed against fitted", build = .p_obs_pred, need = function(d) NULL),
-    profiles = list(title = "Profiles with model means", build = .p_profiles, need = function(d) NULL),
-    cov_heatmap = list(title = "Covariance by visit, model and empirical", build = .p_cov_heatmap,
-                       need = function(d) if (is.null(d$cov_compare)) "needs a visit factor and per-subject matrices" else NULL),
-    cor_heatmap = list(title = "Correlation by visit, model and empirical", build = .p_cor_heatmap,
-                       need = function(d) if (is.null(d$cov_compare)) "needs a visit factor and per-subject matrices" else NULL),
-    cov_diff = list(title = "Empirical minus model covariance", build = .p_cov_diff,
-                    need = function(d) if (is.null(d$cov_compare)) "needs a visit factor and per-subject matrices" else NULL),
-    matrices = list(title = "R and V of one subject", build = .p_matrices, need = function(d) NULL),
-    G_matrix = list(title = "Covariance matrix of the random effects", build = .p_G_matrix,
-                    need = function(d) if (is.null(d$fit$varcomp$G)) "the model has no random effects" else NULL),
-    influence = list(title = "Influence of subjects", build = .p_influence,
-                     need = function(d) if (is.null(d$influence)) paste0("influence was not run (", d$influence_note, ")") else NULL)
+    resid_fitted = .P("Residuals against fitted values", .p_resid_fitted, lmm),
+    qq = .P("QQ plot of decorrelated residuals", .p_qq, lmm),
+    hist = .P("Histogram of decorrelated residuals", .p_hist, lmm),
+    resid_visit = .P("Standardised residuals by visit", .p_resid_visit, lmm),
+    variogram = .P("Semivariogram", .p_variogram, lmm, function(d) if (!nrow(d$variogram)) "no within-subject pairs" else NULL),
+    acf = .P("Autocorrelation of decorrelated residuals", .p_acf, lmm, function(d) if (!nrow(d$acf)) "no subject has two observations" else NULL),
+    obs_pred = .P("Observed against fitted", .p_obs_pred, lmm),
+    cov_heatmap = .P("Covariance by visit, model and empirical", .p_cov_heatmap, lmm, .no_visit),
+    cor_heatmap = .P("Correlation by visit, model and empirical", .p_cor_heatmap, lmm, .no_visit),
+    cov_diff = .P("Empirical minus model covariance", .p_cov_diff, lmm, .no_visit),
+    matrices = .P("R and V of one subject", .p_matrices, lmm),
+    q_qq = .P("QQ plot of quantile residuals", .p_q_qq, glmm),
+    q_hist = .P("Histogram of quantile residuals", .p_q_hist, glmm),
+    q_fitted = .P("Quantile residuals against predicted mean", .p_q_fitted, glmm),
+    q_visit = .P("Quantile residuals by visit", .p_q_visit, glmm),
+    calibration = .P("Calibration of the mean", .p_calibration, glmm),
+    binned = .P("Binned residuals", .p_binned, glmm, function(d) if (is.null(d$binned)) "binned residuals are defined for binary responses" else NULL),
+    dispersion = .P("Dispersion check", .p_dispersion, glmm),
+    zeros = .P("Zero count check", .p_zeros, glmm, function(d) if (is.null(d$sim$zeros)) "only for count families (poisson, nbinom2)" else NULL),
+    profiles = .P("Profiles with model means", .p_profiles, both),
+    blup_qq = .P("QQ plot of random effects", .p_blup_qq, both,
+                 function(d) if (is.null(d$ranef)) "the model has no random effects" else NULL),
+    blup_pairs = .P("Random effects scatter", .p_blup_pairs, both,
+                    function(d) if (is.null(d$ranef) || ncol(d$ranef) < 3L) "needs a model with two random-effect terms" else NULL),
+    G_matrix = .P("Covariance matrix of the random effects", .p_G_matrix, both,
+                  function(d) if (is.null(d$fit$varcomp$G)) "the model has no random effects" else NULL),
+    influence = .P("Influence of subjects", .p_influence, both,
+                   function(d) if (is.null(d$influence)) paste0("influence was not run (", d$influence_note, ")") else NULL)
   )
+}
+
+# GLMM plots ------------------------------------------------------------------------------------
+
+.sim_sub <- function(d) sprintf("%d simulations, %s random effects", d$sim$nsim, if (identical(d$sim$re, "new")) "new" else "estimated")
+.tst <- function(d, nm) d$tests[d$tests$test == nm, ]
+
+.p_q_qq <- function(d) {
+  u <- sort(d$residuals$quantile); n <- length(u); k <- .tst(d, "uniformity"); o <- .tst(d, "outliers")
+  a <- data.frame(theoretical = stats::ppoints(n), sample = u)
+  ggplot2::ggplot(a, ggplot2::aes(.data$theoretical, .data$sample)) +
+    ggplot2::geom_abline(intercept = 0, slope = 1, colour = .col_model) +
+    ggplot2::geom_point(alpha = 0.6, colour = .col_point) +
+    ggplot2::coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    ggplot2::labs(title = "QQ plot of the quantile residuals",
+                  subtitle = .wrap(sprintf("Uniform on (0, 1) under a correct model. KS distance %.3f, p %s; %s. %s.", k$statistic,
+                                           format.pval(k$p.value, digits = 2, eps = 1e-4), o$note, .sim_sub(d))),
+                  x = "Expected (uniform)", y = "Quantile residual", caption = .cap(d)) +
+    theme_lmmlab()
+}
+
+.p_q_hist <- function(d) {
+  a <- data.frame(u = d$residuals$quantile)
+  ggplot2::ggplot(a, ggplot2::aes(.data$u)) +
+    ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), breaks = seq(0, 1, by = 0.1), fill = .col_point,
+                            colour = "white", alpha = 0.8) +
+    ggplot2::geom_hline(yintercept = 1, colour = .col_model, linewidth = 0.9) +
+    ggplot2::scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
+    ggplot2::labs(title = "Distribution of the quantile residuals", subtitle = "Flat at density 1 under a correct model",
+                  x = "Quantile residual", y = "Density", caption = .cap(d)) +
+    theme_lmmlab()
+}
+
+.p_q_fitted <- function(d) {
+  r <- d$residuals; n <- nrow(r)
+  r$xr <- rank(r$pred_pop, ties.method = "first") / n
+  b <- .bins(r$pred_pop, 10L)
+  qb <- do.call(rbind, lapply(sort(unique(b)), function(k) {
+    z <- r[b == k, ]; q <- stats::quantile(z$quantile, c(0.25, 0.5, 0.75), names = FALSE)
+    data.frame(x = mean(z$xr), q25 = q[1L], q50 = q[2L], q75 = q[3L])
+  }))
+  ql <- rbind(data.frame(x = qb$x, y = qb$q25, q = "25%"), data.frame(x = qb$x, y = qb$q50, q = "50%"), data.frame(x = qb$x, y = qb$q75, q = "75%"))
+  ggplot2::ggplot(r, ggplot2::aes(.data$xr, .data$quantile)) +
+    ggplot2::geom_hline(yintercept = c(0.25, 0.5, 0.75), colour = "grey55", linetype = "dashed") +
+    ggplot2::geom_point(alpha = 0.35, colour = .col_point) +
+    ggplot2::geom_line(data = ql, ggplot2::aes(.data$x, .data$y, group = .data$q), colour = .col_model, linewidth = 0.9) +
+    ggplot2::scale_y_continuous(limits = c(0, 1)) +
+    ggplot2::labs(title = "Quantile residuals against the predicted mean",
+                  subtitle = .wrap("Dashed: expected quartiles. Orange: observed quartiles in ten equal-count bins of the simulated mean."),
+                  x = "Predicted mean (rank scale)", y = "Quantile residual", caption = .cap(d)) +
+    theme_lmmlab()
+}
+
+.p_q_visit <- function(d) {
+  r <- d$residuals; k <- .time_key(r)
+  if (nlevels(k) > 20L) k <- cut(r$time, breaks = 10L, dig.lab = 3)
+  a <- data.frame(point = k, u = r$quantile)
+  ggplot2::ggplot(a, ggplot2::aes(.data$point, .data$u)) +
+    ggplot2::geom_hline(yintercept = 0.5, colour = "grey40") +
+    ggplot2::geom_boxplot(fill = "grey92", colour = .col_point, outlier.alpha = 0.5) +
+    ggplot2::scale_y_continuous(limits = c(0, 1)) +
+    ggplot2::labs(title = "Quantile residuals by visit", subtitle = "Median 0.5 and quartiles 0.25 / 0.75 at every visit under a correct model",
+                  x = if (all(is.na(r$visit))) "Time" else "Visit", y = "Quantile residual", caption = .cap(d)) +
+    theme_lmmlab()
+}
+
+.p_calibration <- function(d) {
+  a <- d$calibration; lim <- range(c(a$lower, a$upper, a$predicted, a$observed), na.rm = TRUE)
+  ggplot2::ggplot(a, ggplot2::aes(.data$predicted, .data$observed)) +
+    ggplot2::geom_abline(intercept = 0, slope = 1, colour = .col_model) +
+    ggplot2::geom_errorbar(ggplot2::aes(ymin = .data$lower, ymax = .data$upper), width = 0, colour = "grey55") +
+    ggplot2::geom_point(ggplot2::aes(size = .data$n), colour = .col_point) +
+    ggplot2::scale_size_area(max_size = 4, name = "observations") +
+    ggplot2::coord_equal(xlim = lim, ylim = lim) +
+    ggplot2::labs(title = "Calibration of the mean",
+                  subtitle = .wrap(sprintf("Observed mean against the simulated population-level mean in ten equal-count bins; bars: 95%% interval of the observed mean. %s.", .sim_sub(d))),
+                  x = "Predicted mean", y = "Observed mean", caption = .cap(d)) +
+    theme_lmmlab()
+}
+
+.p_binned <- function(d) {
+  a <- d$binned
+  ggplot2::ggplot(a, ggplot2::aes(.data$predicted, .data$residual)) +
+    ggplot2::geom_hline(yintercept = 0, colour = "grey40") +
+    ggplot2::geom_line(ggplot2::aes(y = .data$bound), colour = .col_model, linetype = "dashed") +
+    ggplot2::geom_line(ggplot2::aes(y = -.data$bound), colour = .col_model, linetype = "dashed") +
+    ggplot2::geom_point(ggplot2::aes(colour = .data$outside), size = 2.4) +
+    ggplot2::scale_colour_manual(values = c(`FALSE` = .col_point, `TRUE` = .col_model), guide = "none") +
+    ggplot2::labs(title = "Binned residuals",
+                  subtitle = .wrap(sprintf("Mean of observed minus predicted probability by bin; dashed: 2 standard errors. %d of %d bins outside.", sum(a$outside), nrow(a))),
+                  x = "Predicted probability", y = "Mean residual", caption = .cap(d)) +
+    theme_lmmlab()
+}
+
+.p_dispersion <- function(d) {
+  t <- .tst(d, "dispersion"); ds <- d$sim$dispersion
+  a <- data.frame(stat = ds$simulated)
+  ggplot2::ggplot(a, ggplot2::aes(.data$stat)) +
+    ggplot2::geom_histogram(bins = 30L, fill = .col_point, colour = "white", alpha = 0.8) +
+    ggplot2::geom_vline(xintercept = ds$observed, colour = .col_model, linewidth = 1) +
+    ggplot2::labs(title = "Dispersion check",
+                  subtitle = .wrap(sprintf("Orange: observed. Dispersion ratio %.2f (above 1: overdispersed), simulation p %s. %s.", t$statistic,
+                                           format.pval(t$p.value, digits = 2, eps = 1e-4), .sim_sub(d))),
+                  x = "Sum of squared standardised deviations", y = "Simulated data sets", caption = .cap(d)) +
+    theme_lmmlab()
+}
+
+.p_zeros <- function(d) {
+  t <- .tst(d, "zeros"); z <- d$sim$zeros
+  a <- data.frame(zeros = z$simulated)
+  ggplot2::ggplot(a, ggplot2::aes(.data$zeros)) +
+    ggplot2::geom_histogram(binwidth = max(1, ceiling(diff(range(c(z$simulated, z$observed))) / 30)), fill = .col_point, colour = "white", alpha = 0.8) +
+    ggplot2::geom_vline(xintercept = z$observed, colour = .col_model, linewidth = 1) +
+    ggplot2::labs(title = "Zero count check",
+                  subtitle = .wrap(sprintf("Orange: observed (%d zeros). Observed / simulated mean %.2f, simulation p %s. %s.", z$observed, t$statistic,
+                                           format.pval(t$p.value, digits = 2, eps = 1e-4), .sim_sub(d))),
+                  x = "Number of zeros", y = "Simulated data sets", caption = .cap(d)) +
+    theme_lmmlab()
 }
 
 #' Diagnostic plots
@@ -289,7 +416,8 @@ theme_lmmlab <- function(base_size = 11) {
 #' applies to the model as a named list; `plot()` draws them. Nothing is drawn as a side effect of
 #' building. Available names: `resid_fitted`, `qq`, `hist`, `resid_visit`, `variogram`, `acf`,
 #' `blup_qq`, `blup_pairs`, `obs_pred`, `profiles`, `cov_heatmap`, `cor_heatmap`, `cov_diff`, `matrices`, `G_matrix`,
-#' `influence`. A plot that does not apply (for example `blup_qq` for a marginal model) is refused
+#' `influence` for Gaussian models; `q_qq`, `q_hist`, `q_fitted`, `q_visit`, `calibration`, `binned`, `dispersion`, `zeros` for
+#' non-Gaussian models, which share `profiles`, `blup_qq`, `blup_pairs`, `G_matrix` and `influence`. A plot that does not apply (for example `blup_qq` for a marginal model) is refused
 #' with the reason.
 #'
 #' @param x An `lmm_diagnosis`.
@@ -303,6 +431,11 @@ lmm_plot <- function(x, which, ...) {
   if (!is.character(which) || length(which) != 1L || !which %in% names(reg)) {
     .abort(paste0("Unknown plot. Available: ", paste(names(reg), collapse = ", "), "."), "lmmlab_bad_arg")
   }
+  if (!x$kind %in% reg[[which]]$kinds) {
+    .abort(paste0("Plot '", which, "' is not available for ", if (identical(x$kind, "lmm")) "Gaussian" else "non-Gaussian",
+                  " models; it is defined for ", paste(ifelse(reg[[which]]$kinds == "lmm", "Gaussian", "non-Gaussian"), collapse = " and "), " models."),
+           "lmmlab_not_available")
+  }
   why <- reg[[which]]$need(x)
   if (!is.null(why)) .abort(paste0("Plot '", which, "' is not available: ", why, "."), "lmmlab_not_available")
   if (identical(which, "matrices")) reg[[which]]$build(x, ...) else reg[[which]]$build(x)
@@ -313,7 +446,7 @@ lmm_plot <- function(x, which, ...) {
 lmm_plots <- function(x) {
   if (!inherits(x, "lmm_diagnosis")) .abort("`x` must be an lmm_diagnosis (see lmm_diagnose()).", "lmmlab_bad_arg")
   reg <- .diag_plots()
-  ok <- names(reg)[vapply(reg, function(r) is.null(r$need(x)), NA)]
+  ok <- names(reg)[vapply(reg, function(r) x$kind %in% r$kinds && is.null(r$need(x)), NA)]
   stats::setNames(lapply(ok, function(n) lmm_plot(x, n)), ok)
 }
 

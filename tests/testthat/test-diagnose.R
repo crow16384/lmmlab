@@ -29,7 +29,8 @@ test_that("fixed-effect covariance and BLUPs: same numbers from every engine", {
 
 test_that("diagnose: argument checks", {
   bs <- binary_study(); g <- quiet(lmm_fit(lmm_spec(bs), bs, "lme4"))
-  expect_error(lmm_diagnose(g, bs), class = "lmmlab_not_available")           # non-Gaussian: stage 9
+  expect_identical(quiet(lmm_diagnose(g, bs, influence = "no"))$kind, "glmm")  # non-Gaussian fits are diagnosed by simulation
+  expect_identical(d_fev$kind, "lmm")
   expect_error(lmm_diagnose(f_un, sl), class = "lmmlab_hash_mismatch")
   expect_error(lmm_diagnose(f_un, influence = "yes"), class = "lmmlab_bad_arg")
   expect_error(lmm_diagnose(f_un, fev, max_subjects = 5L, influence = "yes"), class = "lmmlab_plan_cap")
@@ -152,8 +153,12 @@ test_that("print shows every section", {
 
 test_that("plots: every applicable plot builds from the diagnosis tables", {
   P1 <- lmm_plots(d_fev); P2 <- lmm_plots(d_sl$lme4)
-  expect_setequal(names(P1), setdiff(names(lmmlab:::.diag_plots()), c("blup_qq", "blup_pairs", "G_matrix")))
-  expect_setequal(names(P2), setdiff(names(lmmlab:::.diag_plots()), c("cov_heatmap", "cor_heatmap", "cov_diff")))
+  glmm_only <- c("q_qq", "q_hist", "q_fitted", "q_visit", "calibration", "binned", "dispersion", "zeros")
+  shared <- c("profiles", "blup_qq", "blup_pairs", "G_matrix", "influence")
+  lmm_names <- setdiff(names(lmmlab:::.diag_plots()), glmm_only)
+  expect_setequal(names(P1), setdiff(lmm_names, c("blup_qq", "blup_pairs", "G_matrix")))
+  expect_setequal(names(P2), setdiff(lmm_names, c("cov_heatmap", "cor_heatmap", "cov_diff")))
+  expect_error(lmm_plot(d_fev, "q_qq"), "not available for Gaussian models", class = "lmmlab_not_available")
   for (p in c(P1, P2)) {
     expect_s3_class(p, "ggplot"); expect_silent(quiet(ggplot2::ggplot_build(p)))
     expect_identical(p$theme$legend.position, "bottom"); expect_match(p$labels$caption, "^lmmlab [0-9a-f]{8} \\| ")
