@@ -62,7 +62,10 @@
     .row = rows,
     subject = as.character(d[[spec$roles$subject]]),
     visit = if (!is.null(tm$vis_var) && !is.na(tm$vis_var) && tm$vis_var %in% names(d)) as.character(d[[tm$vis_var]]) else NA_character_,
-    time = if (!is.na(tm$cont_var)) as.numeric(d[[tm$cont_var]]) else NA_real_,
+    # numeric time coordinate; without a numeric time role it is the visit index (position among the visit levels)
+    time = if (!is.na(tm$cont_var)) as.numeric(d[[tm$cont_var]])
+           else if (!is.null(tm$vis_var) && !is.na(tm$vis_var) && tm$vis_var %in% names(d)) as.numeric(match(as.character(d[[tm$vis_var]]), tm$levels))
+           else NA_real_,
     observed = as.numeric(d[[spec$roles$response]]),
     fitted = as.numeric(fitted),
     stringsAsFactors = FALSE, row.names = NULL)

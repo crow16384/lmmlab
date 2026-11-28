@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 10 (console wizard: a thin layer over the script API with a replay journal; same verification).
+- Next action: stage 11 (documentation and vignettes: MMRM, random slopes, spatial structures; built only on explicit command).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -381,4 +381,29 @@ Open points:
 - `re = "fitted"` is lme4-only.
 - No conditional-mean (cluster-level) calibration and no residual-by-covariate plots; both can be added on the same residual table.
 - Zero-inflation and dispersion models (`ziformula`, `dispformula`) are not part of the specification yet, so their fits are not diagnosed.
+
+## 20. Stage 10 status (console wizard, session journal, replay) — DONE
+
+Files: `R/session.R` (session, actions, journal, replay, save/load, script, export), `R/prompt.R` (questions and the three prompt back ends), `R/wizard.R` (transition table, steps, `lmm_wizard()`).
+
+Design: a session is an immutable S3 list (data, journal, events, state, versions). The journal holds the effective path, one entry per action; an entry is the name of an API call and its plain-data arguments. Actions in order: `data`, `roles`, `model`, `structures`, `plan`, `fit`, `compare`, `select`, `diagnose`, `plots`, `export`. `lmm_session_do()` repeated with the same arguments is a no-op (nothing is refitted); with new arguments it replaces its entry and discards the later entries and results; a missing prerequisite is refused (`lmmlab_session_order`). The wizard only asks questions and calls these actions; its transition table (`step`, `label`, `on_ok`, `on_back`, `action`) is data and a test checks that it is consistent. Each step returns `ok`, `retry` (an API error is shown and the step is asked again; at most 5 times in a row, then `lmmlab_wizard_stuck`) or navigates by `lmm_back()` / `lmm_quit()`.
+
+Questions: one function `prompt(q)` for all of them; ids `step.question`. Back ends: `lmm_prompt_console()` (numbered choices, Enter = default, `b` back, `q` quit; `utils::menu` has no default or back, so the console is `readline` based), `lmm_prompt_script(answers)` (answers in the order asked, ids checked: `lmmlab_prompt_mismatch` / `_exhausted` / `_invalid`; accepts `lmm_back()`, `lmm_quit()`, `lmm_default()`), `lmm_prompt_preset(answers, defaults)` (by id, defaults for the rest, never navigates: reruns and CI). Failures of the prompt are never turned into a retry.
+
+Replay and code: `lmm_session_replay()` rebuilds a session from a journal and data; `lmm_session_save()` stores journal, events, data hash and package versions (no fitted models; the data only on request); `lmm_session_load()` checks the hash (`lmmlab_hash_mismatch`), warns on a different R or package version (`lmmlab_version_drift`) and replays. `lmm_session_script()` writes the analysis as an R script over the scripting API, followed by the standalone code of the selected model as comments. `export` writes `analysis.R`, `session.rds`, CSV tables and the chosen plots; a directory that is not empty needs confirmation.
+
+Found on the way (stage 8 gap, fixed): a model whose only time role is the visit factor had no numeric time in the fit frame, so the variogram failed. The frame's `time` is now the visit index in that case; the diagnosis uses visit-index lags. Test added to `test-diagnose.R`.
+
+Verification (`test-wizard.R`, 200 expectations; full suite 2443 expectations, identical over two runs):
+- Answer validation per type; each prompt back end including the console parser fed by scripted input (numbers, names, defaults, back, quit, invalid then valid, multi-select, hints).
+- A full scripted wizard run on `mmrm::fev_data` with back-navigation equals the direct API pipeline (comparison tables identical); the generated `analysis.R`, evaluated in a clean environment, reproduces the comparison table and the diagnosis residuals exactly; a saved session replays to the same result; the event log holds every answer and navigation in order.
+- A GLMM (binary, lme4) through the preset mode with defaults; the script reproduces comparison table and diagnosis tests; reruns give the same journal.
+- Retry, stuck guard, quit, resume from a loaded session, `stop_after`, partial replay, hash mismatch, version drift, export confirmation, empty plot selection.
+- Mutations: 18 applied and caught (see the vault note).
+
+Open points:
+- The wizard shows plots only on a graphics device (`show_plots`, default interactive); the export writes PNG files.
+- `select` offers one group at a time (the API selects per group with one id); with several groups the other groups keep their recommendation.
+- Weights and outer clusters can be assigned as roles but the specification does not use them yet (a note says so).
+- No Shiny gadget (v2).
 

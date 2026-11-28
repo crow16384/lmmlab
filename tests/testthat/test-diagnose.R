@@ -239,3 +239,19 @@ test_that("influence refits use the optimizer ladder and never report untrusted 
   a <- quiet(lmm_fit_ladder(sp, sl, "nlme")); b <- quiet(lmmlab:::.ladder_core(sp, sl$data_obj$data, "nlme", FALSE, lmm_fit(sp, sl, "nlme")))
   expect_identical(a$attempts, b$attempts); expect_equal(a$logLik, b$logLik)
 })
+
+test_that("a model with the visit factor as its only time role is diagnosed (time coordinate = visit index)", {
+  st <- lmm_roles(mmrm::fev_data, response = "FEV1", subject = "USUBJID", time_cat = "AVISIT", group = "ARMCD", baseline = "FEV1_BL")
+  expect_true(is.na(st$roles$time_cont))
+  f <- quiet(lmm_fit(lmm_spec(st, resid = "CS"), st, "mmrm"))
+  expect_equal(sort(unique(f$frame$time)), 1:4)
+  expect_equal(f$frame$time, match(f$frame$visit, c("VIS1", "VIS2", "VIS3", "VIS4")))
+  d <- quiet(lmm_diagnose(f, st, influence = "no"))
+  expect_equal(d$variogram$lag, 1:3)                                  # lags in visit-index units
+  expect_gt(min(d$variogram$n), 0L)
+  expect_equal(d$variogram$model, rep(d$variogram$model[1L], 3L), tolerance = 1e-6)   # compound symmetry: the same semivariance at every lag
+  expect_equal(levels(lmmlab:::.time_key(f$frame)), c("VIS1", "VIS2", "VIS3", "VIS4"))
+  for (nm in c("variogram", "acf", "resid_visit", "profiles", "obs_pred")) expect_s3_class(quiet(lmm_plot(d, nm)), "ggplot")
+  expect_equal(nrow(d$missing$by_point), 4L)
+})
+
