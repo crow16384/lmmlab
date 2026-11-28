@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 4 (adapters: fit the generated code, unified `lmm_fit` record with status from convergence + Hessian + singularity, own AIC/BIC, extraction of G/R/V matrices and residuals).
+- Next action: stage 5 (adapters lme4 + glmmTMB for LMM and GLMM into the same `lmm_fit` record; capability matrix closed, remainder explicitly unsupported).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -237,3 +237,29 @@ Findings that shape later stages:
 - `RI_SLOPE_DIAG`, REML, sleepstudy: the intercept SD goes to the boundary (0.02); glmmTMB returns a non-positive-definite Hessian and logLik NA while lme4 and lme agree (-871.8346); under ML all three agree (-876.0016). The adapter must report this as a flagged fit, not as a number.
 - Gamma(log) RI_SLOPE_UN on sleepstudy: coefficients agree (5.532/5.533, 0.0338) but logLik is -863.97 (lme4) vs -866.02 (glmmTMB), with different dispersion estimates (0.0827 vs 0.0809). Information criteria are compared within one engine only, as already planned; nbinom2 shows the same kind of gap (glmer.nb alternates theta, glmmTMB estimates it jointly; within 0.5).
 - `lme4::grouseticks$INDEX` is a factor; the roles validator correctly refuses it as continuous time (R007).
+
+## 14. Stage 4 status (unified `lmm_fit`, adapters mmrm + nlme) — DONE
+
+Files: `R/fit.R`, `R/adapt-mmrm.R`, `R/adapt-nlme.R`, `R/extract.R`; `inst/registry/ranef.csv` gained `npar`.
+
+API: `lmm_fit(spec, study, engine)`, `lmm_coef()`, `lmm_cov_matrices()`, `lmm_residuals()`; `print.lmm_fit`.
+
+Contract (the same record for every engine; stage 5 plugs lme4 and glmmTMB into it):
+- `lmm_fit` runs `lmm_code()` output in a clean environment, captures every warning and message, and never raises on engine failure: an engine error is a record with status `error` and the message. The study data hash must match the spec (`lmmlab_hash_mismatch`). The engine default (first implemented and supported: mmrm, nlme) is recorded and printed; an unsupported or unimplemented engine is a classed error, never a silent substitution.
+- Status, worst wins: `ok < warning < singular < nonconverged < error`. `nonconverged`: optimizer code, non-positive-definite Hessian or `apVar`, convergence warnings, non-finite logLik. `singular`: relative random-effect covariance (G / sigma^2) or fitted correlation matrix with a min eigenvalue < 1e-8 (SD scale 1e-4, the lme4 `isSingular` convention). `warning`: any other warning, or a covariance-parameter count that differs from the registry.
+- Information criteria (package convention, stored with their components `k`, `n`, `logLik` so stage 7 can recompute): REML `k` = covariance parameters, `n` = nobs - rank(X); ML `k` = fixed + covariance parameters, `n` = nobs; AICc = AIC + 2k(k+1)/(n-k-1). SAS parity of this convention is NOT asserted; if needed, a `.sas` probe is written for the owner to run (ruling 2026-10-25).
+- Rows are matched by data row names and verified by an independent identity (engine marginal fitted values = X beta from the model matrix); a mismatch is an `error` record.
+- Extraction is uniform: per-subject `V = Z G Z' + R` with its parts (`lmm_cov_matrices`; marginal models have `G = NULL`, `V = R`), coefficient table (`estimate, se, df, statistic, p.value` with the df method named), residuals marginal / conditional / Pearson / Cholesky-decorrelated (`lmm_residuals`). mmrm spatial structures expose no per-subject matrix (`lmmlab_not_available`; use nlme).
+
+Verification (`test-fit.R`, 143 expectations; fits mmrm and nlme on fev_data and sleepstudy):
+- mmrm and gls give the same logLik (1e-7), IC and fixed effects, and per-subject covariance matrices that agree for all 197 subjects (UN, AR1, CSH; relative 1e-4); ML agrees too.
+- IC formulas are checked against hand computation for REML and ML.
+- `V = Z G Z' + R` holds to 1e-8 for every subject (RI, RI_SLOPE_UN, RI_SLOPE_DIAG, RI + SP_EXP); VC and DIAG_HET matrices against `sigma^2` and the varIdent ratios.
+- Marginal residuals equal y - X beta from an independent model matrix; Cholesky residuals reconstruct r = L r*, are NA-free, have unit mean square and agree between engines.
+- Natural failures: `lme` with RI + slope + SP_EXP on sleepstudy -> `error` (nlminb iteration limit); a degenerate UN (two identical visits) -> `error` in both engines; a random intercept with no between-subject variance -> non-`ok` status via `apVar`. Status rules are exercised on a real extraction with controlled defects.
+- Two runs give identical records (`identical()` on numbers, coefficient table, frame, reasons, code).
+
+Open points:
+- A natural `singular`-only example needs lme4 (stage 5); the rule itself is tested via controlled defects.
+- Optimizer ladders and fixed starts are stage 6; here one attempt is made and `optimizer` is recorded.
+- `weights` and `cluster_outer` roles are still unused by `lmm_spec`.
