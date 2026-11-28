@@ -24,6 +24,14 @@ First complete version of the package.
 * Interface: `lmm_wizard()` with three prompt back ends (console, scripted, preset), sessions with a
   replayable journal (`lmm_session()`, `lmm_session_save()`, `lmm_session_load()`), `lmm_session_script()`.
 
+## Application
+
+* `lmm_run()`, `lmm_app()` and the RStudio addins *lmmlab: model builder* and *lmmlab: atlas of covariance
+  structures*: a Shiny application over the whole analysis (data, roles, model, structures, plan and fit,
+  comparison and selection, diagnostics, script). It calls `lmm_session_do()`, so its journal is the one of
+  the wizard and exports as an R script. Every structure has an explanation in the application, and an atlas
+  draws the matrix of a structure for chosen parameters. `shiny` and `bslib` are suggested packages.
+
 ## Documentation
 
 * Vignettes: getting started, a clinical-trial analysis with a residual covariance structure, random

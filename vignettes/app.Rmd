@@ -1,0 +1,73 @@
+---
+title: "The application"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The application}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+engines_ok <- all(vapply(c("mmrm", "nlme", "lme4", "glmmTMB"), requireNamespace, NA, quietly = TRUE))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = engines_ok, fig.width = 7, fig.height = 3.6)
+library(lmmlab)
+```
+
+The application is the wizard with buttons: the same steps, the same functions, the same journal. It is
+started from the RStudio menu *Addins* (*lmmlab: model builder*) or from the console:
+
+```{r start, eval = FALSE}
+lmm_run()                 # the data frames of the R session, a file or an example are offered
+lmm_run(data = Loblolly)  # start with a data frame
+lmm_run(viewer = "pane")  # in the Viewer pane of RStudio instead of a window
+```
+
+It needs the packages `shiny` and `bslib`. They are suggested, so the analysis functions work without them;
+the application says which package is missing and how to install it. A newly installed package adds its
+addins to the menu after RStudio is restarted.
+
+## The tabs
+
+1. **Data.** Choose a data frame of the R session, a file (csv, tsv, txt, rds or xpt) or an example. A preview
+   shows what will be used.
+2. **Roles.** The roles are proposed from the data and can be changed: response, subject, visit factor,
+   numeric time, group, baseline, covariates. The findings (errors, warnings and notes with their codes)
+   appear next to the controls; an error blocks the next step.
+3. **Model.** The response family, the link, the estimation method and the mean model. The specification is
+   printed in full, with every default.
+4. **Structures.** Tick the covariance structures to try. Clicking a name shows its explanation: formula,
+   number of parameters, when to use it, what to watch for. The candidate list shows what was kept and why
+   anything was dropped.
+5. **Plan and fit.** The engines and the number of fits are shown before anything is fitted.
+6. **Compare and select.** The criterion and the corridor, a plot of the candidates, the table, and the
+   chosen model with its standalone code.
+7. **Diagnose.** The plots defined for the model, each with a note on how to read it, and the summary.
+8. **Atlas of structures.** Choose a structure and move its parameters; the covariance and correlation
+   matrices and the decay of the correlation follow. A combination of values that is not a valid covariance
+   matrix is reported with the reason.
+9. **Script and export.** The analysis as an R script, the session journal for replay, and an export to a
+   folder.
+
+## The application builds the scripting analysis
+
+Every button calls `lmm_session_do()`, so what the application builds is a session:
+
+```{r journal}
+s <- lmm_session(Loblolly, "Loblolly")
+s <- lmm_session_do(s, "roles", response = "height", subject = "Seed", time_cont = "age")
+s <- lmm_session_do(s, "model", family = "gaussian")
+cat(lmm_session_script(s), sep = "\n")
+```
+
+The last tab shows exactly this text for the analysis built in the application, and the journal can be
+loaded again with `lmm_session_load()`. Changing an earlier step drops the results that depend on it, as in
+the API.
+
+## The atlas without the application
+
+The matrices of the atlas are those of `lmm_cov_matrix()`:
+
+```{r atlas}
+theta <- c(2, 0.6)                              # standard deviation, correlation
+lmm_cov_matrix("AR1", theta, times = 1:4)
+```

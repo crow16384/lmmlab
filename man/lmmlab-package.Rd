@@ -10,7 +10,8 @@ lmmlab takes a longitudinal data set through the analysis of a linear or general
 model: data checks, variable roles, a model specification, a grid of candidate covariance
 structures, fits with four engines (`mmrm`, `nlme`, `lme4`, `glmmTMB`), a comparison that respects
 what can be compared, a selection, and diagnostics. Each step is a function; the console wizard
-[lmm_wizard()] asks for the same inputs and calls the same functions.
+[lmm_wizard()] asks for the same inputs and calls the same functions, and the application [lmm_run()]
+offers the same steps with explanations of the covariance structures.
 }
 \section{The path of an analysis}{
 
@@ -28,6 +29,7 @@ what can be compared, a selection, and diagnostics. Each step is a function; the
   diagnostics \tab [lmm_diagnose()], [lmm_plots()], [lmm_plot()], [theme_lmmlab()] \cr
   wizard, sessions \tab [lmm_wizard()], [lmm_session()], [lmm_session_script()],
     [lmm_prompt_script()] \cr
+  application \tab [lmm_run()], [lmm_app()], [lmm_addin()] \cr
 }
 }
 

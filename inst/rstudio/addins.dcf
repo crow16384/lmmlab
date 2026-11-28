@@ -1,0 +1,9 @@
+Name: lmmlab: model builder
+Description: Interactive application for the whole analysis of longitudinal mixed models: data, roles, model, covariance structures, fit, comparison, diagnostics and the script.
+Binding: lmm_addin
+Interactive: true
+
+Name: lmmlab: atlas of covariance structures
+Description: Draws the covariance and correlation matrix of each structure for parameters you choose, with explanations.
+Binding: lmm_addin_atlas
+Interactive: true

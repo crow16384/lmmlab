@@ -89,7 +89,7 @@ test_that("every package used by the documents, examples and tests is declared",
   dep <- function(f) { x <- unname(desc[1L, f]); trimws(sub("\\s*\\(.*$", "", strsplit(gsub("\n", " ", x), ",")[[1L]])) }
   declared <- c(dep("Imports"), dep("Suggests"), dep("Depends"))
   base_pkgs <- c("base", "stats", "utils", "tools", "grDevices", "graphics", "datasets", "methods", "grid", "lmmlab")
-  files <- c(docs(), list.files(file.path(root, "R"), full.names = TRUE), list.files(file.path(root, "man"), full.names = TRUE),
+  files <- c(docs(), list.files(file.path(root, "R"), full.names = TRUE), list.files(file.path(root, "man"), pattern = "[.]Rd$", full.names = TRUE),
              list.files(file.path(root, "tests", "testthat"), pattern = "[.]R$", full.names = TRUE))
   used <- unique(unlist(lapply(files, function(f) { t <- paste(readLines(f, warn = FALSE), collapse = "\n"); sub("::$", "", regmatches(t, gregexpr("\\b[A-Za-z][A-Za-z0-9.]*::", t))[[1L]]) })))
   used <- setdiff(used, base_pkgs)

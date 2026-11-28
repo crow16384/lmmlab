@@ -56,6 +56,20 @@ session <- lmm_session_load("analysis-session.rds", data = trees)   # checks the
 
 `lmm_prompt_preset()` and `lmm_prompt_script()` replace the console for reruns and tests.
 
+The same analysis as an application (RStudio menu *Addins*, or `lmm_run()`):
+
+```r
+# interactive: opens the application
+lmm_run()                                # data, roles, model, structures, fit, compare, diagnose, script
+lmm_run(data = trees)                    # starts with a data frame
+```
+
+The application needs `shiny` and `bslib`, which are suggested, not required. It builds the same session
+journal as the wizard, so its last tab gives the analysis as an R script. Every covariance structure has an
+explanation (formula, number of parameters, when to use it, what to watch for), and the *Atlas of structures*
+tab draws the covariance and correlation matrix of a structure for parameters you choose. After installing
+the package, restart RStudio once so that the two addins appear in the menu.
+
 ## What it covers
 
 | Area | Content |
@@ -81,6 +95,7 @@ session <- lmm_session_load("analysis-session.rds", data = trees)   # checks the
 ## Documentation
 
 * `vignette("lmmlab")`: the whole path on one example, and the wizard.
+* `vignette("app")`: the application, tab by tab, and how it relates to the scripting API.
 * `vignette("mmrm-trial")`: a trial with a residual covariance structure, several engines, diagnostics.
 * `vignette("random-slopes")`: random intercepts and slopes, boundary estimates, a count model.
 * `vignette("spatial-structures")`: continuous time with unequal spacing.

@@ -442,3 +442,17 @@ Axis labels: `profiles`, `resid_visit`, `q_visit` and `obs_pred` use the names o
 
 Verification: `test-diagnose-glmm.R` 305 expectations (helper unit tests, by-hand recomputation of the Poisson statistic and the residual df, scope (binary and Gamma give `NA`), correct models over five seeds stay in the band (ratio 0.6-1.1, p > 0.05), negative binomial data as Poisson give a ratio over 2 and over 3 times the correct one, sharper than the simulation check on the same fit, engine agreement, print, plot subtitle, axis labels for Gaussian, visit-factor and non-Gaussian models); the `glmm-dispersion` snapshot was updated (subtitle) and is stable over two runs; 13 mutations applied and caught. Documents re-run (README, four vignettes, examples): no error. Build and check were not repeated.
 
+## 23. Application (Shiny, RStudio addins)
+
+Owner decisions: interface and explanations in English; `shiny`, `bslib` (and `rstudioapi`) as Suggests, the addin reports what is missing; data from the R session or from a file (csv, tsv, txt, rds, xpt) and a few examples; icon `design/icons/lmmlab_hex_p2.png` (copied to `inst/app/www/`), theme colours from the icon; explanations as pop-up texts at every choice plus an atlas tab with an interactive matrix. No `DT`: not installed, tables are plain HTML.
+
+Design: the app is a thin layer over `lmm_session()`; every button calls `lmm_session_do()` with the arguments the wizard uses, omitting defaults, so the journal and the script are those of the wizard. Files: `R/app.R` (UI, server, entry points `lmm_app()`, `lmm_run()`, `lmm_addin()`, `lmm_addin_atlas()`), `R/app-help.R` (parser of the texts, notes on how to read each plot), `R/app-atlas.R` (pure functions: theta layout, matrices, plots), `inst/app/help/structures.md` (one block per structure, random-effect structure and model space), `inst/rstudio/addins.dcf`, `inst/app/www/`.
+
+Tabs: Data, Roles, Model, Structures, Plan and fit, Compare and select, Diagnose, Atlas of structures, Script and export; a strip shows which steps are done; changing an earlier step drops what depends on it (session semantics).
+
+Rules fixed by tests: the texts cover exactly the registry (16 residual structures, 3 random-effect structures, 3 spaces); the number of parameters in each text, evaluated for 2-8 visits, equals `lmm_cov_npar()` and `lmm_ranef_list()$npar`; the atlas uses `lmm_cov_matrix()` and reports an invalid parameter value with the registry message; the app session built through `shiny::testServer` produces the same script and the same BIC table as the same calls through the API; every diagnostic plot has a reading note.
+
+Verification: `test-app.R` 442 expectations; 18 mutations applied and caught (two were equivalent and were removed together with the redundant code); the application was run in a browser (fev_data: data, roles, model, structures, plan, fit, compare, select, diagnose, atlas, script), no output errors, pixel check of the plot edges clean. Build and check were not run (no command).
+
+Open: `DT` tables would add sorting; progress of a long fit is one indeterminate bar (`lmm_fit_all()` has no per-fit callback).
+
