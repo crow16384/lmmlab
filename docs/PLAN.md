@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: none planned. Open: build and check on request (R CMD build/check, vignette render); the points listed in section 21.
+- Next action: none planned. Open points: section 21 (conditional dispersion ratio, axis labels of the profile plot).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -428,4 +428,7 @@ Open points:
 - The dispersion check (simulation with new random effects) is a weak detector of overdispersion. A conditional Pearson dispersion ratio would be a sharper complement; not added (needs a decision).
 - Plot axes in `profiles` use generic labels ("Time", "Response") rather than the names of the variables.
 - Build, check and vignette rendering have not been run.
+
+### Build and check (run on request)
+`R CMD build` (installs the package, renders the four vignettes: 68 s, tarball 925 kB) and `R CMD check` with tests and plot snapshots (`NOT_CRAN=true`, 3 min): **Status: OK**, no error, warning or note. The first run had two notes, both fixed: `NEWS.md` needs a heading with the version, and `density` of `after_stat(density)` is declared with `utils::globalVariables()`. The rendered vignettes contain no error or warning output and the number of figures equals the number of plot calls in each. Build and check ran in a scratch directory; the repository holds no build artifacts.
 

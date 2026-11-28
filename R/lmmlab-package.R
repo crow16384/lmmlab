@@ -55,3 +55,6 @@
 #' lmm_candidates(study, space = "marginal")
 #' @keywords internal
 "_PACKAGE"
+
+# `density` is the computed variable of ggplot2::after_stat() in the histograms
+utils::globalVariables("density")
