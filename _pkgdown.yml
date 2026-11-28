@@ -57,6 +57,10 @@ articles:
     contents: [lmmlab, app]
   - title: Worked analyses
     contents: [mmrm-trial, random-slopes, spatial-structures]
+news:
+  releases:
+  - text: "Version 0.0.1"
+    href: news/index.html#lmmlab-001
 reference:
   - title: Package
     contents: [lmmlab-package]

@@ -8,7 +8,7 @@ Description: Guided, reproducible workflow for longitudinal linear and
     specification, comparison of covariance structures (G and R sides) across
     'nlme', 'mmrm', 'lme4' and 'glmmTMB', deterministic selection, and
     diagnostics. Console wizard plus a scripting API.
-License: GPL-3
+License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: stats, utils, tools, nlme, ggplot2, cli

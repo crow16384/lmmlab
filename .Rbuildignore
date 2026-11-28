@@ -11,3 +11,4 @@
 ^pkgdown$
 ^_pkgdown\.yml$
 ^build-docs\.R$
+^update-version\.sh$
