@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 5 (adapters lme4 + glmmTMB for LMM and GLMM into the same `lmm_fit` record; capability matrix closed, remainder explicitly unsupported).
+- Next action: stage 6 (candidates, plan, fit-all with deterministic optimizer ladders; two runs give an identical table).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -263,3 +263,25 @@ Open points:
 - A natural `singular`-only example needs lme4 (stage 5); the rule itself is tested via controlled defects.
 - Optimizer ladders and fixed starts are stage 6; here one attempt is made and `optimizer` is recorded.
 - `weights` and `cluster_outer` roles are still unused by `lmm_spec`.
+
+## 15. Stage 5 status (adapters lme4 + glmmTMB, LMM and GLMM) — DONE
+
+Files: `R/adapt-lme4.R`, `R/adapt-tmb.R`; `inst/registry/families.csv` gained `disp` (family estimates a dispersion/shape parameter: gaussian, nbinom2, Gamma, beta = TRUE; binomial, poisson = FALSE). All four engines now feed the same `lmm_fit` record; the default engine is the first supported one in the order mmrm, nlme, lme4, glmmTMB (recorded and printed).
+
+Adapter rules:
+- Registry parameter count: marginal = R structure; ranef = G + dispersion(family); mixed = G + R. Engine counts agree for every probed case (binomial/poisson 1 = G only; nbinom2 and beta 2; Gamma with slope 4; Gaussian RI 2).
+- lme4: convergence messages are classified by text (the list also holds `boundary (singular)` notes); optimizer code; `isSingular(tol = 1e-4)`; G assembled block-diagonally from all components (`(x || g)` gives two). Coefficient table: z for binomial/poisson, t with estimated dispersion for Gamma and Gaussian-LMM statistics without df or p-values; df method says so.
+- glmmTMB: optimizer code, `pdHess`, relative boundary variances and correlation eigenvalues. **The linear predictor is X beta from `fixef()`, never `predict()`**: after a false-convergence stop `predict()` uses another parameter vector and is off (0.46 on fev_data) while `fixef()` agrees with mmrm to 4e-4. Row alignment is verified by the model-frame response against the data in the same rows.
+- Non-Gaussian outputs: `fitted` = population-level mean g^-1(X beta) (random effects at zero); residuals: marginal = y - that, conditional/Pearson from the engine on the response scale; Cholesky residuals and per-subject V/R are not defined (G and Z are returned); the quantile-residual diagnostics of stage 9 cover them.
+
+Verification (`test-fit-glmm.R`, 137 expectations; full suite 1392, 0 failures, ~21 s):
+- Gaussian RI and RI_SLOPE_UN: lme4, glmmTMB and nlme agree on logLik, IC, coefficients, G and V for all subjects; V = Z G Z' + R to 1e-8; RI_SLOPE_DIAG (ML) agrees including the two-component G of lme4.
+- Natural flagged fits: glmmTMB REML RI_SLOPE_DIAG on sleepstudy -> `nonconverged` (pdHess FALSE, logLik NA, IC NA, record complete); random intercept without between-subject variance -> `singular` in glmmTMB and lme4 (first natural singular example); glmmTMB marginal UN/CS/AR1/CSH on fev_data -> `nonconverged` (false convergence 8) with numbers equal to mmrm (logLik -1715.0411, same IC, V within 1e-3).
+- Binary GLMM: lme4 = glmmTMB (logLik 1e-5), IC hand-checked (ML, k = 3), fitted = plogis(X beta), probit link honoured, nAGQ = 10 changes the likelihood only.
+- Counts/positive/beta: parameter counts follow the dispersion rule; Gamma coefficients agree but logLik differs by > 1 between engines (not comparable; stored per engine); beta only in glmmTMB, picked as the default engine.
+- Mutation checks, each verified applied before reading the result: no inverse link (5 failures), dispersion not counted (21), pdHess check removed (1), first G component only (2 errored tests).
+
+Open points:
+- Optimizer ladders and refits for flagged fits (e.g. glmmTMB false convergence with another optimizer) belong to stage 6; here one attempt is made and the flag is reported.
+- glmmTMB spatial structures: no per-subject matrix (`lmmlab_not_available`, use nlme), as for mmrm.
+- betabinomial still needs a trials role.

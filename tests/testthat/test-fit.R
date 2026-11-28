@@ -176,14 +176,17 @@ test_that("argument checks", {
   sp <- lmm_spec(fev)
   expect_error(lmm_fit(sp, sl), class = "lmmlab_hash_mismatch")
   expect_error(lmm_fit(sp, fev, "lme4"), class = "lmmlab_spec_engine")             # unsupported for a marginal spec
-  expect_error(lmm_fit(lmm_spec(sl), sl, "lme4"), class = "lmmlab_not_implemented")  # adapter arrives with stage 5
   expect_error(lmm_fit(sp, fev, "sas"), class = "lmmlab_bad_arg")
   expect_error(lmm_fit("x", fev), class = "lmmlab_bad_spec")
   d <- fit_uncached(sp, fev, NULL)
   expect_true(d$engine_default); expect_equal(d$engine, "mmrm")
   expect_output(print(d), "default engine")
   expect_equal(fit_uncached(sp, fev, "nlme")$engine_default, FALSE)
-  expect_error(lmm_fit(lmm_spec(binary_study()), binary_study()), class = "lmmlab_not_implemented")
+  # the default is the first supported engine (mmrm, nlme, lme4, glmmTMB order): a GLMM goes to lme4
+  bs <- binary_study()
+  g <- fit_uncached(lmm_spec(bs), bs, NULL)
+  expect_equal(g$engine, "lme4"); expect_true(g$engine_default)
+  expect_error(lmm_fit(lmm_spec(bs), bs, "nlme"), class = "lmmlab_spec_engine")      # quasi-likelihood excluded
 })
 
 test_that("mmrm spatial structures: fit works, per-subject matrices point to nlme", {

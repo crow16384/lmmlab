@@ -18,7 +18,7 @@
 
 .status_order <- c("ok", "warning", "singular", "nonconverged", "error")
 .sing_tol <- 1e-8
-.implemented_engines <- c("mmrm", "nlme")
+.implemented_engines <- c("mmrm", "nlme", "lme4", "glmmTMB")
 
 .worst <- function(a, b) if (match(a, .status_order) >= match(b, .status_order)) a else b
 
@@ -40,7 +40,7 @@
   r <- if (!is.null(spec$resid)) lmm_cov_npar(spec$resid, p) else NA_integer_
   gt <- .ranef_tbl()
   g <- if (!is.null(spec$ranef)) as.integer(gt$npar[match(spec$ranef, gt$id)]) else 0L
-  as.integer(switch(spec$design, marginal = r, ranef = g + 1L, mixed = g + r))
+  as.integer(switch(spec$design, marginal = r, ranef = g + as.integer(.family_has_disp(spec$family)), mixed = g + r))
 }
 
 # Rows of the prepared data that the engine can use (complete model variables).
@@ -70,8 +70,10 @@
 
 .adapter <- function(engine) {
   switch(engine,
-         mmrm = list(pkg = "mmrm", extract = .ext_mmrm, cov = .cov_mmrm, resid_cond = NULL),
-         nlme = list(pkg = "nlme", extract = .ext_nlme, cov = .cov_nlme, resid_cond = .rescond_nlme),
+         mmrm = list(pkg = "mmrm", extract = .ext_mmrm, cov = .cov_mmrm, resid_cond = NULL, resid_pearson = NULL),
+         nlme = list(pkg = "nlme", extract = .ext_nlme, cov = .cov_nlme, resid_cond = .rescond_nlme, resid_pearson = NULL),
+         lme4 = list(pkg = "lme4", extract = .ext_lme4, cov = .cov_lme4, resid_cond = .rescond_lme4, resid_pearson = .respear_lme4),
+         glmmTMB = list(pkg = "glmmTMB", extract = .ext_tmb, cov = .cov_tmb, resid_cond = .rescond_tmb, resid_pearson = .respear_tmb),
          NULL)
 }
 
@@ -152,7 +154,7 @@ lmm_fit <- function(spec, study, engine = NULL) {
   if (length(warns)) {
     reasons <- rbind(reasons, data.frame(level = .classify_text(warns), text = warns, stringsAsFactors = FALSE))
   }
-  if (!isTRUE(ex$converged)) {
+  if (!isTRUE(ex$converged) && !any(reasons$level == "nonconverged")) {
     reasons <- rbind(reasons, data.frame(level = "nonconverged", text = "optimizer did not report convergence", stringsAsFactors = FALSE))
   }
   expected <- .expected_npar_cov(spec)
@@ -166,6 +168,7 @@ lmm_fit <- function(spec, study, engine = NULL) {
   ic <- if (is.finite(ex$logLik)) .ic(ex$logLik, k, n) else c(AIC = NA_real_, AICc = NA_real_, BIC = NA_real_)
   if (!is.finite(ex$logLik)) reasons <- rbind(reasons, data.frame(level = "nonconverged", text = "logLik is not finite", stringsAsFactors = FALSE))
   status <- "ok"
+  reasons <- reasons[!duplicated(reasons), , drop = FALSE]; rownames(reasons) <- NULL
   for (l in reasons$level) status <- .worst(status, l)
   rec[c("status", "reasons", "warnings", "messages", "seconds")] <- list(status, reasons, warns, msgs, secs)
   rec[c("logLik", "nobs", "n_subjects", "rank_x", "npar_fixed", "npar_cov", "npar_cov_registry")] <-

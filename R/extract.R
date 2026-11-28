@@ -24,9 +24,12 @@ lmm_cov_matrices <- function(fit, subjects = NULL) {
 
 #' Residuals of a fit
 #'
-#' Types: `marginal` (y - X beta); `conditional` (y - X beta - Z b for random-effect models; equal
-#' to marginal for marginal models); `pearson` (marginal residual / sqrt(diag V_i)); `cholesky`
+#' Types (Gaussian): `marginal` (y - X beta); `conditional` (y - X beta - Z b for random-effect models;
+#' equal to marginal for marginal models); `pearson` (marginal residual / sqrt(diag V_i)); `cholesky`
 #' (L^-1 r_i with V_i = L L', the decorrelated residuals used for diagnostics).
+#' Non-Gaussian: `marginal` is the population-level response residual y - g^-1(X beta) (random
+#' effects at zero), `conditional` the engine's response residual, `pearson` the engine's conditional
+#' Pearson residual; `cholesky` is not defined.
 #'
 #' @param fit An `lmm_fit`.
 #' @param type See above.
@@ -39,9 +42,16 @@ lmm_residuals <- function(fit, type = c("marginal", "conditional", "pearson", "c
   fr <- fit$frame
   out <- fr
   r <- fr$observed - fr$fitted
+  nongauss <- fit$family != "gaussian"
+  if (type == "cholesky" && nongauss) {
+    .abort("Decorrelated (Cholesky) residuals are defined for Gaussian models; non-Gaussian diagnostics use simulated quantile residuals (planned).",
+           "lmmlab_not_available")
+  }
   if (type == "conditional") {
     rc <- .adapter(fit$engine)$resid_cond
     if (!is.null(rc)) { v <- rc(fit); if (!is.null(v)) r <- v }
+  } else if (type == "pearson" && nongauss) {
+    r <- .adapter(fit$engine)$resid_pearson(fit)
   } else if (type %in% c("pearson", "cholesky")) {
     mats <- lmm_cov_matrices(fit)
     r0 <- r; r <- rep(NA_real_, length(r0))
