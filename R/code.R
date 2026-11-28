@@ -82,12 +82,21 @@
 #'
 #' @param spec An `lmm_spec`.
 #' @param engine `"mmrm"`, `"nlme"`, `"lme4"`, `"glmmTMB"`, or `NULL` for all supported ones.
+#' @param control Optional optimizer-control argument for one engine, a single string of the form
+#'   `"control = <call>"` (for example `"control = nlme::lmeControl(opt = \"optim\")"`). It is
+#'   written into the generated call, so the code stays reproducible on its own. The optimizer
+#'   ladder of `lmm_fit_ladder()` supplies it; it is not part of the specification hash.
 #' @return An `lmm_code` (character vector, one engine) or a named list of them.
 #' @export
-lmm_code <- function(spec, engine = NULL) {
+lmm_code <- function(spec, engine = NULL, control = NULL) {
   if (!inherits(spec, "lmm_spec")) .spec_abort("`spec` must be an lmm_spec.", "spec")
+  if (!is.null(control) && !(is.character(control) && length(control) == 1L && !is.na(control) &&
+                              grepl("^control = .+", control))) {
+    .abort("`control` must be a single string of the form \"control = <call>\".", "lmmlab_bad_arg")
+  }
   e <- spec$engines
   if (is.null(engine)) {
+    if (!is.null(control)) .abort("`control` needs a single `engine`.", "lmmlab_bad_arg")
     ok <- e$engine[e$status != "unsupported"]
     out <- stats::setNames(lapply(ok, function(k) lmm_code(spec, k)), ok)
     return(structure(out, class = "lmm_code_set"))
@@ -164,10 +173,24 @@ lmm_code <- function(spec, engine = NULL) {
       lines <- paste0(lines, c(rep(",", length(lines) - 1L), ""))
       c("fit <- glmmTMB::glmmTMB(", lines, ")")
     })
+  call <- .apply_control(call, engine, control)
   if (gauss && engine != "mmrm") {
     body <- c(body, sprintf("# df method: not controlled by lmmlab for %s (spec df_method applies to mmrm)", engine))
   }
   structure(c(head, body, call), class = "lmm_code", engine = engine, spec_hash = spec$hash)
+}
+
+# Insert one `control = ...` argument as the last argument of the generated call. mmrm already
+# carries a control argument (df method); the supplied one replaces it and must keep `method`.
+.apply_control <- function(call, engine, control) {
+  if (is.null(control)) return(call)
+  n <- length(call)
+  if (engine == "mmrm") {
+    i <- grep("^  control = ", call)
+    call[i] <- paste0("  ", control)
+    return(call)
+  }
+  c(call[seq_len(n - 2L)], paste0(call[n - 1L], ","), paste0("  ", control), call[n])
 }
 
 #' @export

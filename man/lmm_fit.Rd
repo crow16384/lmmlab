@@ -4,7 +4,7 @@
 \alias{lmm_fit}
 \title{Fit a specification with one engine}
 \usage{
-lmm_fit(spec, study, engine = NULL)
+lmm_fit(spec, study, engine = NULL, control = NULL)
 }
 \arguments{
 \item{spec}{An `lmm_spec`.}
@@ -12,7 +12,11 @@ lmm_fit(spec, study, engine = NULL)
 \item{study}{The `lmm_study` the spec was built from.}
 
 \item{engine}{One of the engines supported by the spec. Default: the first supported engine
-with an implemented adapter (`mmrm`, `nlme`); the choice is recorded and printed.}
+with an implemented adapter (`mmrm`, `nlme`, `lme4`, `glmmTMB`); the choice is recorded and printed.}
+
+\item{control}{Optional optimizer-control argument (a string `"control = <call>"`, see
+[lmm_code()]); recorded in the fit and written into its code. One attempt only: the
+deterministic multi-attempt procedure is [lmm_fit_ladder()].}
 }
 \value{
 An `lmm_fit`.

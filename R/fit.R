@@ -86,10 +86,13 @@
 #' @param spec An `lmm_spec`.
 #' @param study The `lmm_study` the spec was built from.
 #' @param engine One of the engines supported by the spec. Default: the first supported engine
-#'   with an implemented adapter (`mmrm`, `nlme`); the choice is recorded and printed.
+#'   with an implemented adapter (`mmrm`, `nlme`, `lme4`, `glmmTMB`); the choice is recorded and printed.
+#' @param control Optional optimizer-control argument (a string `"control = <call>"`, see
+#'   [lmm_code()]); recorded in the fit and written into its code. One attempt only: the
+#'   deterministic multi-attempt procedure is [lmm_fit_ladder()].
 #' @return An `lmm_fit`.
 #' @export
-lmm_fit <- function(spec, study, engine = NULL) {
+lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   if (!inherits(spec, "lmm_spec")) .spec_abort("`spec` must be an lmm_spec.", "spec")
   if (!inherits(study, "lmm_study")) .spec_abort("`study` must be an lmm_study.", "study")
   if (!identical(spec$study_hash, study$data_obj$hash)) {
@@ -113,9 +116,10 @@ lmm_fit <- function(spec, study, engine = NULL) {
   }
   ad <- .adapter(engine)
   if (is.null(ad)) .abort(paste0("The ", engine, " adapter is not implemented yet."), "lmmlab_not_implemented")
-  code <- unclass(lmm_code(spec, engine))
+  code <- unclass(lmm_code(spec, engine, control = control))
   rec <- structure(list(
     engine = engine, engine_default = engine_default, spec_hash = spec$hash, spec = spec,
+    control = control,
     versions = c(R = as.character(getRversion()), stats::setNames(
       if (requireNamespace(ad$pkg, quietly = TRUE)) as.character(utils::packageVersion(ad$pkg)) else NA_character_, ad$pkg)),
     code = code, estimation = spec$estimation, family = spec$family),
@@ -202,5 +206,10 @@ print.lmm_fit <- function(x, ...) {
   cat(sprintf("  parameters: %d fixed, %d covariance | AIC %.3f  AICc %.3f  BIC %.3f\n",
               x$npar_fixed, x$npar_cov, x$ic[["AIC"]], x$ic[["AICc"]], x$ic[["BIC"]]))
   cat("  IC rule: ", x$ic_rule, "\n  df for tests: ", x$df_method, "\n", sep = "")
+  if (!is.null(x$attempts) && nrow(x$attempts) > 1L) {
+    cat(sprintf("  optimizer ladder: attempt %d of %d used (%s)\n", x$rung, nrow(x$attempts),
+                x$attempts$label[x$attempts$rung == x$rung]))
+    if (!is.na(x$ladder_note)) cat("  ", x$ladder_note, "\n", sep = "")
+  }
   invisible(x)
 }

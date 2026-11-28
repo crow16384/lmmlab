@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 6 (candidates, plan, fit-all with deterministic optimizer ladders; two runs give an identical table).
+- Next action: stage 7 (compare and select: AIC/AICc/BIC, boundary-corrected LRT, comparison groups; known-answer tests).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -285,3 +285,29 @@ Open points:
 - Optimizer ladders and refits for flagged fits (e.g. glmmTMB false convergence with another optimizer) belong to stage 6; here one attempt is made and the flag is reported.
 - glmmTMB spatial structures: no per-subject matrix (`lmmlab_not_available`, use nlme), as for mmrm.
 - betabinomial still needs a trials role.
+
+## 16. Stage 6 status (candidates, plan, fit-all, optimizer ladders) — DONE
+
+Files: `R/ladder.R`, `R/candidates.R`; `inst/registry/ladder.csv`; `lmm_code()` and `lmm_fit()` gained `control` (not part of the spec hash; recorded in the fit and written into its code).
+
+API: `lmm_candidates(study, ..., space, resid, ranef, include, exclude)` -> `lmm_plan(cands, engines, max_fits)` -> `lmm_fit_all(plan, study)` -> `lmm_fit_table()`, `lmm_get_fit()`; single model: `lmm_fit_ladder(spec, study, engine)`.
+
+Rules:
+- Candidates: every grid cell is built with `lmm_spec()`, so rejections carry the validator's own message (no visit factor, too few visits, ...). Default space: marginal + ranef for Gaussian, ranef only otherwise; `mixed` (ranef x resid) is opt-in. Equal-spacing structures are excluded when observed times are unequally spaced (`include =` puts them back); `exclude = c(id = "reason")` needs a reason. Cells without an implemented engine are excluded with the registry's reason. Ids `c001...` follow registry order; nothing is dropped silently.
+- Plan: counts the fits before any fitting; default engine per candidate = the one `lmm_fit()` would pick, or `engines =` (requested engines that cannot fit a candidate appear as `skipped` with the reason); hard cap `max_fits` (error class `lmmlab_plan_cap`). Time is not guessed: elapsed seconds per fit are recorded in `$seconds`.
+- Ladder (`ladder.csv`, probed): mmrm 1 rung (its own internal optimizer sequence); nlme default -> `opt = "optim"`; lme4 default -> bobyqa -> Nelder-Mead; glmmTMB `nlminb` -> `optim`/BFGS. It retries only while the status is `nonconverged` or `error`; `ok`, `warning` and `singular` stop it (singularity belongs to data and model). Returns the first accepted attempt, otherwise the best status, ties to the earliest; every attempt is listed. No random starts, no model simplification. If all attempts fail with agreeing finite logLik the note says the flag does not depend on the optimizer.
+- Fit-all: sequential in job order, independent fits; the table has no timings, so two runs give an identical table.
+
+Probe findings that shaped the ladder: lme `RI_SLOPE_UN + SP_EXP` on sleepstudy fails with `nlminb` (iteration limit; larger limits do not help; singular convergence) and converges with `optim` (logLik -862.0866). glmmTMB `UN`/`CS` on fev_data: BFGS removes `false convergence (8)` with the same logLik (-1715.0411 / -1776.2399). glmmTMB REML `RI_SLOPE_DIAG` on sleepstudy: BFGS returns logLik `Inf` with pdHess TRUE — rejected by the existing non-finite rule, never accepted. lme4 poisson on grouseticks: bobyqa and Nelder-Mead keep the flag with the same logLik (-989.0377). gls on a degenerate UN: `optim` fails too (the data is degenerate).
+
+Verification (`test-fit-all.R`, 191 expectations):
+- Known answers on the 16-structure fev_data grid: all `ok` at rung 1, logLik UN -1715.0411, CS -1776.2399, AR1 -1777.9646; SP_EXP equals AR1 on unit spacing; SP_SPH and SP_LIN agree with direct `nlme::gls` calls.
+- Finding: SP_SPH and SP_LIN give the identical fit (logLik -1780.370, lag-1 correlation 0.23) on four unit-spaced visits: with range in (1, 2] both are the same one-step-correlation model. Stage 7 must treat equal-likelihood, equal-V candidates as equivalent, not as two independent models.
+- Two runs give identical tables; reversing the data rows gives the same logLik and BIC (1e-6); wrong data is refused (`lmmlab_hash_mismatch`).
+- Failures are rows: a degenerate UN is a row with status `error`, CS beside it `ok`.
+- Mutation checks, each verified applied before reading the result: see the table in the Obsidian note.
+
+Open points:
+- A ladder rung can change a result only through the optimizer; a likelihood that differs between rungs by more than 1e-6 on an accepted attempt is not examined further (stage 7 compares candidates, not rungs).
+- Candidate counts for large mixed grids (ranef x resid) are bounded only by `max_fits`.
+- `lmm_fit_all` does not yet persist; session save/load is stage 10.

@@ -1,0 +1,9 @@
+engine,rung,label,control,note
+mmrm,1,engine default,,"mmrm runs its own optimizer sequence (L-BFGS-B, BFGS, CG, nlminb) internally; no further rung"
+nlme,1,engine default,,nlminb
+nlme,2,optim,"control = nlme::<nlmectl>(opt = ""optim"", maxIter = 200L, msMaxIter = 200L)","probe: lme RI_SLOPE_UN + SP_EXP on sleepstudy fails on nlminb (iteration limit, singular convergence) and converges with optim"
+lme4,1,engine default,,"Nelder-Mead then bobyqa for lmer; bobyqa then Nelder-Mead for glmer (lme4 defaults)"
+lme4,2,bobyqa,"control = lme4::<lme4ctl>(optimizer = ""bobyqa"", optCtrl = list(maxfun = 200000L))",
+lme4,3,Nelder-Mead,"control = lme4::<lme4ctl>(optimizer = ""Nelder_Mead"", optCtrl = list(maxfun = 200000L))",
+glmmTMB,1,engine default,,nlminb
+glmmTMB,2,optim BFGS,"control = glmmTMB::glmmTMBControl(optimizer = stats::optim, optArgs = list(method = ""BFGS""))","probe: clears false convergence (8) on fev_data R-side fits with the same logLik; can return a non-finite logLik on boundary fits, which the status rules reject"

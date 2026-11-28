@@ -4,12 +4,17 @@
 \alias{lmm_code}
 \title{Generate R code for a specification}
 \usage{
-lmm_code(spec, engine = NULL)
+lmm_code(spec, engine = NULL, control = NULL)
 }
 \arguments{
 \item{spec}{An `lmm_spec`.}
 
 \item{engine}{`"mmrm"`, `"nlme"`, `"lme4"`, `"glmmTMB"`, or `NULL` for all supported ones.}
+
+\item{control}{Optional optimizer-control argument for one engine, a single string of the form
+`"control = <call>"` (for example `"control = nlme::lmeControl(opt = \"optim\")"`). It is
+written into the generated call, so the code stays reproducible on its own. The optimizer
+ladder of `lmm_fit_ladder()` supplies it; it is not part of the specification hash.}
 }
 \value{
 An `lmm_code` (character vector, one engine) or a named list of them.
