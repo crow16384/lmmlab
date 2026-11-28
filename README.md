@@ -1,4 +1,4 @@
-# lmmlab
+# lmmlab <img src="man/figures/logo.png" align="right" height="139" alt="lmmlab hex logo" />
 
 A guided, deterministic workflow for longitudinal linear and generalized linear mixed models.
 lmmlab takes a data set through variable roles, a model specification, a grid of candidate covariance
@@ -111,5 +111,3 @@ Rscript scripts/run-example-code.R              # runs the examples of every hel
 
 Building and checking the package (`R CMD build`, `R CMD check`) and rendering the vignettes are done
 on request; the scripts above do none of that.
-
-Design notes and the roadmap are in [docs/PLAN.md](docs/PLAN.md).

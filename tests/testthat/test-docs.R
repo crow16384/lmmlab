@@ -106,7 +106,7 @@ test_that("the prose carries no history: no stages, dates, plan codes or defect 
   bad <- c("\\bstage [0-9]+\\b", "\\bstage\\b", "[0-9]{4}-[0-9]{2}-[0-9]{2}", "\\bwave\\b", "\\bregression\\b", "was a bug", "used to ", "no longer", "\\bfixed in\\b", "\\bworkaround\\b", "\\bTODO\\b")
   rd <- list.files(file.path(root, "man"), pattern = "[.]Rd$", full.names = TRUE)
   for (f in c(docs(), rd)) {
-    t <- paste(readLines(f, warn = FALSE), collapse = "\n"); t <- gsub("docs/PLAN.md", "", t, fixed = TRUE)
+    t <- paste(readLines(f, warn = FALSE), collapse = "\n")
     for (p in bad) expect_false(grepl(p, t, ignore.case = TRUE), info = paste(basename(f), p))
   }
 })

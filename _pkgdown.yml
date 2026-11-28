@@ -1,0 +1,80 @@
+url: ~
+destination: docs
+template:
+  bootstrap: 5
+  theme: a11y-dark
+  bslib:
+    bg: "#070b14"
+    fg: "#d6e4f5"
+    primary: "#19f5d6"
+    secondary: "#8a6cff"
+    success: "#2bffa0"
+    info: "#4cc9ff"
+    warning: "#ffb347"
+    danger: "#ff4d8d"
+    link-color: "#19f5d6"
+    navbar-bg: "#05080f"
+    code-bg: "#0d1422"
+    code-color: "#ffb347"
+    border-radius: 0.5rem
+    font-family-base: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif"
+    headings-color: "#f2f7ff"
+  opts:
+    pkgdown-nav-height: 62px
+  includes:
+    in_header: |
+      <meta name="theme-color" content="#070b14">
+development:
+  mode: release
+home:
+  title: Deterministic model selection for longitudinal mixed models
+  description: Guided, reproducible workflow from data to diagnostics, with an application that explains every covariance structure.
+  sidebar:
+    structure: [links, license, community, citation, authors, dev]
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    articles:
+      text: Articles
+      menu:
+        - text: "Start here"
+        - text: Getting started
+          href: articles/lmmlab.html
+        - text: The application
+          href: articles/app.html
+        - text: "-------"
+        - text: "Worked analyses"
+        - text: A clinical-trial analysis
+          href: articles/mmrm-trial.html
+        - text: Random intercepts and slopes, and a count model
+          href: articles/random-slopes.html
+        - text: Continuous time and spatial covariance
+          href: articles/spatial-structures.html
+articles:
+  - title: Start here
+    contents: [lmmlab, app]
+  - title: Worked analyses
+    contents: [mmrm-trial, random-slopes, spatial-structures]
+reference:
+  - title: Package
+    contents: [lmmlab-package]
+  - title: Application
+    desc: The Shiny application and its RStudio addins.
+    contents: [lmm_app, lmm_run, lmm_addin, lmm_addin_atlas]
+  - title: Data and roles
+    contents: [lmm_data, lmm_propose_roles, lmm_roles, lmm_issues, lmm_has_errors, lmm_response_type]
+  - title: Specification
+    contents: [lmm_spec, lmm_spec_engines, lmm_family_list, lmm_code]
+  - title: Covariance structures
+    desc: The registry of residual and random-effect structures, and their matrices.
+    contents: [lmm_cov, lmm_cov_list, lmm_ranef_list, lmm_cov_npar, lmm_cov_start, lmm_cov_matrix, lmm_cov_matrices, lmm_cov_nested_in]
+  - title: Candidates and fits
+    contents: [lmm_candidates, lmm_plan, lmm_fit, lmm_fit_ladder, lmm_fit_all, lmm_fit_table, lmm_get_fit]
+  - title: Comparison and selection
+    contents: [lmm_compare, plot.lmm_compare, lmm_select, lmm_coef, lmm_vcov, lmm_ranef, lmm_residuals]
+  - title: Diagnostics and plots
+    contents: [lmm_diagnose, lmm_plot, lmm_plots, plot.lmm_diagnosis, theme_lmmlab]
+  - title: Wizard and sessions
+    contents: [lmm_wizard, lmm_back, lmm_prompt_script, lmm_session, lmm_session_do, lmm_session_script]

@@ -1,0 +1,77 @@
+# The application
+
+The application is the wizard with buttons: the same steps, the same
+functions, the same journal. It is started from the RStudio menu
+*Addins* (*lmmlab: model builder*) or from the console:
+
+\
+[`lmm_run`](../reference/lmm_app.md)`(``)``                 ``# the data frames of the R session, a file or an example are offered`\
+[`lmm_run`](../reference/lmm_app.md)`(``data ``=`` ``Loblolly``)``  ``# start with a data frame`\
+[`lmm_run`](../reference/lmm_app.md)`(``viewer ``=`` ``"pane"``)``  ``# in the Viewer pane of RStudio instead of a window`
+
+It needs the packages `shiny` and `bslib`. They are suggested, so the
+analysis functions work without them; the application says which package
+is missing and how to install it. A newly installed package adds its
+addins to the menu after RStudio is restarted.
+
+## The tabs
+
+1.  **Data.** Choose a data frame of the R session, a file (csv, tsv,
+    txt, rds or xpt) or an example. A preview shows what will be used.
+2.  **Roles.** The roles are proposed from the data and can be changed:
+    response, subject, visit factor, numeric time, group, baseline,
+    covariates. The findings (errors, warnings and notes with their
+    codes) appear next to the controls; an error blocks the next step.
+3.  **Model.** The response family, the link, the estimation method and
+    the mean model. The specification is printed in full, with every
+    default.
+4.  **Structures.** Tick the covariance structures to try. Clicking a
+    name shows its explanation: formula, number of parameters, when to
+    use it, what to watch for. The candidate list shows what was kept
+    and why anything was dropped.
+5.  **Plan and fit.** The engines and the number of fits are shown
+    before anything is fitted.
+6.  **Compare and select.** The criterion and the corridor, a plot of
+    the candidates, the table, and the chosen model with its standalone
+    code.
+7.  **Diagnose.** The plots defined for the model, each with a note on
+    how to read it, and the summary.
+8.  **Atlas of structures.** Choose a structure and move its parameters;
+    the covariance and correlation matrices and the decay of the
+    correlation follow. A combination of values that is not a valid
+    covariance matrix is reported with the reason.
+9.  **Script and export.** The analysis as an R script, the session
+    journal for replay, and an export to a folder.
+
+## The application builds the scripting analysis
+
+Every button calls [`lmm_session_do()`](../reference/lmm_session.md), so
+what the application builds is a session:
+
+\
+`s`` ``<-`` `[`lmm_session`](../reference/lmm_session.md)`(``Loblolly``, ``"Loblolly"``)`\
+`s`` ``<-`` `[`lmm_session_do`](../reference/lmm_session.md)`(``s``, ``"roles"``, response ``=`` ``"height"``, subject ``=`` ``"Seed"``, time_cont ``=`` ``"age"``)`\
+`s`` ``<-`` `[`lmm_session_do`](../reference/lmm_session.md)`(``s``, ``"model"``, family ``=`` ``"gaussian"``)`\
+[`cat`](https://rdrr.io/r/base/cat.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``s``)``, sep ``=`` ``"\n"``)`\
+`#> # lmmlab analysis script. Data: Loblolly (hash 607ea4cc).`\
+`#> # Built with R 4.6.2, lmmlab 0.0.1, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.`\
+`` #> # `data` must be that data frame. ``\
+`#> library(lmmlab)`\
+`#> `\
+`#> study <- lmm_data(data, name = "Loblolly")`\
+`#> study <- lmm_roles(study, response = "height", subject = "Seed", time_cont = "age")`\
+`#> spec <- lmm_spec(study, family = "gaussian")`
+
+The last tab shows exactly this text for the analysis built in the
+application, and the journal can be loaded again with
+[`lmm_session_load()`](../reference/lmm_session.md). Changing an earlier
+step drops the results that depend on it, as in the API.
+
+## The atlas without the application
+
+The matrices of the atlas are those of
+[`lmm_cov_matrix()`](../reference/lmm_cov_matrix.md):
+
+\
+`theta`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``2``, ``0.6``)``                              ``# standard deviation, correlation`\
+[`lmm_cov_matrix`](../reference/lmm_cov_matrix.md)`(``"AR1"``, ``theta``, times ``=`` ``1``:``4``)`

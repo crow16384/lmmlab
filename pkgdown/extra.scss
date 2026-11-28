@@ -1,0 +1,21 @@
+/*-- scss:rules --*/
+body { background-image: radial-gradient(1200px 500px at 85% -10%, rgba(138,108,255,.16), transparent 60%),
+                         radial-gradient(900px 420px at -5% 0%, rgba(25,245,214,.12), transparent 55%);
+       background-attachment: fixed; }
+h1, h2, h3 { letter-spacing: .01em; }
+h1, .page-header h1 { text-shadow: 0 0 18px rgba(25,245,214,.35); }
+h2 { border-bottom: 1px solid rgba(25,245,214,.25); padding-bottom: .25rem; }
+a { text-decoration: none; text-shadow: 0 0 10px rgba(25,245,214,.25); }
+a:hover { color: #ffb347; text-shadow: 0 0 12px rgba(255,179,71,.45); }
+.navbar { border-bottom: 1px solid rgba(25,245,214,.35); box-shadow: 0 0 22px rgba(25,245,214,.12); }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: #19f5d6 !important; text-shadow: 0 0 10px rgba(25,245,214,.6); }
+pre, div.sourceCode { border: 1px solid rgba(138,108,255,.35); border-radius: .5rem; box-shadow: 0 0 16px rgba(138,108,255,.10); }
+code { border-radius: .3rem; }
+table { border-color: rgba(25,245,214,.2); }
+.table > :not(caption) > * > * { background-color: transparent; color: inherit; }
+img.logo, .template-home img[alt="lmmlab hex logo"] { filter: drop-shadow(0 0 14px rgba(25,245,214,.45)); }
+.btn-primary { box-shadow: 0 0 14px rgba(25,245,214,.4); color: #05080f; }
+pre, div.sourceCode, pre.sourceCode { background-color: #0d1422 !important; color: #d6e4f5; }
+pre code { color: inherit; background: transparent; }
+pre code span.co { color: #7f93b2; }
+main img:not(.logo) { border-radius: .4rem; border: 1px solid rgba(25,245,214,.25); }

@@ -1,0 +1,253 @@
+# lmmlab
+
+A guided, deterministic workflow for longitudinal linear and generalized
+linear mixed models. lmmlab takes a data set through variable roles, a
+model specification, a grid of candidate covariance structures (residual
+and random-effect), fits with `mmrm`, `nlme`, `lme4` and `glmmTMB`, a
+comparison that only compares what can be compared, a selection, and
+diagnostics. Every step is a function; a console wizard asks for the
+same inputs and calls the same functions.
+
+- **Deterministic.** Candidates, ties and optimizer attempts follow
+  fixed orders; simulations take their seed from the hash of the
+  specification and leave your random-number state alone.
+- **Explicit.** Every default is listed, every exclusion has a reason,
+  every fit has a status (`ok`, `warning`, `singular`, `nonconverged`,
+  `error`) and keeps its optimizer attempts.
+- **Reproducible.** [`lmm_code()`](reference/lmm_code.md) writes the
+  code of a model for an engine without lmmlab; a session keeps a
+  journal that replays, and writes the whole analysis as an R script.
+
+## Installation
+
+From the source directory:
+
+    R CMD INSTALL .
+
+lmmlab imports `nlme`, `ggplot2` and `cli`. The other engines (`mmrm`,
+`lme4`, `glmmTMB`) are used when installed;
+[`lmm_spec_engines()`](reference/lmm_spec_engines.md) shows which
+engines can fit a specification and how.
+
+## A short analysis
+
+\
+[`library`](https://rdrr.io/r/base/library.html)`(``lmmlab``)`\
+\
+`trees`` ``<-`` `[`as.data.frame`](https://rdrr.io/r/base/as.data.frame.html)`(``datasets``::`[`Loblolly`](https://rdrr.io/r/datasets/Loblolly.html)`)`\
+`trees``$``Seed`` ``<-`` `[`as.character`](https://rdrr.io/r/base/character.html)`(``trees``$``Seed``)`\
+\
+`study`` ``<-`` `[`lmm_roles`](reference/lmm_roles.md)`(`[`lmm_data`](reference/lmm_data.md)`(``trees``, name ``=`` ``"Loblolly"``)``,`\
+`                   response ``=`` ``"height"``, subject ``=`` ``"Seed"``, time_cont ``=`` ``"age"``)`\
+`cands`` ``<-`` `[`lmm_candidates`](reference/lmm_candidates.md)`(``study``, space ``=`` ``"marginal"``)``      ``# which structures can be fitted, and why not`\
+`plan``  ``<-`` `[`lmm_plan`](reference/lmm_plan.md)`(``cands``, engines ``=`` ``"nlme"``)`\
+`set``   ``<-`` `[`lmm_fit_all`](reference/lmm_fit_all.md)`(``plan``, ``study``)``                       ``# fixed ladder of optimizer settings per fit`\
+`cmp``   ``<-`` `[`lmm_compare`](reference/lmm_compare.md)`(``set``, criterion ``=`` ``"BIC"``)``            ``# groups, weights, corridor, boundary-corrected LRT`\
+`sel``   ``<-`` `[`lmm_select`](reference/lmm_select.md)`(``cmp``)``                                ``# the recommendation; your own choice by job id`\
+`dg``    ``<-`` `[`lmm_diagnose`](reference/lmm_diagnose.md)`(``sel``$``fit``[[``1``]``]``, ``study``)``              ``# covariance, residuals, influence`\
+[`lmm_plot`](reference/lmm_plot.md)`(``dg``, ``"variogram"``)`\
+[`lmm_code`](reference/lmm_code.md)`(``sel``$``fit``[[``1``]``]``$``spec``, ``"nlme"``)``                     ``# the model as plain nlme code`
+
+The same analysis with questions:
+
+\
+`# interactive: the wizard asks on the console`\
+`session`` ``<-`` `[`lmm_wizard`](reference/lmm_wizard.md)`(``trees``)``                            ``# console; every answer goes into a journal`\
+[`lmm_session_script`](reference/lmm_session.md)`(``session``)``                             ``# the analysis as R code`\
+[`lmm_session_save`](reference/lmm_session.md)`(``session``, ``"analysis-session.rds"``)`\
+`session`` ``<-`` `[`lmm_session_load`](reference/lmm_session.md)`(``"analysis-session.rds"``, data ``=`` ``trees``)``   ``# checks the data hash, replays`
+
+[`lmm_prompt_preset()`](reference/lmm_prompt_script.md) and
+[`lmm_prompt_script()`](reference/lmm_prompt_script.md) replace the
+console for reruns and tests.
+
+The same analysis as an application (RStudio menu *Addins*, or
+[`lmm_run()`](reference/lmm_app.md)):
+
+\
+`# interactive: opens the application`\
+[`lmm_run`](reference/lmm_app.md)`(``)``                                ``# data, roles, model, structures, fit, compare, diagnose, script`\
+[`lmm_run`](reference/lmm_app.md)`(``data ``=`` ``trees``)``                    ``# starts with a data frame`
+
+The application needs `shiny` and `bslib`, which are suggested, not
+required. It builds the same session journal as the wizard, so its last
+tab gives the analysis as an R script. Every covariance structure has an
+explanation (formula, number of parameters, when to use it, what to
+watch for), and the *Atlas of structures* tab draws the covariance and
+correlation matrix of a structure for parameters you choose. After
+installing the package, restart RStudio once so that the two addins
+appear in the menu.
+
+## What it covers
+
+| Area | Content |
+|----|----|
+| Responses | Gaussian; binomial (Bernoulli), Poisson, negative binomial, Gamma and beta as GLMM |
+| Residual structures (marginal models) | `VC`, `DIAG_HET`, `CS`, `CSH`, `AR1`, `ARH1`, `TOEP`, `TOEPH`, `ARMA11`, `ANTE1`, `ANTE1H`, `UN`, and the spatial `SP_EXP`, `SP_GAU`, `SP_SPH`, `SP_LIN` |
+| Random-effect structures | random intercept; random intercept and slope, uncorrelated or correlated |
+| Comparison | Akaike weights, a corridor, likelihood ratio tests with boundary correction, equivalent structures, pooling of engines for Gaussian models |
+| Diagnostics | Gaussian: covariance against the data, variogram, autocorrelation, random effects, leave-one-subject-out influence. Non-Gaussian: simulation-based quantile residuals, uniformity, outliers, dispersion, zeros, conditional Pearson dispersion (counts), calibration, binned residuals |
+
+## Limits
+
+- `lme4` has no residual covariance structure, so marginal models use
+  `mmrm`, `nlme` or `glmmTMB`.
+- Non-Gaussian families use random-effect structures only.
+- `glmmTMB` cannot simulate conditionally on the estimated random
+  effects, so `re = "fitted"` in the residual checks is for `lme4` fits.
+- The roles `weights` and `cluster_outer` can be assigned but are not
+  used by the specification yet.
+- Zero-inflation and dispersion sub-models, and ordinal or multinomial
+  responses, are not covered.
+- The simulation-based dispersion check is a weak detector of
+  overdispersion when new random effects are simulated. For counts,
+  `conditional_dispersion` (Pearson chi-square over the residual degrees
+  of freedom) is sharper; it tests overdispersion only and is
+  conservative (see
+  [`vignette("random-slopes")`](articles/random-slopes.md)).
+
+## Documentation
+
+- [`vignette("lmmlab")`](articles/lmmlab.md): the whole path on one
+  example, and the wizard.
+- [`vignette("app")`](articles/app.md): the application, tab by tab, and
+  how it relates to the scripting API.
+- [`vignette("mmrm-trial")`](articles/mmrm-trial.md): a trial with a
+  residual covariance structure, several engines, diagnostics.
+- [`vignette("random-slopes")`](articles/random-slopes.md): random
+  intercepts and slopes, boundary estimates, a count model.
+- [`vignette("spatial-structures")`](articles/spatial-structures.md):
+  continuous time with unequal spacing.
+- [`?lmmlab`](reference/lmmlab-package.md) has the map of the functions;
+  every function has examples.
+
+## Checks
+
+    Rscript -e 'testthat::test_local(".")'          # tests; set NOT_CRAN=true for the plot snapshots
+    Rscript scripts/run-doc-code.R vignettes/*.Rmd  # runs the code of the vignettes without rendering
+    Rscript scripts/run-example-code.R              # runs the examples of every help page
+
+Building and checking the package (`R CMD build`, `R CMD check`) and
+rendering the vignettes are done on request; the scripts above do none
+of that.
+
+# Package index
+
+## Package
+
+- [`lmmlab`](lmmlab-package.md) [`lmmlab-package`](lmmlab-package.md) :
+  lmmlab: deterministic model selection for longitudinal mixed models
+
+## Application
+
+The Shiny application and its RStudio addins.
+
+- [`lmm_app()`](lmm_app.md) [`lmm_run()`](lmm_app.md)
+  [`lmm_addin()`](lmm_app.md) [`lmm_addin_atlas()`](lmm_app.md) :
+  Interactive application
+
+## Data and roles
+
+- [`lmm_data()`](lmm_data.md) : Wrap a data frame for longitudinal
+  modelling
+- [`lmm_propose_roles()`](lmm_propose_roles.md) : Propose roles from
+  column names and types
+- [`lmm_roles()`](lmm_roles.md) : Assign variable roles
+- [`lmm_issues()`](lmm_issues.md) : Issues of a study
+- [`lmm_has_errors()`](lmm_has_errors.md) : Does an issue table contain
+  errors?
+- [`lmm_response_type()`](lmm_response_type.md) : Classify a response
+  vector and propose model families
+
+## Specification
+
+- [`lmm_spec()`](lmm_spec.md) : Model specification
+- [`lmm_spec_engines()`](lmm_spec_engines.md) : Engines that can fit a
+  specification
+- [`lmm_family_list()`](lmm_family_list.md) : Registered response
+  families
+- [`lmm_code()`](lmm_code.md) : Generate R code for a specification
+
+## Covariance structures
+
+The registry of residual and random-effect structures, and their
+matrices.
+
+- [`lmm_cov()`](lmm_cov.md) : Covariance structure specification
+- [`lmm_cov_list()`](lmm_cov_list.md) : List registered covariance
+  structures
+- [`lmm_ranef_list()`](lmm_ranef_list.md) : Registered random-effect
+  (G-side) structures
+- [`lmm_cov_npar()`](lmm_cov_npar.md) : Number of covariance parameters
+  at \`p\` time points
+- [`lmm_cov_start()`](lmm_cov_start.md) : Deterministic admissible start
+  values
+- [`lmm_cov_matrix()`](lmm_cov_matrix.md) : Build a covariance matrix
+- [`lmm_cov_matrices()`](lmm_cov_matrices.md) : Per-subject covariance
+  matrices of a fit
+- [`lmm_cov_nested_in()`](lmm_cov_nested_in.md) : Structures that
+  contain \`id\` as a special case
+
+## Candidates and fits
+
+- [`lmm_candidates()`](lmm_candidates.md) : Candidate model grid
+- [`lmm_plan()`](lmm_plan.md) : Fitting plan: which fits will run
+- [`lmm_fit()`](lmm_fit.md) : Fit a specification with one engine
+- [`lmm_fit_ladder()`](lmm_fit_ladder.md) : Fit with a deterministic
+  optimizer ladder
+- [`lmm_fit_all()`](lmm_fit_all.md) : Fit every job of a plan
+- [`lmm_fit_table()`](lmm_fit_table.md)
+  [`lmm_get_fit()`](lmm_fit_table.md) : Result table and single fits of
+  a fit set
+
+## Comparison and selection
+
+- [`lmm_compare()`](lmm_compare.md) : Compare the fits of a fit set
+- [`plot(`*`<lmm_compare>`*`)`](plot.lmm_compare.md) : Dot plot of the
+  criterion differences of a comparison
+- [`lmm_select()`](lmm_select.md) : Choose a model: the recommendation
+  and a manual choice, side by side
+- [`lmm_coef()`](lmm_coef.md) : Coefficient table of a fit
+- [`lmm_vcov()`](lmm_vcov.md) [`lmm_ranef()`](lmm_vcov.md) :
+  Fixed-effect covariance matrix and random-effect predictions of a fit
+- [`lmm_residuals()`](lmm_residuals.md) : Residuals of a fit
+
+## Diagnostics and plots
+
+- [`lmm_diagnose()`](lmm_diagnose.md) : Diagnostics of a fitted model
+- [`lmm_plot()`](lmm_plot.md) [`lmm_plots()`](lmm_plot.md)
+  [`plot(`*`<lmm_diagnosis>`*`)`](lmm_plot.md) : Diagnostic plots
+- [`theme_lmmlab()`](theme_lmmlab.md) : Plot theme of lmmlab
+
+## Wizard and sessions
+
+- [`lmm_wizard()`](lmm_wizard.md) : Console wizard
+- [`lmm_back()`](lmm_back.md) [`lmm_quit()`](lmm_back.md)
+  [`lmm_default()`](lmm_back.md) : Navigation answers for scripted
+  prompts
+- [`lmm_prompt_script()`](lmm_prompt_script.md)
+  [`lmm_prompt_preset()`](lmm_prompt_script.md)
+  [`lmm_prompt_console()`](lmm_prompt_script.md) : Prompt back ends of
+  the wizard
+- [`lmm_session()`](lmm_session.md) [`lmm_session_do()`](lmm_session.md)
+  [`lmm_session_journal()`](lmm_session.md)
+  [`lmm_session_replay()`](lmm_session.md)
+  [`lmm_session_save()`](lmm_session.md)
+  [`lmm_session_load()`](lmm_session.md)
+  [`lmm_session_script()`](lmm_session.md) : Analysis session, journal
+  and replay
+
+# Articles
+
+### Start here
+
+- [Getting started with lmmlab](lmmlab.md):
+- [The application](app.md):
+
+### Worked analyses
+
+- [A clinical-trial analysis with a residual covariance
+  structure](mmrm-trial.md):
+- [Random intercepts and slopes, and a count model](random-slopes.md):
+- [Continuous time, unequal spacing and spatial
+  covariance](spatial-structures.md):

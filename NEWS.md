@@ -1,4 +1,4 @@
-# lmmlab 0.0.0.9000
+# lmmlab 0.0.1
 
 First complete version of the package.
 

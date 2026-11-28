@@ -7,3 +7,7 @@
 ^.*/\.DS_Store$
 ^design$
 ^lmmlab_.*\.tar\.gz$
+^project-docs$
+^pkgdown$
+^_pkgdown\.yml$
+^build-docs\.R$
