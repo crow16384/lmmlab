@@ -21,3 +21,10 @@ Roles: `response`, `subject`, `time_cont` (continuous time), `time_cat`
 `time_cat` may name the same column (two forms of one variable) or two
 different columns. Pass `NULL` to clear a role of an existing `lmm_study`.
 }
+\examples{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+study
+lmm_issues(study)
+}

@@ -17,3 +17,7 @@ Integer scalar.
 \description{
 Number of covariance parameters at `p` time points
 }
+\examples{
+lmm_cov_npar("UN", p = 4)
+lmm_cov_npar("AR1", p = 4)
+}

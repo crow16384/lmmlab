@@ -13,3 +13,6 @@ A data frame: family, allowed links, default link, admissible response types and
 \description{
 Registered response families
 }
+\examples{
+lmm_family_list()[, c("family", "default_link", "disp")]
+}

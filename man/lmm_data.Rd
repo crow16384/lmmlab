@@ -19,3 +19,8 @@ Performs role-independent checks (empty data, duplicated rows, constant and
 all-missing columns, unsupported types, non-syntactic names, wide layout).
 The data are never modified.
 }
+\examples{
+d <- lmm_data(datasets::Loblolly, name = "Loblolly")
+d
+d$issues
+}

@@ -1,0 +1,30 @@
+# lmmlab (development version)
+
+First complete version of the package.
+
+## Analysis path
+
+* Data and roles: `lmm_data()`, `lmm_propose_roles()`, `lmm_roles()`, `lmm_issues()`; data issues have a
+  code, a severity and a text, and an error blocks the specification.
+* Specification: `lmm_spec()` with every default listed, `lmm_spec_engines()`, `lmm_code()` for `mmrm`,
+  `nlme`, `lme4` and `glmmTMB`; families Gaussian, binomial, Poisson, negative binomial, Gamma and beta.
+* Covariance structures: a registry of residual (R-side) and random-effect (G-side) structures with
+  engine support probed against the engines; spatial structures for continuous time.
+* Candidates and fits: `lmm_candidates()`, `lmm_plan()`, `lmm_fit_all()` with a deterministic ladder of
+  optimizer settings and a status for every fit.
+* Comparison and selection: `lmm_compare()` (groups of comparable fits, Akaike weights, corridor,
+  likelihood ratio tests with the boundary correction, equivalent structures, optional pooling of engines
+  for Gaussian models), `lmm_select()`.
+* Diagnostics: `lmm_diagnose()` for Gaussian models (covariance against empirical, variogram,
+  autocorrelation, random effects, influence by leaving one subject out) and for non-Gaussian models
+  (simulation-based quantile residuals with a seed from the specification hash, tests of uniformity,
+  outliers, dispersion and zeros, calibration, binned residuals); `lmm_plot()` with one set of plots for
+  Gaussian and another for non-Gaussian models, one theme, `theme_lmmlab()`.
+* Interface: `lmm_wizard()` with three prompt back ends (console, scripted, preset), sessions with a
+  replayable journal (`lmm_session()`, `lmm_session_save()`, `lmm_session_load()`), `lmm_session_script()`.
+
+## Documentation
+
+* Vignettes: getting started, a clinical-trial analysis with a residual covariance structure, random
+  intercepts and slopes with a count model, and spatial structures for unequal spacing.
+* Examples for the main functions.

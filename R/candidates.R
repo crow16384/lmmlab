@@ -29,6 +29,14 @@
 #' @param include Structure ids to keep although the data is unequally spaced.
 #' @param exclude Named character vector, `c(AR1 = "reason")`: structures to leave out.
 #' @return An `lmm_candidates` (`$table`, `$specs`).
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+#' cands <- lmm_candidates(study, space = "marginal")
+#' cands
+#' plan <- lmm_plan(cands, engines = "nlme")
+#' plan
 #' @export
 lmm_candidates <- function(study, ..., space = NULL, resid = NULL, ranef = NULL,
                            include = NULL, exclude = NULL) {
@@ -188,6 +196,19 @@ print.lmm_plan <- function(x, ...) {
 #' @param plan An `lmm_plan`.
 #' @param study The `lmm_study` the candidates were built from.
 #' @return An `lmm_fit_set`: `$table`, `$fits` (named by job), `$seconds`, `$plan`.
+#' @examples
+#' \donttest{
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+#' plan <- lmm_plan(lmm_candidates(study, space = "marginal"), engines = "nlme")
+#' set <- lmm_fit_all(plan, study)
+#' lmm_fit_table(set)[, c("job", "resid", "status", "logLik", "BIC")]
+#' cmp <- lmm_compare(set)
+#' cmp
+#' sel <- lmm_select(cmp)
+#' sel
+#' }
 #' @export
 lmm_fit_all <- function(plan, study) {
   if (!inherits(plan, "lmm_plan")) .abort("`plan` must be an lmm_plan.", "lmmlab_bad_arg")

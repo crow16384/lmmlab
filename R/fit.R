@@ -93,7 +93,24 @@
 #' @param control Optional optimizer-control argument (a string `"control = <call>"`, see
 #'   [lmm_code()]); recorded in the fit and written into its code. One attempt only: the
 #'   deterministic multi-attempt procedure is [lmm_fit_ladder()].
-#' @return An `lmm_fit`.
+#' @return An `lmm_fit`, a list with the same fields for every engine:
+#'   `engine`, `spec` and `spec_hash`; `status` (`ok`, `warning`, `singular`, `nonconverged` or `error`;
+#'   the worst applicable one) with `reasons`, `warnings` and `messages`; `logLik`, `nobs`, `n_subjects`,
+#'   `estimation` and `family`; `npar_fixed`, `npar_cov` and `ic` (AIC, AICc and BIC, computed by the rule
+#'   in `ic_rule`); `coef` (coefficient table, see [lmm_coef()]); `varcomp` (`G`, the covariance matrix of
+#'   the random effects, and `sigma`, the residual or dispersion scale, where the model has them);
+#'   `frame` (one row per used observation: `.row`, `subject`, `visit`, `time`, `observed`, `fitted`;
+#'   `time` is the visit index when the model has no numeric time); `code` (the code of the fit, see
+#'   [lmm_code()]); `optimizer` and `seconds`; `native` (the fitted object of the engine). `status` is
+#'   never `ok` merely because no error was raised: convergence codes, the Hessian and singularity are
+#'   evaluated.
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+#' fit <- lmm_fit(lmm_spec(study, resid = "SP_EXP"), study, "nlme")
+#' fit
+#' lmm_coef(fit)
 #' @export
 lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   if (!inherits(spec, "lmm_spec")) .spec_abort("`spec` must be an lmm_spec.", "spec")

@@ -17,3 +17,8 @@ Deterministic rule-based proposal (name patterns by priority, type checks,
 constancy within subject for `group`). Nothing is guessed from data beyond
 that; unmatched roles stay unset. Adjust with [lmm_roles()].
 }
+\examples{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+lmm_propose_roles(trees)
+}

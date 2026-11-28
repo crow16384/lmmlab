@@ -26,6 +26,8 @@
 #' Registered random-effect (G-side) structures
 #' @return A data frame: id, name, whether a numeric time variable is needed, the structures
 #'   that contain it as a special case, references.
+#' @examples
+#' lmm_ranef_list()[, c("id", "name", "npar")]
 #' @export
 lmm_ranef_list <- function() {
   r <- .ranef_tbl()
@@ -36,6 +38,8 @@ lmm_ranef_list <- function() {
 #' Registered response families
 #' @return A data frame: family, allowed links, default link, admissible response types and,
 #'   per engine, the family call fragment (`-` = unsupported).
+#' @examples
+#' lmm_family_list()[, c("family", "default_link", "disp")]
 #' @export
 lmm_family_list <- function() .families_tbl()
 
@@ -144,6 +148,13 @@ lmm_family_list <- function() .families_tbl()
 #' @param link Link function; default per family, see [lmm_family_list()].
 #' @param nagq Adaptive Gauss-Hermite points for lme4 GLMM with a single random intercept.
 #' @return An `lmm_spec`.
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+#' spec <- lmm_spec(study, resid = "SP_EXP")
+#' spec
+#' lmm_spec_engines(spec)
 #' @export
 lmm_spec <- function(study, family = NULL, design = NULL, resid = NULL, ranef = NULL,
                      time = NULL, interaction = TRUE, baseline_by_time = FALSE, fixed = NULL,

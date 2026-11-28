@@ -135,6 +135,19 @@
 #' @return `lmm_session()`, `lmm_session_do()`, `lmm_session_replay()` and `lmm_session_load()`
 #'   return an `lmm_session`; `lmm_session_script()` a character vector (class `lmm_code`);
 #'   `lmm_session_journal()` a data frame; `lmm_session_save()` the file path, invisibly.
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' s <- lmm_session(trees, name = "Loblolly")
+#' s <- lmm_session_do(s, "roles", response = "height", subject = "Seed", time_cont = "age")
+#' s <- lmm_session_do(s, "model", family = "gaussian")
+#' s <- lmm_session_do(s, "structures", space = "marginal", resid = c("VC", "SP_EXP"))
+#' lmm_session_journal(s)
+#' lmm_session_script(s)
+#' file <- tempfile(fileext = ".rds")
+#' lmm_session_save(s, file)
+#' again <- lmm_session_load(file, data = trees)
+#' identical(again$state$cands$table, s$state$cands$table)
 #' @export
 lmm_session <- function(data, name = NULL) {
   if (is.null(name)) name <- paste(deparse(substitute(data), nlines = 1L), collapse = "")

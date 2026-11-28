@@ -13,3 +13,6 @@ A data frame: id, name, whether a numeric time variable is needed, the structure
 \description{
 Registered random-effect (G-side) structures
 }
+\examples{
+lmm_ranef_list()[, c("id", "name", "npar")]
+}

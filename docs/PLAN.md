@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 11 (documentation and vignettes: MMRM, random slopes, spatial structures; built only on explicit command).
+- Next action: none planned. Open: build and check on request (R CMD build/check, vignette render); the points listed in section 21.
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -406,4 +406,26 @@ Open points:
 - `select` offers one group at a time (the API selects per group with one id); with several groups the other groups keep their recommendation.
 - Weights and outer clusters can be assigned as roles but the specification does not use them yet (a note says so).
 - No Shiny gadget (v2).
+
+## 21. Stage 11 status (documentation and vignettes) — DONE (sources written and verified by running; nothing built)
+
+Written: `README.md`, `NEWS.md`, the package page `?lmmlab` (map of the functions, principles, covariance structures), examples for 19 functions, four vignettes (`lmmlab`: the whole path and the wizard; `mmrm-trial`: residual structures, several engines, comparison, diagnostics; `random-slopes`: random intercepts and slopes, boundary, a count model; `spatial-structures`: unequal spacing and spatial covariance). The fit record is documented in `?lmm_fit`. DESCRIPTION: `VignetteBuilder: knitr`, Suggests brought in line with what is used (added MASS, png, vdiffr, knitr, rmarkdown; removed DHARMa, emmeans, Matrix, which no code uses). No R CMD build/check and no vignette render was run (build-on-command).
+
+Verification without a build:
+- `scripts/run-doc-code.R` evaluates the chunks and inline expressions of a document one expression at a time, printing visible values and drawing plots to a null device (what knitr would do, without rendering): README and the four vignettes run end to end in about a minute. `scripts/run-example-code.R` runs the examples of every help page including `\donttest` blocks: 19 pages, 0 failing.
+- `test-docs.R` (704 expectations, no fits): every export has a help page with title and description; the main functions have examples; the documents call only existing functions and, in calls to the other functions, only existing arguments; every chunk parses; vignette front matter is complete and every `vignette("...")` reference exists; every package used in code, tests, documents and examples is declared and every declared one is used; the prose has no stage numbers, dates, plan codes or defect stories; the structure and family lists of the README equal the registry; structures named in vignettes are registered.
+- Mutations: 10 applied and caught (missing function, unknown argument, date, stage word, undeclared package, wrong structure list, vignette without engine guard, wrong vignette reference, two on the code fix below).
+- Every number in the vignette prose is an inline expression, evaluated by the same script.
+- Full suite: 125 test files-blocks, 3156 expectations, 0 failures, identical over two runs.
+
+Found by running the documents (all fixed, tests added):
+- glmmTMB `VC` for a model with numeric time only produced `homdiag(0 +  | Seed)` (empty grouping variable) and failed to evaluate; the code now groups by the values of the time (`.lmm_visit`), same restricted likelihood as nlme (test in `test-fit.R`).
+- The count example first chosen (`lme4::grouseticks`) passes every simulation check under a Poisson model, so a claim that the checks reject Poisson would have been false; the vignette uses `MASS::epil`, where the likelihood prefers the negative binomial model by about 80 AIC units while the simulation checks react only mildly (dispersion ratio 1.46, p 0.10): the text says so.
+- The documented claim that `SP_SPH` and `SP_LIN` coincide holds only on equally spaced data; on unequally spaced data the comparison marks no pair as equivalent, and the text says that.
+- The fit record fields were undocumented; they are now in `?lmm_fit`.
+
+Open points:
+- The dispersion check (simulation with new random effects) is a weak detector of overdispersion. A conditional Pearson dispersion ratio would be a sharper complement; not added (needs a decision).
+- Plot axes in `profiles` use generic labels ("Time", "Response") rather than the names of the variables.
+- Build, check and vignette rendering have not been run.
 

@@ -50,3 +50,18 @@ of answers in order (`lmm_prompt_script()`) or by a preset by question id for re
 Questions are identified by ids of the form `step.question` (for example `roles.response`,
 `compare.criterion`); the session's `events` hold every answer and navigation in order.
 }
+\examples{
+\donttest{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+dir <- tempfile("lmmlab")
+answers <- lmm_prompt_preset(list(
+  roles.response = "height", roles.subject = "Seed", roles.time_kind = "continuous", roles.time_cont = "age",
+  structures.restrict = TRUE, structures.resid = c("VC", "SP_EXP"), structures.ranef = "RI",
+  plan.engines = "choose", plan.engine_list = "nlme", diagnose.influence = "no",
+  export.dir = dir, export.what = c("script", "tables")))
+session <- lmm_wizard(trees, name = "Loblolly", prompt = answers, out = function(x) invisible(NULL))
+lmm_session_journal(session)
+list.files(dir, recursive = TRUE)
+}
+}

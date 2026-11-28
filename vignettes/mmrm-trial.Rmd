@@ -1,0 +1,197 @@
+---
+title: "A clinical-trial analysis with a residual covariance structure"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A clinical-trial analysis with a residual covariance structure}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+engines_ok <- all(vapply(c("mmrm", "nlme", "lme4", "glmmTMB"), requireNamespace, NA, quietly = TRUE))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = engines_ok, fig.width = 7, fig.height = 4.2)
+library(lmmlab)
+```
+
+A mixed model for repeated measures (MMRM) describes the outcome at scheduled visits with a categorical
+visit effect and models the correlation between the visits of one subject directly, with a covariance
+matrix for the residuals (the R side). No random effects are needed. This vignette selects that matrix for
+a trial data set, compares the engines that can fit it, and checks the choice.
+
+## The data and the roles
+
+`mmrm::fev_data` has 200 subjects, four visits, a treatment arm, the baseline value and the response
+`FEV1`, with a third of the visits missing.
+
+```{r study}
+study <- lmm_roles(lmm_propose_roles(lmm_data(mmrm::fev_data, name = "fev_data")), response = "FEV1")
+study$profile$n_subjects
+study$profile$subject_classes
+```
+
+Subjects with missing visits stay in the analysis: the likelihood uses every observed response, which is
+valid when the missingness depends only on what was observed (missing at random). Subjects without any
+response drop out. The issue list says what the data look like in this respect (`lmm_issues(study)`).
+
+## Which structures can be fitted, and by which engine
+
+The registry knows each covariance structure by its mathematical definition, not by an engine's name for it,
+and knows which engines can fit it and how. `lmm_cov_list()` lists the structures:
+
+```{r registry}
+head(lmm_cov_list()[, c("id", "name", "npar_p4")], 8)
+```
+
+`npar_p4` is the number of parameters of the structure at four visits. A candidate grid for a marginal model
+crosses the specification with the structures. Structures that the data cannot support (too few visits,
+unequal spacing for a structure that assumes equal spacing) or that no implemented engine can fit are
+excluded, with the reason in the table. Here all of them are kept:
+
+```{r grid}
+cands <- lmm_candidates(study, space = "marginal")
+table(cands$table$status)
+```
+
+`lmm_spec_engines()` shows how an engine handles a structure: `native` means the engine fits it directly,
+`emulated` that lmmlab reproduces it with the engine's own tools (for `nlme`, through `gls` correlation
+and variance functions), `unsupported` that the engine cannot fit it at all.
+
+```{r engines}
+lmm_spec_engines(lmm_spec(study, resid = "CSH"))
+```
+
+The code for a candidate can be written for any engine that supports it, so you can see what is fitted:
+
+```{r code}
+spec_ar1 <- lmm_spec(study, resid = "AR1")
+lmm_code(spec_ar1, "nlme")
+lmm_code(spec_ar1, "glmmTMB")
+```
+
+## Fitting with several engines
+
+By default `lmm_plan()` uses the first engine that supports a candidate. Naming engines runs each candidate
+with every engine that can fit it, which is a way to check the engines against each other.
+
+```{r plan}
+plan <- lmm_plan(cands, engines = c("mmrm", "nlme", "glmmTMB"))
+plan
+```
+
+```{r fit}
+set <- lmm_fit_all(plan, study)
+set
+```
+
+Every fit has a status. A fit that needs a different optimizer is retried along a fixed ladder
+(`lmm_fit_ladder()` shows the rungs), and every attempt is kept in the record. Fits that did not
+converge or sit on a boundary are reported, not hidden.
+
+```{r status}
+table(lmm_fit_table(set)$status)
+```
+
+## Comparing
+
+Information criteria are only comparable between models with the same data, family, estimation method,
+mean model and engine, so `lmm_compare()` forms groups by these and ranks within a group. The criterion
+defaults to BIC; `AICc` and `AIC` are available.
+
+```{r compare}
+cmp <- lmm_compare(set, criterion = "BIC", corridor = 2)
+cmp$groups
+best <- cmp$table[cmp$table$recommended, c("group", "job", "structure", "engine", "BIC")]
+best
+```
+
+Within a group the table has the number of covariance parameters, the criterion, its difference from the best
+model, the Akaike weight and whether the model lies in the corridor (a difference below `corridor`).
+Likelihood ratio tests are given for nested pairs only, and a variance component on the boundary gets the
+mixture reference distribution, so the p-value is not the naive one.
+
+```{r table}
+t <- cmp$table[cmp$table$group == cmp$groups$group[1L], c("job", "structure", "npar_cov", "BIC", "delta", "weight", "in_corridor")]
+t[order(t$delta), ]
+```
+
+The three engines above give the same restricted likelihood for the same model (to optimizer precision),
+and with it the same information criteria. For Gaussian models `pool_engines = TRUE` therefore puts them in
+one group, so that the best structure is chosen over all engines at once. It applies to Gaussian models
+only; for other families the engines do not count the same quantities and their criteria are not compared.
+
+```{r pool}
+cmp_pool <- lmm_compare(set, pool_engines = TRUE)
+cmp_pool$table[cmp_pool$table$recommended, c("job", "structure", "engine", "BIC")]
+```
+
+Two structures can be the same model: on four equally spaced visits, `AR1` and the exponential spatial
+structure coincide, and so do the linear and the spherical spatial structures. Such candidates are marked in
+the column `equivalent_to` and do not compete.
+
+```{r equivalent}
+cmp$table[!is.na(cmp$table$equivalent_to), c("job", "structure", "engine", "equivalent_to")]
+```
+
+## Choosing
+
+The recommendation is the best model by the criterion, with ties broken by the number of covariance
+parameters and then by the order of the registry. Your own choice is made by job id; the selection shows both.
+
+```{r select}
+sel <- lmm_select(cmp)
+sel$selection
+own <- lmm_select(cmp, id = cmp$table$job[cmp$table$structure == "UN"][1L])
+own$selection[, c("recommended", "chosen", "manual", "delta_to_best", "note")]
+```
+
+## Checking the choice
+
+A covariance model should reproduce the covariance that the data show. `lmm_diagnose()` compares the
+model-implied covariance of the visits with the empirical covariance of the marginal residuals.
+
+The comparison made one group per engine. The chosen model is the same in each; the diagnostics below
+use the group of `mmrm`.
+
+```{r diagnose}
+fit <- sel$fit[[match("mmrm", cmp$groups$engine)]]
+dg <- lmm_diagnose(fit, study)
+dg
+```
+
+The influence analysis refits the model without each subject in turn, with the optimizer ladder; a refit
+that does not converge leaves its values empty and shows its status. Cook's distance of the fixed
+effects above `4 / n_subjects` is flagged. That threshold is a convention, not a test.
+
+```{r influence}
+head(dg$influence[order(-dg$influence$cook_beta), ], 5)
+```
+
+```{r cov-plots}
+lmm_plot(dg, "cov_heatmap")
+lmm_plot(dg, "cov_diff")
+```
+
+The difference plot has its own scale (empirical minus model), so a good fit looks flat. A worse choice
+shows up directly: compare the structure with the largest BIC.
+
+```{r worst}
+worst <- lmm_get_fit(set, cmp$table$job[which.max(cmp$table$BIC)])
+dg_worst <- lmm_diagnose(worst, study, influence = "no")
+c(chosen = dg$cov_compare$rel_diff, worst = dg_worst$cov_compare$rel_diff)
+lmm_plot(dg_worst, "cov_diff")
+```
+
+```{r other-plots}
+lmm_plot(dg, "resid_visit")
+lmm_plot(dg, "qq")
+```
+
+## Reproducing the analysis
+
+The specification of the chosen model has a hash, and `lmm_code()` gives the code that fits it without
+lmmlab:
+
+```{r final-code}
+fit$spec$hash
+lmm_code(fit$spec, fit$engine)
+```

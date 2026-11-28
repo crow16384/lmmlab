@@ -73,3 +73,17 @@ the journal, the data hash and the package versions (the data only on request, n
 calls the scripting API; once a model is selected, its standalone code (no lmmlab needed)
 follows as comments. `lmm_session_journal()` lists the journal as a table.
 }
+\examples{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+s <- lmm_session(trees, name = "Loblolly")
+s <- lmm_session_do(s, "roles", response = "height", subject = "Seed", time_cont = "age")
+s <- lmm_session_do(s, "model", family = "gaussian")
+s <- lmm_session_do(s, "structures", space = "marginal", resid = c("VC", "SP_EXP"))
+lmm_session_journal(s)
+lmm_session_script(s)
+file <- tempfile(fileext = ".rds")
+lmm_session_save(s, file)
+again <- lmm_session_load(file, data = trees)
+identical(again$state$cands$table, s$state$cands$table)
+}

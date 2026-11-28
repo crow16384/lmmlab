@@ -20,3 +20,7 @@ A `p x p` symmetric positive-definite matrix; classed errors otherwise.
 \description{
 Build a covariance matrix
 }
+\examples{
+th <- lmm_cov_start("AR1", times = 1:4)
+lmm_cov_matrix("AR1", th, times = 1:4)
+}

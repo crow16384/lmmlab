@@ -301,6 +301,20 @@
 #' @param show_plots Draw the plots chosen in the diagnostics (default: in interactive sessions).
 #' @param out Function that receives lines of text to display (default: `cli::cat_line`).
 #' @return The `lmm_session`, invisibly.
+#' @examples
+#' \donttest{
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' dir <- tempfile("lmmlab")
+#' answers <- lmm_prompt_preset(list(
+#'   roles.response = "height", roles.subject = "Seed", roles.time_kind = "continuous", roles.time_cont = "age",
+#'   structures.restrict = TRUE, structures.resid = c("VC", "SP_EXP"), structures.ranef = "RI",
+#'   plan.engines = "choose", plan.engine_list = "nlme", diagnose.influence = "no",
+#'   export.dir = dir, export.what = c("script", "tables")))
+#' session <- lmm_wizard(trees, name = "Loblolly", prompt = answers, out = function(x) invisible(NULL))
+#' lmm_session_journal(session)
+#' list.files(dir, recursive = TRUE)
+#' }
 #' @export
 lmm_wizard <- function(data = NULL, name = NULL, prompt = lmm_prompt_console(), session = NULL, start = NULL,
                        stop_after = NULL, show_plots = interactive(), out = NULL) {

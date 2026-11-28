@@ -19,3 +19,17 @@ Runs [lmm_fit_ladder()] for each planned job in plan order, one after another, e
 independent of the others. The result table is sorted by job and contains no timings, so two runs
 on the same data give an identical table; elapsed seconds are kept separately (`$seconds`).
 }
+\examples{
+\donttest{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+plan <- lmm_plan(lmm_candidates(study, space = "marginal"), engines = "nlme")
+set <- lmm_fit_all(plan, study)
+lmm_fit_table(set)[, c("job", "resid", "status", "logLik", "BIC")]
+cmp <- lmm_compare(set)
+cmp
+sel <- lmm_select(cmp)
+sel
+}
+}

@@ -9,6 +9,10 @@
 #' @param data A data frame in long format (one row per subject and time).
 #' @param name Optional label; defaults to the deparsed argument.
 #' @return An object of class `lmm_data`.
+#' @examples
+#' d <- lmm_data(datasets::Loblolly, name = "Loblolly")
+#' d
+#' d$issues
 #' @export
 lmm_data <- function(data, name = NULL) {
   if (is.null(name)) name <- paste(deparse(substitute(data), nlines = 1L), collapse = "")

@@ -7,6 +7,10 @@
 #'
 #' @param y Response vector.
 #' @return A list: `type`, `family_candidates` (first = default), `needs_user_choice`, `detail`.
+#' @examples
+#' lmm_response_type(datasets::Loblolly$height)
+#' lmm_response_type(c(0L, 3L, 1L, 7L))
+#' lmm_response_type(c(0, 1, 1, 0))
 #' @export
 lmm_response_type <- function(y) {
   # Non-finite values are a data defect reported by check C003, not a type.

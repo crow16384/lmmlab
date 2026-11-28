@@ -64,3 +64,11 @@ Designs: `"marginal"` (no random effects; residual structure over visits; Gaussi
 `"ranef"` (random effects, independent residuals; Gaussian or GLMM), `"mixed"` (random
 effects plus residual structure; Gaussian, nlme).
 }
+\examples{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+spec <- lmm_spec(study, resid = "SP_EXP")
+spec
+lmm_spec_engines(spec)
+}

@@ -34,3 +34,10 @@ question id from a named list and takes the default of any question not in the l
 it the mode for reruns and CI. Every back end is a function of one question, so any function with
 that signature can be used as `prompt`.
 }
+\examples{
+trees <- as.data.frame(datasets::Loblolly)
+# answers in the order the wizard asks, by question id; lmm_quit() leaves the wizard
+p <- lmm_prompt_script(list(data.continue = TRUE, roles.response = lmm_quit()))
+s <- lmm_wizard(trees, name = "Loblolly", prompt = p, out = function(x) invisible(NULL))
+lmm_session_journal(s)
+}

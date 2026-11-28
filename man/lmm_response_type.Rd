@@ -16,3 +16,8 @@ A list: `type`, `family_candidates` (first = default), `needs_user_choice`, `det
 Deterministic, rule-based. The proposal is advisory: the family is a user
 decision made later in the model specification.
 }
+\examples{
+lmm_response_type(datasets::Loblolly$height)
+lmm_response_type(c(0L, 3L, 1L, 7L))
+lmm_response_type(c(0, 1, 1, 0))
+}

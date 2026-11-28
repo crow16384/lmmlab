@@ -204,3 +204,22 @@ test_that("a fit is reproducible: two runs give identical numbers and identical 
     expect_identical(a[[fld]], b[[fld]], info = fld)
   }
 })
+
+test_that("VC with glmmTMB works when the time is numeric only (no visit variable)", {
+  skip_if_not_installed("glmmTMB")
+  trees <- as.data.frame(datasets::Loblolly); trees$Seed <- as.character(trees$Seed)
+  st <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+  sp <- lmm_spec(st, resid = "VC", fixed = height ~ age + I(age^2))
+  code <- unclass(lmm_code(sp, "glmmTMB"))
+  expect_true(any(grepl('^data\\$\\.lmm_visit <- factor\\(data\\[\\["age"\\]\\]\\)$', code)))
+  expect_true(any(grepl("homdiag\\(0 \\+ \\.lmm_visit \\| Seed\\)", code)))
+  expect_no_error(parse(text = code))
+  g <- suppressWarnings(lmm_fit(sp, st, "glmmTMB")); n <- suppressWarnings(lmm_fit(sp, st, "nlme"))
+  expect_equal(g$status, "ok"); expect_equal(n$status, "ok")
+  expect_equal(g$logLik, n$logLik, tolerance = 1e-6)                    # same model, same restricted likelihood
+  expect_equal(g$ic[["BIC"]], n$ic[["BIC"]], tolerance = 1e-6)
+  expect_equal(g$npar_cov, n$npar_cov)
+  # with a visit factor the code still groups by the visit factor
+  stv <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cat = "age", time_cont = "age")
+  expect_false(any(grepl("\\.lmm_visit <- factor\\(data\\[\\[\"age\"\\]\\]\\)$", unclass(lmm_code(lmm_spec(stv, resid = "VC"), "glmmTMB")))))
+})

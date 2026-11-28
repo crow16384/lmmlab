@@ -67,3 +67,15 @@ Influence is the leave-one-subject-out analysis: each refit goes through the opt
 refit that still does not converge leaves its values empty. Cook's distance of the fixed effects
 above `4 / n_subjects` is flagged; that is a common convention, not a test.
 }
+\examples{
+\donttest{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+fit <- lmm_fit(lmm_spec(study, resid = "SP_EXP"), study, "nlme")
+dg <- lmm_diagnose(fit, study)
+dg
+names(lmm_plots(dg))
+lmm_plot(dg, "variogram")
+}
+}

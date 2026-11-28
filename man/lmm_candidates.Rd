@@ -44,3 +44,12 @@ Structures that assume equally spaced visits are excluded when the observed time
 spaced; `include` puts them back. `exclude` removes structures by the user's choice and needs a
 reason for each.
 }
+\examples{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+cands <- lmm_candidates(study, space = "marginal")
+cands
+plan <- lmm_plan(cands, engines = "nlme")
+plan
+}

@@ -45,6 +45,12 @@
 #' @param x A data frame, an `lmm_data`, or an `lmm_study` (roles are then updated).
 #' @param ... Role assignments by name.
 #' @return An `lmm_study`: data, roles, profile, issues.
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+#' study
+#' lmm_issues(study)
 #' @export
 lmm_roles <- function(x, ...) {
   nm <- paste(deparse(substitute(x), nlines = 1L), collapse = "")
@@ -131,6 +137,10 @@ lmm_roles <- function(x, ...) {
 #'
 #' @param x A data frame or `lmm_data`.
 #' @return An `lmm_study` whose roles have source `"proposed"`.
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' lmm_propose_roles(trees)
 #' @export
 lmm_propose_roles <- function(x) {
   nm <- paste(deparse(substitute(x), nlines = 1L), collapse = "")

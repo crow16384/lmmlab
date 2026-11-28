@@ -24,3 +24,10 @@ Renders one `lmm_spec` as plain, self-contained R code for an engine (or for eve
 that supports it). The code expects the study data in a data frame called `data`, uses
 fully qualified calls and creates the helper columns it needs. Nothing is executed.
 }
+\examples{
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+spec <- lmm_spec(study, resid = "SP_EXP")
+lmm_code(spec, "nlme")
+}

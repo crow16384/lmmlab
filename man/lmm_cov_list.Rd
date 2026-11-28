@@ -13,3 +13,6 @@ A data frame, one row per structure: id, name, kind, heterogeneity, requirements
 \description{
 List registered covariance structures
 }
+\examples{
+lmm_cov_list()[, c("id", "name", "npar_p4")]
+}

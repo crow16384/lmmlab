@@ -1,0 +1,177 @@
+---
+title: "Random intercepts and slopes, and a count model"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Random intercepts and slopes, and a count model}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+engines_ok <- all(vapply(c("mmrm", "nlme", "lme4", "glmmTMB"), requireNamespace, NA, quietly = TRUE))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = engines_ok, fig.width = 7, fig.height = 4.2)
+library(lmmlab)
+```
+
+When time is measured on a numeric scale, the subject-to-subject variation is usually described with
+random effects (the G side): a random intercept for the level, a random slope for the rate of change, and
+their covariance. This vignette compares such structures for a continuous response, shows what a
+variance estimate on the boundary means for the comparison, and then moves to a count response where
+the family itself has to be checked.
+
+## A continuous response: reaction time
+
+`lme4::sleepstudy` has 18 subjects with reaction times on ten consecutive days of sleep deprivation.
+
+```{r study}
+study <- lmm_roles(lme4::sleepstudy, response = "Reaction", subject = "Subject", time_cont = "Days")
+study
+```
+
+Only a numeric time is assigned, so the structures that work on a visit index are not available. The grid
+says which cells are excluded and why:
+
+```{r grid}
+cands <- lmm_candidates(study)
+table(cands$table$design, cands$table$status)
+head(cands$table$reason[cands$table$status == "excluded"], 3)
+```
+
+The random-effect structures of the registry are
+
+```{r ranef-list}
+lmm_ranef_list()[, c("id", "name", "npar")]
+```
+
+`RI` is a random intercept, `RI_SLOPE_DIAG` adds an uncorrelated random slope, `RI_SLOPE_UN` a slope that
+may correlate with the intercept. Restricting the grid to this space and fitting with `lme4` and `nlme`:
+
+```{r fit}
+cands <- lmm_candidates(study, space = "ranef")
+plan <- lmm_plan(cands, engines = c("lme4", "nlme"))
+set <- lmm_fit_all(plan, study)
+lmm_fit_table(set)[, c("job", "engine", "ranef", "status", "logLik", "BIC", "npar_cov")]
+```
+
+## Comparing, and the boundary
+
+A variance cannot be negative, so when a null hypothesis sets a variance component to zero, the likelihood
+ratio statistic does not follow the usual chi-square distribution: it follows a mixture of chi-square distributions. For a pair that
+differs by `d` parameters, of which the variance components sit on the boundary under the null hypothesis,
+lmmlab uses the equal mixture of chi-square distributions with `d - 1` and `d` degrees of freedom (the
+column `reference` of `cmp$lrt` says which was used); when the extra parameter is unrestricted, for
+example a correlation, the plain chi-square.
+
+```{r compare}
+cmp <- lmm_compare(set, criterion = "BIC")
+cmp
+cmp$lrt
+```
+
+Information criteria for models with different random effects are comparable only when the fixed part is
+the same and the estimation method is the same; the comparison forms its groups on that basis. The
+recommendation is the best BIC within the group, and `weight` is the Akaike weight.
+
+```{r select}
+sel <- lmm_select(cmp)
+fit <- sel$fit[[1L]]
+fit
+fit$varcomp$G
+fit$varcomp$sigma
+```
+
+## Boundary estimates and singular fits
+
+A fit is called `singular` when the estimated covariance of the random effects has a zero eigenvalue
+(lmm_diagnose reports the boundary components next to the estimates). A singular fit is not a failure of
+the optimizer, it says that the model is too rich for the data. It is not ranked as a candidate, but `force`
+in `lmm_compare()` can include it by decision. Three subjects are too few for a correlated random slope, which shows it:
+
+```{r singular}
+small <- lme4::sleepstudy[lme4::sleepstudy$Subject %in% c("308", "309", "310"), ]
+st_small <- lmm_roles(small, response = "Reaction", subject = "Subject", time_cont = "Days")
+f_small <- lmm_fit(lmm_spec(st_small, ranef = "RI_SLOPE_UN"), st_small, "lme4")
+c(status = f_small$status)
+f_small$reasons
+```
+
+## Diagnostics of a random-effects model
+
+```{r diagnose}
+dg <- lmm_diagnose(fit, study)
+dg
+```
+
+Besides residuals, the random-effect predictions are checked: `blup_qq` for normality of the predicted
+intercepts and slopes, `blup_pairs` for their relation, `profiles` shows the subjects' trajectories with the
+model's mean, and `influence` the effect of leaving each subject out.
+
+```{r plots}
+lmm_plot(dg, "profiles")
+lmm_plot(dg, "blup_pairs")
+lmm_plot(dg, "influence")
+```
+
+## A count response
+
+`MASS::epil` has the number of epileptic seizures of 59 patients in four consecutive two-week periods
+under a drug or placebo, with the baseline count and age. The response is a count, so the family is Poisson
+or negative binomial, not Gaussian; `lmm_response_type()` recognises that.
+
+```{r counts}
+epil <- MASS::epil
+epil$visit <- as.numeric(epil$period)
+st <- lmm_roles(epil, response = "y", subject = "subject", time_cont = "visit",
+                group = "trt", covariates = c("lbase", "lage"))
+st$response_type[c("type", "family_candidates")]
+```
+
+With a non-Gaussian family only the random-effect (G-side) structures exist: within-subject correlation
+is modelled on that side. The fixed part is given explicitly, and both families are fitted with `glmmTMB`.
+
+```{r count-fit}
+fixed <- ~ trt + lbase + lage + visit
+f_p <- lmm_fit(lmm_spec(st, family = "poisson", fixed = fixed), st, "glmmTMB")
+f_n <- lmm_fit(lmm_spec(st, family = "nbinom2", fixed = fixed), st, "glmmTMB")
+c(poisson = f_p$status, nbinom2 = f_n$status)
+rbind(poisson = unlist(f_p$ic), nbinom2 = unlist(f_n$ic))
+```
+
+The two likelihoods are on the same counts and from the same engine, so reading the two rows side by side
+is sensible, and the negative binomial model is far better here. lmmlab itself ranks models within one
+family only: across families the likelihoods are not always comparable, so `lmm_compare()` keeps families
+in separate groups.
+
+Diagnostics for non-Gaussian models are simulation based. The response is simulated from the fitted model
+(with new random effects, `re = "new"`, so that the whole model is checked), and the randomised quantile
+residual of each observation is its position among its simulated values: uniform on (0, 1) under a correct
+model. The seed comes from the specification hash, so the result is reproducible and the random-number
+state of your session is left untouched.
+
+```{r count-diag}
+dg_p <- lmm_diagnose(f_p, st, influence = "no", nsim = 250)
+dg_n <- lmm_diagnose(f_n, st, influence = "no", nsim = 250)
+dg_p$tests[, c("test", "statistic", "p.value")]
+dg_n$tests[, c("test", "statistic", "p.value")]
+```
+
+The tests are uniformity of the quantile residuals, outliers (observations beyond every simulated value),
+dispersion (observed against simulated sum of squared standardised deviations) and the number of zeros.
+They answer different questions and are reported separately. For the Poisson model the dispersion ratio is
+`r round(dg_p$tests$statistic[3L], 2)` and for the negative binomial model `r round(dg_n$tests$statistic[3L], 2)`;
+the checks move in the right direction but are modest evidence, much weaker than the difference of the
+likelihoods above. The reason is that the simulations draw new random effects, which already spread the
+simulated data, so a simulated sum of squares varies a lot. Read the checks together with the likelihood
+and with the calibration and quantile plots, and do not treat a p-value above 0.05 as proof of a good fit.
+
+```{r count-plots}
+lmm_plot(dg_p, "q_qq")
+lmm_plot(dg_n, "q_qq")
+lmm_plot(dg_n, "calibration")
+lmm_plot(dg_n, "dispersion")
+```
+
+Calibration compares the observed mean with the simulated mean in ten bins of the predicted mean. For a
+binary response `binned` draws binned residuals with their bounds; `zeros` and `dispersion` show the
+observed value against the simulated distribution. `re = "fitted"` simulates with the estimated random
+effects kept (for `lme4` fits only, since `glmmTMB` cannot simulate conditionally on them).

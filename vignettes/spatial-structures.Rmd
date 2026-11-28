@@ -1,0 +1,140 @@
+---
+title: "Continuous time, unequal spacing and spatial covariance"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Continuous time, unequal spacing and spatial covariance}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+engines_ok <- all(vapply(c("mmrm", "nlme", "lme4", "glmmTMB"), requireNamespace, NA, quietly = TRUE))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = engines_ok, fig.width = 7, fig.height = 4.2)
+library(lmmlab)
+```
+
+Structures such as `AR1` or `TOEP` describe the correlation between visit 1 and visit 2, visit 2 and visit 3,
+and so on: they treat the visits as steps of equal size. When the measurements are taken at unequal intervals
+that is a modelling assumption, not a fact. Spatial (continuous-time) structures make the correlation a
+function of the actual distance in time: `SP_EXP` is exponential, `SP_GAU` Gaussian, `SP_SPH` spherical and
+`SP_LIN` linear. They need a numeric time and are fitted by the residual (R-side) covariance of a marginal
+model.
+
+## Data with unequal spacing
+
+`datasets::Loblolly` has the height of 14 loblolly pine trees at ages 3, 5, 10, 15, 20 and 25 years.
+
+```{r study}
+trees <- as.data.frame(datasets::Loblolly)
+trees$Seed <- as.character(trees$Seed)
+study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+study
+```
+
+The profile records that the times are not equally spaced (`equal spacing: FALSE`), and the issue list
+carries the finding. Where there are few distinct times lmmlab suggests a visit factor as well; the
+numeric time is kept because the spatial structures need it.
+
+## Which structures remain
+
+This study has a numeric time and no visit factor, so the structures that work on a visit index cannot be
+used. What remains is the independent structure `VC` and the four spatial structures:
+
+```{r grid}
+cands <- lmm_candidates(study, space = "marginal")
+table(cands$table$status)
+cands$table[cands$table$status == "kept", c("resid", "engines")]
+head(cands$table$reason[cands$table$status == "excluded"], 2)
+```
+
+If a visit factor is also assigned (see the last section), the visit-index structures become available, and
+the ones that assume equal spacing are excluded because these times are unequally spaced, unless you ask
+for them with `include =`. The specification of this study has the numeric time in the mean model:
+
+```{r spec}
+spec <- lmm_spec(study, resid = "SP_EXP")
+spec$time$term
+spec$fixed$formula
+spec$engines[, c("engine", "status")]
+```
+
+The mean is linear in age here; a growth curve is not, so a quadratic term is added with `fixed =`. The mean
+model is yours to set, and the right side of the formula may use any variable of the data.
+
+## Fitting the spatial structures
+
+```{r fit}
+fixed <- height ~ age + I(age^2)
+cands <- lmm_candidates(study, space = "marginal", fixed = fixed)
+table(cands$table$status)
+plan <- lmm_plan(cands, engines = c("nlme", "glmmTMB"))
+set <- lmm_fit_all(plan, study)
+lmm_fit_table(set)[, c("job", "engine", "resid", "status", "logLik", "BIC", "npar_cov")]
+```
+
+`SP_EXP` is the continuous-time analogue of `AR1`. On equally spaced times some pairs of structures are the
+same model (`AR1` and `SP_EXP`, or `SP_SPH` and `SP_LIN` on four visits one unit apart); with this spacing
+they are not, and `lmm_compare()` marks only the pairs that coincide on the data at hand. Not every engine
+fits every structure: in the table only `nlme` fits the spherical and the linear one.
+
+```{r compare}
+cmp <- lmm_compare(set, criterion = "BIC")
+cmp
+```
+
+The engines agree for the same structure. The criteria are within the corridor for the exponential, the
+linear and the spherical structure, so the data do not separate them; the recommendation is the lowest
+BIC, and the others are listed as comparable. A fit that needed a second optimizer is visible in the record,
+which keeps every attempt:
+
+```{r ladder}
+lmm_fit_table(set)[, c("job", "engine", "resid", "rung", "n_attempts")]
+```
+
+## What a spatial structure implies
+
+The variogram plot shows the semivariance of the marginal residuals against the time lag, as the data
+and as the model imply it, over the same pairs of observations. An exponential structure rises towards
+the sill; a structure that is too restrictive leaves a systematic gap.
+
+```{r diagnose}
+sel <- lmm_select(cmp)
+fit <- sel$fit[[1L]]
+dg <- lmm_diagnose(fit, study)
+dg
+lmm_plot(dg, "variogram")
+```
+
+The empirical covariance by visit is not available here (the model has no visit factor); the variogram
+and the autocorrelation of the decorrelated residuals take its place.
+
+```{r acf}
+lmm_plot(dg, "acf")
+lmm_plot(dg, "resid_fitted")
+```
+
+## Keeping a visit-index structure on purpose
+
+A structure that assumes equal spacing is not wrong to try; it is wrong to try without knowing. The data
+here have steps of 2 and 5 years, and a visit index treats all steps alike. Assigning the age to both the
+visit factor and the numeric time makes both forms available: `AR1` uses the index, `SP_EXP` the real time.
+By default `AR1` is excluded because of the spacing, and `include =` takes the decision out of the default.
+
+```{r include}
+st_visit <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed",
+                      time_cat = "age", time_cont = "age")
+c_all <- lmm_candidates(st_visit, space = "marginal", resid = c("AR1", "SP_EXP"), fixed = fixed)
+c_all$table[, c("resid", "status", "reason")]
+c_inc <- lmm_candidates(st_visit, space = "marginal", resid = c("AR1", "SP_EXP"), fixed = fixed, include = "AR1")
+c_inc$table[, c("resid", "status")]
+```
+
+```{r include-fit}
+set2 <- lmm_fit_all(lmm_plan(c_inc, engines = "nlme"), st_visit)
+lmm_compare(set2)
+```
+
+Both structures are fitted to the same data with the same mean, so the criteria are comparable. The visit
+index can fit better when the growth between the scheduled ages is more regular in steps than in years;
+that is a statement about the data, not a reason to prefer a structure whose assumption you know to be
+false. The comparison is a fact to report with the choice.

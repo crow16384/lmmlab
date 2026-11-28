@@ -79,6 +79,8 @@
 #'
 #' @return A data frame, one row per structure: id, name, kind, heterogeneity, requirements,
 #'   minimum number of time points, parameter count at p = 4, references.
+#' @examples
+#' lmm_cov_list()[, c("id", "name", "npar_p4")]
 #' @export
 lmm_cov_list <- function() {
   st <- .registry()$structures
@@ -133,6 +135,9 @@ lmm_cov <- function(id) {
 #' @inheritParams lmm_cov
 #' @param p Number of time points.
 #' @return Integer scalar.
+#' @examples
+#' lmm_cov_npar("UN", p = 4)
+#' lmm_cov_npar("AR1", p = 4)
 #' @export
 lmm_cov_npar <- function(id, p) lmm_cov(id)$npar(p)
 
@@ -142,6 +147,9 @@ lmm_cov_npar <- function(id, p) lmm_cov(id)$npar(p)
 #'   (see the `note` of the structure and [lmm_cov_start()]).
 #' @param times Numeric visit indices (index-based structures) or time coordinates (spatial).
 #' @return A `p x p` symmetric positive-definite matrix; classed errors otherwise.
+#' @examples
+#' th <- lmm_cov_start("AR1", times = 1:4)
+#' lmm_cov_matrix("AR1", th, times = 1:4)
 #' @export
 lmm_cov_matrix <- function(id, theta, times) lmm_cov(id)$build(theta, times)
 
@@ -159,6 +167,8 @@ lmm_cov_start <- function(id, times, sd = 1) lmm_cov(id)$start(times, sd)
 #' estimation method).
 #' @inheritParams lmm_cov
 #' @return Character vector of ids, in registry order.
+#' @examples
+#' lmm_cov_nested_in("CS")
 #' @export
 lmm_cov_nested_in <- function(id) lmm_cov(id)$nested_in
 

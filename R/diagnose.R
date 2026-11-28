@@ -91,6 +91,17 @@
 #' @param re `"new"` or `"fitted"` random effects in the simulations (non-Gaussian models). `"fitted"`
 #'   needs a lme4 fit: glmmTMB's `simulate()` cannot condition on the estimated random effects.
 #' @return An `lmm_diagnosis`.
+#' @examples
+#' \donttest{
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+#' fit <- lmm_fit(lmm_spec(study, resid = "SP_EXP"), study, "nlme")
+#' dg <- lmm_diagnose(fit, study)
+#' dg
+#' names(lmm_plots(dg))
+#' lmm_plot(dg, "variogram")
+#' }
 #' @export
 lmm_diagnose <- function(fit, study = NULL, influence = c("auto", "yes", "no"), max_subjects = NULL,
                          nsim = 250L, re = c("new", "fitted")) {

@@ -1,0 +1,187 @@
+---
+title: "Getting started with lmmlab"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with lmmlab}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+engines_ok <- all(vapply(c("mmrm", "nlme", "lme4", "glmmTMB"), requireNamespace, NA, quietly = TRUE))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = engines_ok, fig.width = 7, fig.height = 4.2)
+library(lmmlab)
+```
+
+lmmlab guides a longitudinal mixed-model analysis from the data to the diagnostics and keeps
+every step explicit, so that the same analysis can be repeated exactly. The path is
+
+```
+data -> variable roles -> specification -> candidate models -> fits -> comparison -> selection -> diagnostics
+```
+
+Four engines fit the models: `mmrm`, `nlme`, `lme4` and `glmmTMB`. lmmlab knows which covariance
+structures each engine can fit, writes the engine code, and compares the fits within groups where the
+comparison is valid. Nothing in the selection is random: candidates, ties and optimizer attempts follow a
+fixed order, and everything that simulates (residual checks for non-Gaussian models) takes its seed from
+the hash of the specification.
+
+This vignette goes through one complete analysis with the scripting functions and then shows the same
+analysis through the console wizard.
+
+## Data and roles
+
+The example is a clinical trial with a binary treatment (`ARMCD`), four scheduled visits (`AVISIT`), a
+baseline value and a continuous response `FEV1` with missing visits.
+
+```{r data}
+data <- mmrm::fev_data
+study <- lmm_roles(lmm_propose_roles(lmm_data(data, name = "fev_data")), response = "FEV1")
+study
+```
+
+`lmm_propose_roles()` suggests roles from column names and types; `lmm_roles()` assigns or changes them.
+Time can be given as a visit factor (`time_cat`), as a numeric time (`time_cont`) or as both. The study
+carries a list of data issues with a code, a severity and a text:
+
+```{r issues}
+lmm_issues(study)
+```
+
+An issue with severity `ERROR` blocks the specification; the others are findings to take note of (here:
+subjects with a single observation, missing responses, intermittent missingness).
+
+## Specification
+
+`lmm_spec()` turns the roles into one model description. Everything not given is defaulted, and the
+defaults are listed.
+
+```{r spec}
+spec <- lmm_spec(study)
+spec
+```
+
+The specification has a hash that identifies it. `lmm_code()` writes the code of the model for an engine
+without lmmlab, so the analysis can be reproduced without the package:
+
+```{r code}
+lmm_code(spec, "mmrm")
+```
+
+## Candidates, fits, comparison
+
+A candidate is a specification with one covariance structure. `lmm_candidates()` builds the grid from the
+registry, excludes the cells that cannot be fitted and says why, and `lmm_plan()` assigns engines to jobs.
+
+```{r candidates}
+cands <- lmm_candidates(study, space = "marginal", resid = c("UN", "CS", "CSH", "AR1", "TOEP"))
+cands
+plan <- lmm_plan(cands)
+plan
+```
+
+`lmm_fit_all()` runs the plan. Every fit goes through a fixed ladder of optimizer settings and the result
+is one record per job, with a status that is never silently "fine": `ok`, `warning`, `singular`,
+`nonconverged` or `error`.
+
+```{r fit}
+set <- lmm_fit_all(plan, study)
+set
+```
+
+`lmm_compare()` ranks the fits that can be compared (same family, link, estimation method, mean model and
+engine), reports the differences in the criterion, the Akaike weights, the likelihood ratio tests of nested
+structures (with the boundary correction where a variance component sits on the boundary) and marks
+structures that are the same model under another name.
+
+```{r compare}
+cmp <- lmm_compare(set, criterion = "BIC")
+cmp
+```
+
+```{r compare-plot}
+plot(cmp)
+```
+
+`lmm_select()` returns the recommendation, or your own choice by job id. The two are shown side by side.
+
+```{r select}
+sel <- lmm_select(cmp)
+sel
+fit <- sel$fit[[1]]
+lmm_coef(fit)
+```
+
+## Diagnostics
+
+`lmm_diagnose()` collects the numeric diagnostics that the printed report and every plot are built from.
+For a Gaussian model: convergence, variance components with boundary flags, the observations by visit,
+the model-implied against the empirical covariance, residual autocorrelation and the influence of each
+subject (leave one subject out).
+
+```{r diagnose}
+dg <- lmm_diagnose(fit, study, influence = "no")
+dg
+```
+
+`lmm_plots()` lists the plots that apply to this diagnosis and `lmm_plot()` draws one; all plots are
+`ggplot2` objects.
+
+```{r plots}
+names(lmm_plots(dg))
+lmm_plot(dg, "cov_diff")
+```
+
+## The console wizard
+
+`lmm_wizard()` asks the same questions in the same order and calls the same functions. In an interactive
+session it asks on the console:
+
+```{r wizard-console, eval = FALSE}
+session <- lmm_wizard(data)
+```
+
+Every question has an id (`roles.response`, `compare.criterion`, ...) and goes through one function, the
+prompt. `lmm_prompt_preset()` answers by id and takes the default of every other question, which makes a
+wizard run repeatable without a console. `lmm_prompt_script()` takes answers in the order they are asked
+and stops if the wizard asks something else; `lmm_back()`, `lmm_quit()` and `lmm_default()` are navigation
+answers for it.
+
+```{r wizard}
+out <- file.path(tempdir(), "lmmlab-vignette")
+answers <- lmm_prompt_preset(list(
+  roles.response = "FEV1", roles.time_kind = "visit",
+  structures.space = "marginal", structures.restrict = TRUE, structures.resid = c("UN", "CS", "AR1"),
+  diagnose.influence = "no", export.dir = out, export.what = c("script", "session", "tables")))
+session <- lmm_wizard(data, name = "fev_data", prompt = answers, out = function(x) invisible(NULL))
+class(session)
+```
+
+The session holds the journal, one entry per step; an entry is the name of a function and its arguments.
+Repeating a step with the same answers changes nothing and refits nothing; changing an answer discards the
+results of the later steps.
+
+```{r session}
+lmm_session_journal(session)[, c("n", "action")]
+head(lmm_session_script(session), 22)
+list.files(out, recursive = TRUE)
+```
+
+`lmm_session_save()` stores the journal, the hash of the data and the versions of R and the engines (not
+the fitted models). `lmm_session_load()` checks the hash of the data you give it, warns if the versions
+differ and replays the journal:
+
+```{r replay}
+file <- file.path(out, "session.rds")
+again <- lmm_session_load(file, data = data)
+identical(again$state$cmp$table, session$state$cmp$table)
+```
+
+The file `analysis.R` written by the export is the whole analysis as code; running it with `data` defined
+reproduces the comparison table.
+
+## Where to go next
+
+- `vignette("mmrm-trial")`: a trial analysis with a residual (R-side) covariance structure, in depth.
+- `vignette("random-slopes")`: random intercepts and slopes, boundary estimates, and a count model.
+- `vignette("spatial-structures")`: continuous time with unequal spacing and spatial covariance.

@@ -74,6 +74,12 @@ lmm_default <- function() structure(list(nav = "default"), class = "lmm_nav")
 #' @param defaults Take the default of questions that have no entry.
 #' @param reader,writer Console input and output functions (for testing).
 #' @return A function of class `lmm_prompt`.
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' # answers in the order the wizard asks, by question id; lmm_quit() leaves the wizard
+#' p <- lmm_prompt_script(list(data.continue = TRUE, roles.response = lmm_quit()))
+#' s <- lmm_wizard(trees, name = "Loblolly", prompt = p, out = function(x) invisible(NULL))
+#' lmm_session_journal(s)
 #' @export
 lmm_prompt_script <- function(answers) {
   if (!is.list(answers) || (length(answers) && (is.null(names(answers)) || any(!nzchar(names(answers)))))) {

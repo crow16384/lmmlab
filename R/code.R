@@ -10,7 +10,8 @@
 .fill <- function(s, spec) {
   tm <- spec$time
   subs <- c(subject = .bq(spec$roles$subject),
-            visit = if (is.null(tm$vis_var) || is.na(tm$vis_var)) "" else .bq(tm$vis_var),
+            # without a visit variable (numeric time only) the glmmTMB form of VC groups by the values of the time
+            visit = if (is.null(tm$vis_var) || is.na(tm$vis_var)) ".lmm_visit" else .bq(tm$vis_var),
             index = ".lmm_index",
             time = if (is.na(tm$cont_var)) "" else .bq(tm$cont_var),
             times = ".lmm_times", link = spec$link)
@@ -54,6 +55,9 @@
   if (rq == "visit_index" && engine == "nlme") {
     out <- c(out, sprintf("data$.lmm_index <- as.integer(data[[%s]])", .q(tm$vis_var)))
   }
+  if (rq == "none" && engine == "glmmTMB" && !is.null(spec$resid) && (is.null(tm$vis_var) || is.na(tm$vis_var)) && !is.na(tm$cont_var)) {
+    out <- c(out, sprintf("data$.lmm_visit <- factor(data[[%s]])", .q(tm$cont_var)))
+  }
   if (rq == "time_coordinate" && engine == "glmmTMB") {
     out <- c(out, sprintf("data$.lmm_times <- glmmTMB::numFactor(data[[%s]])", .q(tm$cont_var)))
   }
@@ -87,6 +91,12 @@
 #'   written into the generated call, so the code stays reproducible on its own. The optimizer
 #'   ladder of `lmm_fit_ladder()` supplies it; it is not part of the specification hash.
 #' @return An `lmm_code` (character vector, one engine) or a named list of them.
+#' @examples
+#' trees <- as.data.frame(datasets::Loblolly)
+#' trees$Seed <- as.character(trees$Seed)
+#' study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+#' spec <- lmm_spec(study, resid = "SP_EXP")
+#' lmm_code(spec, "nlme")
 #' @export
 lmm_code <- function(spec, engine = NULL, control = NULL) {
   if (!inherits(spec, "lmm_spec")) .spec_abort("`spec` must be an lmm_spec.", "spec")

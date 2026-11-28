@@ -17,3 +17,6 @@ Transitive closure of the direct edges in the registry; these are the valid targ
 a likelihood-ratio test of `id` against a larger structure (same mean model, same
 estimation method).
 }
+\examples{
+lmm_cov_nested_in("CS")
+}
