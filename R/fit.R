@@ -114,6 +114,12 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   if (!engine %in% sup) {
     .spec_abort(paste0("Engine ", engine, " cannot fit this specification: ", spec$engines$note[spec$engines$engine == engine]), "engine")
   }
+  .run_fit(spec, study$data_obj$data, engine, engine_default, control)
+}
+
+# Fit `spec` with `engine` on the data frame `data` (already prepared); the single path used by
+# lmm_fit() and by the leave-one-subject-out refits of the diagnostics.
+.run_fit <- function(spec, data, engine, engine_default, control = NULL) {
   ad <- .adapter(engine)
   if (is.null(ad)) .abort(paste0("The ", engine, " adapter is not implemented yet."), "lmmlab_not_implemented")
   code <- unclass(lmm_code(spec, engine, control = control))
@@ -128,7 +134,7 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   if (!requireNamespace(ad$pkg, quietly = TRUE)) {
     return(.finish_error(rec, paste0("package '", ad$pkg, "' is not installed"), warns, msgs, 0))
   }
-  env <- new.env(parent = globalenv()); env$data <- study$data_obj$data
+  env <- new.env(parent = globalenv()); env$data <- data
   t0 <- proc.time()[["elapsed"]]
   err <- tryCatch({
     withCallingHandlers(eval(parse(text = code), env),

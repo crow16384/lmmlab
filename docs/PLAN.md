@@ -157,7 +157,7 @@ Imports: stats, utils, nlme, ggplot2, cli. Suggests (lazy): lme4, mmrm, glmmTMB,
 - OPEN: exact GLMM families confirmed by stage-0 probe (beta/betabinomial depend on engine support).
 - OPEN: own simulated-residual implementation vs `DHARMa` as hard dependency (current choice: own, DHARMa optional).
 - OPEN: marginal means via `emmeans` (Suggests) vs own integration.
-- Next action: stage 8 (LMM diagnostics: print + ggplot2 plots; snapshot + visual review; this is the cut line for a working LMM package).
+- Next action: stage 9 (GLMM diagnostics: simulation-based quantile residuals, dispersion, calibration; same verification).
 - OPEN: glmmTMB gaussian R-side fits on fev_data carry optimizer flag `false convergence (8)` although logLik equals the other engines to 1e-4; adapter policy (refit with another optimizer, or keep + flag) is decided at stage 4/5.
 
 ## 10. Stage 0 findings (probe: scripts/probe/00-capability-probe.R -> inst/capability/capability-matrix.csv)
@@ -332,3 +332,28 @@ Open points:
 - LRT for R-side candidates uses the registry's nesting only; spatial structures have none, so they are compared by criterion only.
 - Boundary correction covers one tested variance component (the only case the registry can produce); a user-defined structure with more would need a chi-bar-square weights table.
 - The recommendation is a screening result: stage 8 diagnostics and the user decide; `lmm_select()` records both.
+
+## 18. Stage 8 status (LMM diagnostics: print and ggplot2 plots) — DONE; cut line of the working LMM package
+
+Files: `R/diag-data.R` (numeric layer), `R/diagnose.R` (`lmm_diagnose()`, influence, print), `R/plot-diag.R` (plots, `theme_lmmlab()`); `R/fit.R` gained `.run_fit(spec, data, ...)` (the single fitting path, also used for refits) and `R/ladder.R` gained `.ladder_core()` (the ladder on any data frame).
+
+API: `lmm_diagnose(fit, study, influence = "auto", max_subjects = 300)`, `lmm_vcov()`, `lmm_ranef()`, `lmm_plot(x, which)`, `lmm_plots(x)`, `plot(diagnosis, which)`, `plot(compare)`, `theme_lmmlab()`.
+
+Numeric layer (everything in the print and the plots is a table of the diagnosis): residual table (marginal, conditional, Pearson, decorrelated; fitted marginal and conditional), observations by visit, variance components with boundary flags, model-implied against empirical covariance by visit (mean over the subjects with both visits against the mean product of marginal residuals), semivariogram of the marginal residuals (empirical against the model over the same pairs), autocorrelation of the decorrelated residuals by lag (pooled, approximate bound 1.96 / sqrt(pairs)), predicted random effects, leave-one-subject-out influence.
+
+Influence: sorted subjects, same engine, same code; every refit goes through the optimizer ladder; a refit that is still `nonconverged` or `error` leaves its values empty and shows its status (a glmmTMB refit without subject 337 on sleepstudy lands on a boundary solution, logLik NA, correlation 0.99996, which would otherwise have been reported as a 0.53 change of the covariance). Cook's distance of the fixed effects uses the full fit's covariance matrix; `dfbetas_max` is the largest standardised coefficient change; `cov_change` is the relative change of the covariance parameters; flag = Cook's distance > 4 / n (a convention). Refits are capped by `max_subjects` (error class `lmmlab_plan_cap`; `auto` skips instead of failing).
+
+Plots (one theme, caption with spec hash, engine and estimation; all return ggplot objects, nothing draws on build): `resid_fitted` (marginal, conditional), `qq` and `hist` (decorrelated residuals; identity line, not a fitted line, because the reference is the standard normal), `resid_visit`, `variogram`, `acf`, `blup_qq`, `blup_pairs`, `obs_pred`, `profiles` (individual profiles, observed and model means, panels by the group role), `cov_heatmap`, `cor_heatmap` (model and empirical), `cov_diff` (own diverging scale), `matrices` (R and V of one subject), `G_matrix`, `influence`; `plot(compare)` is the criteria dot plot (deltas printed, corridor shaded, recommended marked). A plot that does not apply is refused with the reason (`lmmlab_not_available`). Non-Gaussian fits are refused here; their diagnostics are stage 9.
+
+Verification (`test-diagnose.R`, 268 expectations plus 7 snapshots):
+- By hand: observations by visit equal an independent count; empirical covariance entries equal hand-computed mean products; the model semivariance of a random-intercept model equals sigma^2 at every lag; lag-1 autocorrelation equals an independent computation; a refit without subject 308 with `nlme::lme` called directly gives the same Cook's distance and dfbetas.
+- Cross-engine: the vcov, BLUPs and Cook's distances of nlme, lme4 and glmmTMB agree (Cook's distance to 1e-5 relative) wherever the refits are trusted.
+- Findings: sleepstudy has lag-1 autocorrelation 0.268 (bound 0.154) that the random intercept and slope do not remove; for complete balanced fev_data the unstructured model reproduces the empirical covariance to 5% (REML against the sample covariance) while compound symmetry misses it by 142%, which the covariance comparison detects.
+- Snapshots (vdiffr SVG) of seven plots, stable over three runs. They depend on the installed ggplot2 and svglite; `LMMLAB_SKIP_SNAPSHOTS=1` skips them and vdiffr itself skips them without `NOT_CRAN=true`.
+- Visual review: every plot was rendered and inspected; defects found and fixed: clipped subtitles (wrapped), a difference panel on a shared scale (own plot), a 2 x 2 matrix washed out by a shared scale (own plot), facets in alphabetical instead of logical order, an unfixed legend order that changed between runs (set explicitly: the snapshot test caught it).
+- Mutation checks: see the Obsidian note.
+
+Open points:
+- Plots are drawn to the active device by `plot()`; export (PDF/PNG report) belongs to the interface stage.
+- `cov_compare` is not available for models with continuous time only (no visit factor); the variogram covers them.
+- The influence analysis refits `n_subjects` models; for studies above the cap use `influence = "no"` or raise the cap.

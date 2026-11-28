@@ -29,6 +29,10 @@
   G <- NULL
   if (is_lme) {
     G <- .plain_matrix(nlme::getVarCov(fit, type = "random.effects"))
+    if (is.null(rownames(G))) {                       # name the terms like the other engines do
+      nm <- if (identical(spec$ranef, "RI")) "(Intercept)" else c("(Intercept)", spec$time$cont_var)
+      dimnames(G) <- list(nm, nm)
+    }
     rel <- G / fit$sigma^2
     me <- .min_eig(rel)
     if (!is.finite(me) || me < .sing_tol) add("singular", sprintf("random-effect covariance relative to the residual variance is singular (min eigenvalue %.2e)", me))

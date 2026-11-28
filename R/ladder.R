@@ -54,15 +54,19 @@
 #'   status, logLik, reason) and `ladder_note`.
 #' @export
 lmm_fit_ladder <- function(spec, study, engine = NULL) {
-  base <- lmm_fit(spec, study, engine)
-  eng <- base$engine
+  base <- lmm_fit(spec, study, engine)          # validates; the first attempt
+  .ladder_core(spec, study$data_obj$data, base$engine, base$engine_default, base)
+}
+
+# The ladder on any prepared data frame (used by lmm_fit_ladder() and by the influence refits).
+.ladder_core <- function(spec, data, eng, engine_default, base) {
   rungs <- .ladder_rungs(spec, eng)
   fits <- list(base)
   att <- list(.attempt_row(1L, rungs$label[1L], NA_character_, base))
   i <- 1L
   while (!(fits[[i]]$status %in% .ladder_accept) && i < nrow(rungs)) {
     i <- i + 1L
-    f <- lmm_fit(spec, study, eng, control = rungs$control[i])
+    f <- .run_fit(spec, data, eng, FALSE, rungs$control[i])
     fits[[i]] <- f
     att[[i]] <- .attempt_row(rungs$rung[i], rungs$label[i], rungs$control[i], f)
   }
@@ -77,7 +81,7 @@ lmm_fit_ladder <- function(spec, study, engine = NULL) {
       "all attempts failed the status rules but their finite log-likelihoods agree: the flag does not depend on the optimizer"
     } else "all attempts failed the status rules"
   }
-  out$engine_default <- base$engine_default
+  out$engine_default <- engine_default
   out$rung <- as.integer(att$rung[use]); out$attempts <- att; out$ladder_note <- note
   rownames(out$attempts) <- NULL
   out
