@@ -46,6 +46,8 @@ model with a visit factor and one or two groups, the points fall into
 vertical strips and a trend is hard to see; the plot of the residuals by
 visit is then clearer.
 
+------------------------------------------------------------------------
+
 #### Healthy: nothing to see
 
 ![](diagnostics-atlas_files/figure-html/resid-fitted-healthy-1.png)
@@ -68,6 +70,8 @@ with the level of the response.
 
 **What to try.** Nothing. Continue with the other plots; this one has no
 complaint.
+
+------------------------------------------------------------------------
 
 #### The orange curve bends
 
@@ -96,6 +100,8 @@ spline; or use time as a visit factor so that the mean at each visit is
 free. Then draw the plot again. If the bend belongs to one group only,
 add the interaction of group and time.
 
+------------------------------------------------------------------------
+
 #### The band opens up
 
 ![](diagnostics-atlas_files/figure-html/resid-fitted-fan-1.png)
@@ -119,6 +125,8 @@ reasonable, but their standard errors are not.
 visit (CSH, ARH1, TOEPH, ANTE1H, DIAG_HET or UN) and compare it by the
 information criteria. If the spread grows with the size of the response
 itself, a log transformation or a different family may serve better.
+
+------------------------------------------------------------------------
 
 #### One point stands apart
 
@@ -167,6 +175,8 @@ data all bend the plot. With fewer than about a hundred values the ends
 of the line wander even for perfect data, so read the ends with some
 tolerance.
 
+------------------------------------------------------------------------
+
 #### Healthy: points on the line
 
 ![](diagnostics-atlas_files/figure-html/qq-healthy-1.png)
@@ -185,6 +195,8 @@ the highest. The last few points at each end may drift away a little.
 consistent with the data.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Tails leave the line at both ends
 
@@ -212,6 +224,8 @@ and p-values rest on the tails, so compare the estimates with and
 without the extreme observations. lmmlab does not fit models with
 t-distributed errors.
 
+------------------------------------------------------------------------
+
 #### A one-sided bend
 
 ![](diagnostics-atlas_files/figure-html/qq-skew-1.png)
@@ -234,6 +248,8 @@ end and trail off to the right.
 become ratios, or use a family with a log link and a variance that grows
 with the mean (Gamma) in a generalized model. Draw the plot again after
 the change.
+
+------------------------------------------------------------------------
 
 #### A single point far from the line
 
@@ -274,6 +290,8 @@ histogram hides them: a few extreme values are bars too small to see.
 Use the QQ plot for the tails. With fewer than about a hundred residuals
 the shape of the bars changes with the number of bins and says little.
 
+------------------------------------------------------------------------
+
 #### Healthy: bars follow the curve
 
 ![](diagnostics-atlas_files/figure-html/hist-healthy-1.png)
@@ -292,6 +310,8 @@ orange curve apart from the usual irregularities of a histogram.
 distribution of variance one.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Lopsided
 
@@ -312,6 +332,8 @@ same shape.
 **What to try.** Analyse the logarithm of the response, or use a family
 with a log link and a variance that grows with the mean in a generalized
 model.
+
+------------------------------------------------------------------------
 
 #### Tall peak, long thin tails
 
@@ -353,6 +375,8 @@ does not show the correlation between visits, so boxes of equal height
 do not prove that the covariance model is right; use the covariance
 plots for that.
 
+------------------------------------------------------------------------
+
 #### Healthy: equal boxes on zero
 
 ![](diagnostics-atlas_files/figure-html/resid-visit-healthy-1.png)
@@ -373,6 +397,8 @@ in the spread can occur with sixty subjects without any cause.
 model says.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Boxes grow from visit to visit
 
@@ -397,6 +423,8 @@ visit (CSH, ARH1, TOEPH, ANTE1H, DIAG_HET or UN) and draw the plot
 again. After the change the standardised boxes should have the same
 height.
 
+------------------------------------------------------------------------
+
 #### The spread widens with time
 
 ![](diagnostics-atlas_files/figure-html/resid-visit-slope-1.png)
@@ -418,6 +446,8 @@ the data the differences between subjects grow with time.
 **What to try.** Add a random slope (RI_SLOPE_DIAG or RI_SLOPE_UN), or
 use a covariance structure with variances that change over the visits.
 Compare the candidates by the information criteria.
+
+------------------------------------------------------------------------
 
 #### The diamonds are off the line
 
@@ -464,6 +494,8 @@ few distinct values, for example one mean per visit and group, the
 points stand in vertical columns; the plot of the residuals by visit is
 then easier to read.
 
+------------------------------------------------------------------------
+
 #### Healthy: an even cloud around the line
 
 ![](diagnostics-atlas_files/figure-html/obs-pred-healthy-1.png)
@@ -481,6 +513,8 @@ the lowest fitted value to the highest, with a similar width everywhere.
 **Likely cause.** The mean model fits.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### The cloud bends away from the line
 
@@ -503,6 +537,8 @@ trend.
 **What to try.** Add curvature or a spline, or use time as a visit
 factor. The plot of the residuals against the fitted values shows the
 same bend more clearly, because it removes the slope.
+
+------------------------------------------------------------------------
 
 #### The cloud widens to the right
 
@@ -556,6 +592,8 @@ few pairs and are the least reliable; judge the fit by the large points.
 The plot also does not separate a wrong correlation from a wrong mean,
 because the residuals contain both.
 
+------------------------------------------------------------------------
+
 #### Healthy: points on the line
 
 ![](diagnostics-atlas_files/figure-html/variogram-healthy-1.png)
@@ -575,6 +613,8 @@ the longest lags may scatter a little around it.
 observations of a subject fade apart in time.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### The line is flat while the points climb
 
@@ -602,6 +642,8 @@ distance: AR1, ARH1, ARMA11, TOEP, or the spatial structures when the
 visits are not equally spaced. Compare the candidates by the information
 criteria and draw the plot again.
 
+------------------------------------------------------------------------
+
 #### The line climbs while the points stay level
 
 ![](diagnostics-atlas_files/figure-html/variogram-too_steep-1.png)
@@ -624,6 +666,8 @@ correlated, whatever their distance.
 **What to try.** Use a structure in which the correlation does not fade,
 or fades slowly: CS or CSH, or TOEP, which estimates one correlation for
 every lag.
+
+------------------------------------------------------------------------
 
 #### Tiny points far from the line
 
@@ -672,6 +716,8 @@ different time distances. The plot says nothing about the variance.
 Where subjects have dropped out, the bounds widen with the lag because
 fewer pairs remain.
 
+------------------------------------------------------------------------
+
 #### Healthy: all bars inside the bounds
 
 ![](diagnostics-atlas_files/figure-html/acf-healthy-1.png)
@@ -690,6 +736,8 @@ with no pattern from lag to lag.
 the data.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### A tall bar at lag 1
 
@@ -717,6 +765,8 @@ bounds. The negative bars at the long lags are the other side of the
 same misfit: a constant correlation removes too much from distant
 visits.
 
+------------------------------------------------------------------------
+
 #### Negative at lag 1, positive further on
 
 ![](diagnostics-atlas_files/figure-html/acf-over-1.png)
@@ -738,6 +788,8 @@ visits.
 
 **What to try.** Use a structure with a correlation that stays high at
 long distances: CS, CSH, TOEP or UN.
+
+------------------------------------------------------------------------
 
 #### Bars at the longer lags are outside the bounds
 
@@ -792,6 +844,8 @@ be positive definite; the plot says so when that happens. Because the
 diagonal dominates the colours, small differences in the covariance
 between visits are easier to see on the correlation scale.
 
+------------------------------------------------------------------------
+
 #### Healthy: the two squares look alike
 
 ![](diagnostics-atlas_files/figure-html/cov-heatmap-healthy-1.png)
@@ -812,6 +866,8 @@ the data.
 
 **What to try.** Nothing. The plot of the empirical minus the model
 covariance shows the small differences on a scale of their own.
+
+------------------------------------------------------------------------
 
 #### The model is level where the data fade
 
@@ -838,6 +894,8 @@ the distance between visits.
 distance (AR1, ARH1, ARMA11, TOEP, spatial). The correlation plot shows
 the same difference without the influence of the variances.
 
+------------------------------------------------------------------------
+
 #### The diagonals differ
 
 ![](diagnostics-atlas_files/figure-html/cov-heatmap-variances-1.png)
@@ -860,6 +918,8 @@ model gives every visit the same variance.
 
 **What to try.** Use a structure with one variance per visit: CSH, ARH1,
 TOEPH, ANTE1H, DIAG_HET or UN.
+
+------------------------------------------------------------------------
 
 #### Pale cells and a warning
 
@@ -917,6 +977,8 @@ is an estimate with an error of roughly one over the square root of its
 count: with 150 subjects differences of 0.1 are noise, with 20 subjects
 differences of 0.3 may be.
 
+------------------------------------------------------------------------
+
 #### Healthy: the patterns agree
 
 ![](diagnostics-atlas_files/figure-html/cor-heatmap-healthy-1.png)
@@ -934,6 +996,8 @@ rate. Individual cells differ by a few hundredths.
 **Likely cause.** The correlation structure describes the data.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### The model forgets too fast
 
@@ -955,6 +1019,8 @@ while in the data it does not: all visits are about equally correlated.
 
 **What to try.** Use a structure with a constant or slowly fading
 correlation: CS or CSH, TOEP, or UN.
+
+------------------------------------------------------------------------
 
 #### Visits are not equally far apart
 
@@ -979,6 +1045,8 @@ length. The data fade with the time between visits.
 
 **What to try.** Use a spatial structure, which takes the correlation
 from the time between the visits: SP_EXP, SP_GAU, SP_SPH or SP_LIN.
+
+------------------------------------------------------------------------
 
 #### Correlations from a handful of subjects
 
@@ -1031,6 +1099,8 @@ the plots of the covariance and the correlation do, and with few
 subjects in a cell a large difference may be noise. A wrong mean model
 contributes to every empirical cell.
 
+------------------------------------------------------------------------
+
 #### Healthy: a speckle without order
 
 ![](diagnostics-atlas_files/figure-html/cov-diff-healthy-1.png)
@@ -1048,6 +1118,8 @@ cells with no band, no corner and no coloured diagonal.
 the estimates.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### A band along the diagonal, opposite corners
 
@@ -1068,6 +1140,8 @@ while the data have covariance that falls with the distance.
 
 **What to try.** Use a structure whose covariance depends on the
 distance between visits (AR1, ARH1, TOEP, ARMA11, spatial).
+
+------------------------------------------------------------------------
 
 #### The diagonal is coloured differently from the rest
 
@@ -1117,6 +1191,8 @@ with these matrices; the covariance plots and the variogram do. It
 describes one subject: with missing visits the matrix is smaller, and
 the subject with the most observations is shown.
 
+------------------------------------------------------------------------
+
 #### Healthy: a common level and a fading band
 
 ![](diagnostics-atlas_files/figure-html/matrices-healthy-1.png)
@@ -1138,6 +1214,8 @@ correlation that fades with the distance between visits.
 **What to try.** Nothing; this is a sensible structure for data in which
 subjects differ in level and nearby visits resemble each other more than
 distant ones.
+
+------------------------------------------------------------------------
 
 #### The same covariance everywhere
 
@@ -1161,6 +1239,8 @@ of a subject is the same, however far apart in time they are.
 the covariance and the correlation plots), add a residual structure such
 as AR1 or choose a structure that depends on the distance. Otherwise
 nothing.
+
+------------------------------------------------------------------------
 
 #### The variance grows towards the lower right
 
@@ -1210,6 +1290,8 @@ subject-specific fit, so it cannot show how well each subject is
 described. With few subjects the observed means move around the line by
 chance, and with many subjects the grey lines hide each other.
 
+------------------------------------------------------------------------
+
 #### Healthy: points on the line, lines in a parallel band
 
 ![](diagnostics-atlas_files/figure-html/profiles-healthy-1.png)
@@ -1230,6 +1312,8 @@ width.
 only (a random intercept) and a constant residual variance.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Points leave the line in an arch
 
@@ -1254,6 +1338,8 @@ time.
 (as in an MMRM) or a spline, and draw the plot again. The plot of the
 residuals against the fitted values shows the same misfit as an arch.
 
+------------------------------------------------------------------------
+
 #### The lines fan out with time
 
 ![](diagnostics-atlas_files/figure-html/profiles-fan-1.png)
@@ -1276,6 +1362,8 @@ spread at every time.
 structure) or choose a residual structure with a variance that changes
 between visits; compare the models by the information criteria and look
 at the plot of residuals by visit.
+
+------------------------------------------------------------------------
 
 #### One line far above the others
 
@@ -1320,6 +1408,8 @@ of the plot is hard to judge. The shrinkage makes predictions look more
 normal than the true effects, so a clean plot is weaker evidence than a
 clean residual plot, and a bend that is clear is real.
 
+------------------------------------------------------------------------
+
 #### Healthy: points on the line
 
 ![](diagnostics-atlas_files/figure-html/blup-qq-healthy-1.png)
@@ -1339,6 +1429,8 @@ wobbles at the ends.
 **Likely cause.** Subject levels that are roughly normal.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Both ends leave the line
 
@@ -1366,6 +1458,8 @@ standard errors rest on the normal assumption; compare the results with
 and without those subjects. A normal random-effect distribution cannot
 be replaced in lmmlab.
 
+------------------------------------------------------------------------
+
 #### A step in the middle
 
 ![](diagnostics-atlas_files/figure-html/blup-qq-groups-1.png)
@@ -1389,6 +1483,8 @@ is negative.
 **What to try.** Look for a variable that separates the subjects and add
 it to the model as a fixed effect or an interaction; the plot should
 straighten.
+
+------------------------------------------------------------------------
 
 #### One point far from the others
 
@@ -1434,6 +1530,8 @@ real: the estimated correlation in the covariance matrix of the random
 effects is the number to read. With few subjects any cloud looks slanted
 by chance.
 
+------------------------------------------------------------------------
+
 #### Healthy: a round cloud
 
 ![](diagnostics-atlas_files/figure-html/blup-pairs-healthy-1.png)
@@ -1451,6 +1549,8 @@ of the grey lines, without a slant, and without separate groups.
 close to normal.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### A slanted cloud
 
@@ -1473,6 +1573,8 @@ of the random effects is unstructured and estimates the correlation.
 an unstructured matrix. Note that the correlation of the predictions is
 higher than the estimated one, because of shrinkage; the estimated value
 is the one to report.
+
+------------------------------------------------------------------------
 
 #### The slopes are squeezed to a line
 
@@ -1497,6 +1599,8 @@ correlation with the intercepts looks high but means nothing.
 **What to try.** Drop the random slope and keep the intercept, and
 compare the models by the information criteria. Treat a correlation
 estimated next to a variance near zero as undefined.
+
+------------------------------------------------------------------------
 
 #### One point far from the cloud
 
@@ -1545,6 +1649,8 @@ zero or a correlation near plus or minus one means that the estimate is
 at the edge of the possible values and the model may be too large for
 the data.
 
+------------------------------------------------------------------------
+
 #### Healthy: variances and a small covariance
 
 ![](diagnostics-atlas_files/figure-html/G-matrix-healthy-1.png)
@@ -1562,6 +1668,8 @@ off-diagonal cells are close to zero.
 almost unrelated.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### A large covariance off the diagonal
 
@@ -1582,6 +1690,8 @@ its size.
 
 **What to try.** Nothing, if it makes sense. Report the correlation with
 the variances.
+
+------------------------------------------------------------------------
 
 #### A variance near zero
 
@@ -1626,6 +1736,8 @@ groups of subjects who act together. A shifted subject moves the
 intercept mostly and the treatment effect little, so Cook’s distance is
 moderate. A large value shows influence, not that the subject is wrong.
 
+------------------------------------------------------------------------
+
 #### Healthy: stems below the dashed line
 
 ![](diagnostics-atlas_files/figure-html/influence-healthy-1.png)
@@ -1643,6 +1755,8 @@ line.
 **Likely cause.** No subject has an influence beyond what chance gives.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### One stem towers above the others
 
@@ -1666,6 +1780,8 @@ ordinary data.
 **What to try.** Check the subject against the source. Refit without it
 and compare the fixed effects; if the conclusions do not change, report
 both.
+
+------------------------------------------------------------------------
 
 #### Several stems, of different heights
 
@@ -1724,6 +1840,8 @@ too low at others) can leave the plot almost straight; the plots by
 visit and by predicted mean show it. A random-effects variance that is
 wrong is also seen only in part.
 
+------------------------------------------------------------------------
+
 #### Healthy: points on the line
 
 ![](diagnostics-atlas_files/figure-html/q-qq-healthy-1.png)
@@ -1742,6 +1860,8 @@ are consistent with the data.
 
 **What to try.** Nothing. Read the plots by visit and by predicted mean
 as well, because this one can look good when the mean is wrong.
+
+------------------------------------------------------------------------
 
 #### An S shape
 
@@ -1767,6 +1887,8 @@ far from it, mostly zeros and a few large values.
 dispersion parameter), or add an observation-level random effect, and
 draw the plot again. The dispersion check tells how large the excess is.
 
+------------------------------------------------------------------------
+
 #### An S shape from extra zeros
 
 ![](diagnostics-atlas_files/figure-html/q-qq-zeros-1.png)
@@ -1790,6 +1912,8 @@ distribution gives at that mean.
 **What to try.** Compare the number of zeros with the number the model
 gives (the zero check). If they differ, use a model with zero inflation
 or a hurdle; a negative binomial model may take care of part of it.
+
+------------------------------------------------------------------------
 
 #### A reverse S
 
@@ -1815,6 +1939,8 @@ that is the structure of the data, or a model that allows the variance
 to be smaller than the mean. A Poisson model gives standard errors that
 are too large here, so conclusions are on the safe side, but the
 intervals of the predictions are too wide.
+
+------------------------------------------------------------------------
 
 #### Nearly straight with a wrong mean
 
@@ -1861,6 +1987,8 @@ whole distribution, not the cause. With a few dozen observations the
 bars are too noisy to read, and the discrete nature of counts makes the
 first and last bars wobble.
 
+------------------------------------------------------------------------
+
 #### Healthy: a flat histogram
 
 ![](diagnostics-atlas_files/figure-html/q-hist-healthy-1.png)
@@ -1879,6 +2007,8 @@ without a trend.
 **Likely cause.** The model reproduces the distribution of the data.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### High at both ends
 
@@ -1900,6 +2030,8 @@ far below or far above the mean.
 **What to try.** Use a family with a dispersion parameter (negative
 binomial) or an observation-level random effect.
 
+------------------------------------------------------------------------
+
 #### A very tall first bar
 
 ![](diagnostics-atlas_files/figure-html/q-hist-zeros-1.png)
@@ -1918,6 +2050,8 @@ gets a quantile residual in the lowest tenth.
 
 **What to try.** Check the number of zeros against the model (the zero
 check); add zero inflation or a hurdle part.
+
+------------------------------------------------------------------------
 
 #### A hump in the middle
 
@@ -1964,6 +2098,8 @@ between them. With a handful of bins and ties in the predicted means the
 lines wiggle even in a good model; look for a trend or a clear shift,
 not for every bump.
 
+------------------------------------------------------------------------
+
 #### Healthy: orange lines on the dashed lines
 
 ![](diagnostics-atlas_files/figure-html/q-fitted-healthy-1.png)
@@ -1984,6 +2120,8 @@ with small irregular bumps.
 means.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Orange lines pulled down and apart
 
@@ -2011,6 +2149,8 @@ and not tilted.
 **What to try.** A negative binomial model or an observation-level
 random effect.
 
+------------------------------------------------------------------------
+
 #### Orange lines pressed together
 
 ![](diagnostics-atlas_files/figure-html/q-fitted-under-1.png)
@@ -2033,6 +2173,8 @@ the model expects.
 
 **What to try.** A family with a variance below the mean, or a binomial
 family when the number of trials is known.
+
+------------------------------------------------------------------------
 
 #### The median line rises and falls
 
@@ -2080,6 +2222,8 @@ visit is a mean problem or a variance problem on its own: the two can
 look alike. With few observations per visit the boxes are noisy. Visit
 means in a model with random effects can be shifted by single subjects.
 
+------------------------------------------------------------------------
+
 #### Healthy: boxes at 0.5 with equal height
 
 ![](diagnostics-atlas_files/figure-html/q-visit-healthy-1.png)
@@ -2099,6 +2243,8 @@ The diamonds lie near the medians.
 **Likely cause.** The model fits every visit.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Diamonds below, above, below
 
@@ -2120,6 +2266,8 @@ little they are large.
 **What to try.** Add a quadratic term, a spline or time as a factor to
 the mean model. The QQ plot of the same model is almost straight, so
 this plot is the one that shows the problem.
+
+------------------------------------------------------------------------
 
 #### Tall boxes at every visit
 
@@ -2143,6 +2291,8 @@ visit, so the plots by visit show the same fault everywhere.
 
 **What to try.** A model with a dispersion parameter (negative binomial)
 or an observation-level random effect.
+
+------------------------------------------------------------------------
 
 #### Short boxes at every visit
 
@@ -2187,6 +2337,8 @@ predictions hardly differ (a model with a flat trend) all the points sit
 close together and the plot can say little. Intervals are wide with few
 observations.
 
+------------------------------------------------------------------------
+
 #### Healthy: points along the diagonal
 
 ![](diagnostics-atlas_files/figure-html/calibration-healthy-1.png)
@@ -2206,6 +2358,8 @@ range.
 
 **What to try.** Nothing. A good calibration does not prove that the
 variance and the zeros are right; see the dispersion and zero checks.
+
+------------------------------------------------------------------------
 
 #### Points leave the diagonal in an arch
 
@@ -2228,6 +2382,8 @@ on the log scale for data that rise and fall).
 **What to try.** Add a quadratic term or a spline in time, or use time
 as a factor. The quantile residuals by visit show where in time the
 model fails.
+
+------------------------------------------------------------------------
 
 #### On the diagonal although the variance is wrong
 
@@ -2274,6 +2430,8 @@ differ, can leave all the points inside the lines. The rule of two
 standard errors allows about one point in twenty outside in a correct
 model.
 
+------------------------------------------------------------------------
+
 #### Healthy: points between the dashed lines
 
 ![](diagnostics-atlas_files/figure-html/binned-healthy-1.png)
@@ -2291,6 +2449,8 @@ pattern in their signs.
 shares.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### Many points outside, in a pattern
 
@@ -2314,6 +2474,8 @@ lower.
 
 **What to try.** Look at the quantile residuals by visit to find the
 visit. Add time as a factor or a term for the visit that stands out.
+
+------------------------------------------------------------------------
 
 #### All points inside although the model is wrong
 
@@ -2361,6 +2523,8 @@ that is not in the model). With few observations the histogram is wide
 and the check weak. The p-value of the simulation can only be as small
 as the number of simulations allows, 0.008 for 250.
 
+------------------------------------------------------------------------
+
 #### Healthy: the orange line in the middle of the histogram
 
 ![](diagnostics-atlas_files/figure-html/dispersion-healthy-1.png)
@@ -2378,6 +2542,8 @@ centre.
 **Likely cause.** The variance of the data agrees with the model.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### The orange line to the right of the histogram
 
@@ -2399,6 +2565,8 @@ Poisson model allows.
 **What to try.** A negative binomial model, or an observation-level
 random effect; check that the dispersion ratio goes to about 1.
 
+------------------------------------------------------------------------
+
 #### The orange line to the left of the histogram
 
 ![](diagnostics-atlas_files/figure-html/dispersion-under-1.png)
@@ -2418,6 +2586,8 @@ limited number of trials, so they vary less than a Poisson model says.
 
 **What to try.** A binomial family with a known number of trials, or a
 model that allows a variance below the mean.
+
+------------------------------------------------------------------------
 
 #### A weak signal that the conditional ratio sharpens
 
@@ -2462,6 +2632,8 @@ separate zero process, and the check cannot tell them apart. The p-value
 cannot be below the resolution of the simulation, 0.008 for 250 data
 sets.
 
+------------------------------------------------------------------------
+
 #### Healthy: the orange line inside the histogram
 
 ![](diagnostics-atlas_files/figure-html/zeros-healthy-1.png)
@@ -2478,6 +2650,8 @@ data sets: 13 (p = 0.398).
 have.
 
 **What to try.** Nothing.
+
+------------------------------------------------------------------------
 
 #### The orange line far to the right
 
@@ -2497,6 +2671,8 @@ count model does not contain, or the counts are overdispersed.
 
 **What to try.** Fit a negative binomial model first and check the zeros
 again; if too many remain, use a model with zero inflation or a hurdle.
+
+------------------------------------------------------------------------
 
 #### The same excess, from overdispersion
 
@@ -2519,6 +2695,8 @@ large values.
 **What to try.** A negative binomial model, which allows more zeros and
 large values together, and then check again. The dispersion check shows
 the overdispersion.
+
+------------------------------------------------------------------------
 
 #### The orange line far to the left
 

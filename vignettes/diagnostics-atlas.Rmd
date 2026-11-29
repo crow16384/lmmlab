@@ -40,6 +40,8 @@ another plot shows; the pages say which plots cannot see which flaw.
 
 **What it cannot tell you.** It says nothing about the correlation between the visits of one subject, because residuals of the same subject are correlated in a correct model too; the covariance plots check that. When the fitted values take only a few distinct values, as they do in a model with a visit factor and one or two groups, the points fall into vertical strips and a trend is hard to see; the plot of the residuals by visit is then clearer.
 
+---
+
 ### Healthy: nothing to see
 
 ```{r resid-fitted-healthy}
@@ -55,6 +57,8 @@ numbers("resid_fitted", "healthy")
 **Likely cause.** The mean model fits and the variance does not change with the level of the response.
 
 **What to try.** Nothing. Continue with the other plots; this one has no complaint.
+
+---
 
 ### The orange curve bends
 
@@ -72,6 +76,8 @@ numbers("resid_fitted", "curve")
 
 **What to try.** Add curvature, for example the square of time, or a spline; or use time as a visit factor so that the mean at each visit is free. Then draw the plot again. If the bend belongs to one group only, add the interaction of group and time.
 
+---
+
 ### The band opens up
 
 ```{r resid-fitted-fan}
@@ -87,6 +93,8 @@ numbers("resid_fitted", "fan")
 **Likely cause.** The variance is not the same at every visit, while the model assumes one common variance. The estimates of the means are still reasonable, but their standard errors are not.
 
 **What to try.** Choose a covariance structure with one variance per visit (CSH, ARH1, TOEPH, ANTE1H, DIAG_HET or UN) and compare it by the information criteria. If the spread grows with the size of the response itself, a log transformation or a different family may serve better.
+
+---
 
 ### One point stands apart
 
@@ -114,6 +122,8 @@ numbers("resid_fitted", "outlier")
 
 **What it cannot tell you.** It cannot tell which part of the model is wrong, because a wrong mean, a wrong covariance structure and non-normal data all bend the plot. With fewer than about a hundred values the ends of the line wander even for perfect data, so read the ends with some tolerance.
 
+---
+
 ### Healthy: points on the line
 
 ```{r qq-healthy}
@@ -129,6 +139,8 @@ numbers("qq", "healthy")
 **Likely cause.** Mean model, covariance model and normality are consistent with the data.
 
 **What to try.** Nothing.
+
+---
 
 ### Tails leave the line at both ends
 
@@ -146,6 +158,8 @@ numbers("qq", "heavy")
 
 **What to try.** Look at the extreme points in the plot of the residuals against the fitted values and check them against the source. The fixed-effect estimates are usually robust to this, but standard errors and p-values rest on the tails, so compare the estimates with and without the extreme observations. lmmlab does not fit models with t-distributed errors.
 
+---
+
 ### A one-sided bend
 
 ```{r qq-skew}
@@ -161,6 +175,8 @@ numbers("qq", "skew")
 **Likely cause.** The distribution is skewed, which is typical for concentrations, durations and costs. The residuals pile up at the low end and trail off to the right.
 
 **What to try.** Analyse the logarithm of the response, so that effects become ratios, or use a family with a log link and a variance that grows with the mean (Gamma) in a generalized model. Draw the plot again after the change.
+
+---
 
 ### A single point far from the line
 
@@ -188,6 +204,8 @@ numbers("qq", "outlier")
 
 **What it cannot tell you.** The tails are where the trouble is, and a histogram hides them: a few extreme values are bars too small to see. Use the QQ plot for the tails. With fewer than about a hundred residuals the shape of the bars changes with the number of bins and says little.
 
+---
+
 ### Healthy: bars follow the curve
 
 ```{r hist-healthy}
@@ -204,6 +222,8 @@ numbers("hist", "healthy")
 
 **What to try.** Nothing.
 
+---
+
 ### Lopsided
 
 ```{r hist-skew}
@@ -219,6 +239,8 @@ numbers("hist", "skew")
 **Likely cause.** A skewed response. Residuals of skewed data have the same shape.
 
 **What to try.** Analyse the logarithm of the response, or use a family with a log link and a variance that grows with the mean in a generalized model.
+
+---
 
 ### Tall peak, long thin tails
 
@@ -246,6 +268,8 @@ numbers("hist", "heavy")
 
 **What it cannot tell you.** The plot looks at one visit at a time. It does not show the correlation between visits, so boxes of equal height do not prove that the covariance model is right; use the covariance plots for that.
 
+---
+
 ### Healthy: equal boxes on zero
 
 ```{r resid-visit-healthy}
@@ -261,6 +285,8 @@ numbers("resid_visit", "healthy")
 **Likely cause.** Mean and variance are the same at all visits, as the model says.
 
 **What to try.** Nothing.
+
+---
 
 ### Boxes grow from visit to visit
 
@@ -278,6 +304,8 @@ numbers("resid_visit", "het")
 
 **What to try.** Choose a covariance structure with one variance per visit (CSH, ARH1, TOEPH, ANTE1H, DIAG_HET or UN) and draw the plot again. After the change the standardised boxes should have the same height.
 
+---
+
 ### The spread widens with time
 
 ```{r resid-visit-slope}
@@ -293,6 +321,8 @@ numbers("resid_visit", "slope")
 **Likely cause.** Subjects differ in the slope of their trends. A model with a random intercept only gives every visit the same variance, but in the data the differences between subjects grow with time.
 
 **What to try.** Add a random slope (RI_SLOPE_DIAG or RI_SLOPE_UN), or use a covariance structure with variances that change over the visits. Compare the candidates by the information criteria.
+
+---
 
 ### The diamonds are off the line
 
@@ -320,6 +350,8 @@ numbers("resid_visit", "shift")
 
 **What it cannot tell you.** A wide cloud around the line is normal for data with large differences between subjects, and a tight cloud proves nothing about the covariance model. When the fitted values take only a few distinct values, for example one mean per visit and group, the points stand in vertical columns; the plot of the residuals by visit is then easier to read.
 
+---
+
 ### Healthy: an even cloud around the line
 
 ```{r obs-pred-healthy}
@@ -336,6 +368,8 @@ numbers("obs_pred", "healthy")
 
 **What to try.** Nothing.
 
+---
+
 ### The cloud bends away from the line
 
 ```{r obs-pred-curve}
@@ -351,6 +385,8 @@ numbers("obs_pred", "curve")
 **Likely cause.** The mean model is too simple and misses a bend in the trend.
 
 **What to try.** Add curvature or a spline, or use time as a visit factor. The plot of the residuals against the fitted values shows the same bend more clearly, because it removes the slope.
+
+---
 
 ### The cloud widens to the right
 
@@ -380,6 +416,8 @@ numbers("obs_pred", "wedge")
 
 **What it cannot tell you.** Only differences within a subject enter, so anything shared by all visits of a subject cancels: a random intercept does not show in this plot, and the plot cannot tell you whether the level of the variance is right. The points at the longest lags rest on few pairs and are the least reliable; judge the fit by the large points. The plot also does not separate a wrong correlation from a wrong mean, because the residuals contain both.
 
+---
+
 ### Healthy: points on the line
 
 ```{r variogram-healthy}
@@ -395,6 +433,8 @@ numbers("variogram", "healthy")
 **Likely cause.** The correlation structure of the model describes how observations of a subject fade apart in time.
 
 **What to try.** Nothing.
+
+---
 
 ### The line is flat while the points climb
 
@@ -412,6 +452,8 @@ numbers("variogram", "flat_model")
 
 **What to try.** Use a structure in which the correlation depends on the distance: AR1, ARH1, ARMA11, TOEP, or the spatial structures when the visits are not equally spaced. Compare the candidates by the information criteria and draw the plot again.
 
+---
+
 ### The line climbs while the points stay level
 
 ```{r variogram-too_steep}
@@ -427,6 +469,8 @@ numbers("variogram", "too_steep")
 **Likely cause.** The model lets the correlation fade quickly with the distance, while in the data every pair of visits is about equally correlated, whatever their distance.
 
 **What to try.** Use a structure in which the correlation does not fade, or fades slowly: CS or CSH, or TOEP, which estimates one correlation for every lag.
+
+---
 
 ### Tiny points far from the line
 
@@ -454,6 +498,8 @@ numbers("variogram", "few_pairs")
 
 **What it cannot tell you.** Correlation is pooled over visits, so a structure that fits early visits and fails late ones is averaged out. Lags count observations, so with unequally spaced visits one lag mixes different time distances. The plot says nothing about the variance. Where subjects have dropped out, the bounds widen with the lag because fewer pairs remain.
 
+---
+
 ### Healthy: all bars inside the bounds
 
 ```{r acf-healthy}
@@ -469,6 +515,8 @@ numbers("acf", "healthy")
 **Likely cause.** The covariance structure removes the correlation of the data.
 
 **What to try.** Nothing.
+
+---
 
 ### A tall bar at lag 1
 
@@ -486,6 +534,8 @@ numbers("acf", "serial")
 
 **What to try.** Use a structure whose correlation depends on the distance between visits (AR1, ARH1, ARMA11, TOEP, or a spatial structure) and draw the plot again; the bars should fall inside the bounds. The negative bars at the long lags are the other side of the same misfit: a constant correlation removes too much from distant visits.
 
+---
+
 ### Negative at lag 1, positive further on
 
 ```{r acf-over}
@@ -501,6 +551,8 @@ numbers("acf", "over")
 **Likely cause.** The model lets the correlation fade fast, so it removes too much of it between neighbouring visits and too little between distant ones. The data have the same correlation between all visits.
 
 **What to try.** Use a structure with a correlation that stays high at long distances: CS, CSH, TOEP or UN.
+
+---
 
 ### Bars at the longer lags are outside the bounds
 
@@ -528,6 +580,8 @@ numbers("acf", "unequal")
 
 **What it cannot tell you.** The empirical matrix assumes that the mean model is right: a wrong mean inflates it, because the residuals then contain the error of the mean. It is estimated pair by pair from whichever subjects have both visits, so with incomplete data it need not be positive definite; the plot says so when that happens. Because the diagonal dominates the colours, small differences in the covariance between visits are easier to see on the correlation scale.
 
+---
+
 ### Healthy: the two squares look alike
 
 ```{r cov-heatmap-healthy, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -543,6 +597,8 @@ numbers("cov_heatmap", "healthy")
 **Likely cause.** The structure of the model describes the covariance of the data.
 
 **What to try.** Nothing. The plot of the empirical minus the model covariance shows the small differences on a scale of their own.
+
+---
 
 ### The model is level where the data fade
 
@@ -560,6 +616,8 @@ numbers("cov_heatmap", "level")
 
 **What to try.** Use a structure in which the covariance depends on the distance (AR1, ARH1, ARMA11, TOEP, spatial). The correlation plot shows the same difference without the influence of the variances.
 
+---
+
 ### The diagonals differ
 
 ```{r cov-heatmap-variances, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -575,6 +633,8 @@ numbers("cov_heatmap", "variances")
 **Likely cause.** The variance changes from visit to visit, and the model gives every visit the same variance.
 
 **What to try.** Use a structure with one variance per visit: CSH, ARH1, TOEPH, ANTE1H, DIAG_HET or UN.
+
+---
 
 ### Pale cells and a warning
 
@@ -602,6 +662,8 @@ numbers("cov_heatmap", "thin")
 
 **What it cannot tell you.** It shows the correlation only; it does not show whether the variances are right, for which the covariance plot or the plot of the residuals by visit serves. Every empirical correlation is an estimate with an error of roughly one over the square root of its count: with 150 subjects differences of 0.1 are noise, with 20 subjects differences of 0.3 may be.
 
+---
+
 ### Healthy: the patterns agree
 
 ```{r cor-heatmap-healthy, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -617,6 +679,8 @@ numbers("cor_heatmap", "healthy")
 **Likely cause.** The correlation structure describes the data.
 
 **What to try.** Nothing.
+
+---
 
 ### The model forgets too fast
 
@@ -634,6 +698,8 @@ numbers("cor_heatmap", "forgets")
 
 **What to try.** Use a structure with a constant or slowly fading correlation: CS or CSH, TOEP, or UN.
 
+---
+
 ### Visits are not equally far apart
 
 ```{r cor-heatmap-spacing, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -649,6 +715,8 @@ numbers("cor_heatmap", "spacing")
 **Likely cause.** The visits are at times 0, 1, 2, 4 and 8, and the structure used, AR1, counts visits, so that every step has the same length. The data fade with the time between visits.
 
 **What to try.** Use a spatial structure, which takes the correlation from the time between the visits: SP_EXP, SP_GAU, SP_SPH or SP_LIN.
+
+---
 
 ### Correlations from a handful of subjects
 
@@ -676,6 +744,8 @@ numbers("cor_heatmap", "thin")
 
 **What it cannot tell you.** The size of the differences depends on the scale of the response; the percentage in the subtitle is a guide, not a test. The plot does not show how many subjects stand behind each cell; the plots of the covariance and the correlation do, and with few subjects in a cell a large difference may be noise. A wrong mean model contributes to every empirical cell.
 
+---
+
 ### Healthy: a speckle without order
 
 ```{r cov-diff-healthy, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -692,6 +762,8 @@ numbers("cov_diff", "healthy")
 
 **What to try.** Nothing.
 
+---
+
 ### A band along the diagonal, opposite corners
 
 ```{r cov-diff-band, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -707,6 +779,8 @@ numbers("cov_diff", "band")
 **Likely cause.** The model has the same covariance between all visits, while the data have covariance that falls with the distance.
 
 **What to try.** Use a structure whose covariance depends on the distance between visits (AR1, ARH1, TOEP, ARMA11, spatial).
+
+---
 
 ### The diagonal is coloured differently from the rest
 
@@ -734,6 +808,8 @@ numbers("cov_diff", "diagonal")
 
 **What it cannot tell you.** It does not show whether the data agree with these matrices; the covariance plots and the variogram do. It describes one subject: with missing visits the matrix is smaller, and the subject with the most observations is shown.
 
+---
+
 ### Healthy: a common level and a fading band
 
 ```{r matrices-healthy, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -750,6 +826,8 @@ numbers("matrices", "healthy")
 
 **What to try.** Nothing; this is a sensible structure for data in which subjects differ in level and nearby visits resemble each other more than distant ones.
 
+---
+
 ### The same covariance everywhere
 
 ```{r matrices-constant, fig.width = 8.4, fig.height = 4.4, out.width = "100%"}
@@ -765,6 +843,8 @@ numbers("matrices", "constant")
 **Likely cause.** A random intercept with independent residuals, which implies compound symmetry: the correlation between any two observations of a subject is the same, however far apart in time they are.
 
 **What to try.** If the data show correlation that fades with time (see the covariance and the correlation plots), add a residual structure such as AR1 or choose a structure that depends on the distance. Otherwise nothing.
+
+---
 
 ### The variance grows towards the lower right
 
@@ -794,6 +874,8 @@ numbers("matrices", "growing")
 
 **What it cannot tell you.** It shows the population mean, not the subject-specific fit, so it cannot show how well each subject is described. With few subjects the observed means move around the line by chance, and with many subjects the grey lines hide each other.
 
+---
+
 ### Healthy: points on the line, lines in a parallel band
 
 ```{r profiles-healthy}
@@ -809,6 +891,8 @@ numbers("profiles", "healthy")
 **Likely cause.** A straight mean trend, subjects who differ in level only (a random intercept) and a constant residual variance.
 
 **What to try.** Nothing.
+
+---
 
 ### Points leave the line in an arch
 
@@ -826,6 +910,8 @@ numbers("profiles", "curve")
 
 **What to try.** Add a quadratic term, use time as a categorical factor (as in an MMRM) or a spline, and draw the plot again. The plot of the residuals against the fitted values shows the same misfit as an arch.
 
+---
+
 ### The lines fan out with time
 
 ```{r profiles-fan}
@@ -841,6 +927,8 @@ numbers("profiles", "fan")
 **Likely cause.** Subjects differ in their rate of change, which a model with a random intercept alone cannot describe: it assumes the same spread at every time.
 
 **What to try.** Add a random slope in time (an intercept-slope structure) or choose a residual structure with a variance that changes between visits; compare the models by the information criteria and look at the plot of residuals by visit.
+
+---
 
 ### One line far above the others
 
@@ -868,6 +956,8 @@ numbers("profiles", "subject")
 
 **What it cannot tell you.** With fewer than about 30 subjects the shape of the plot is hard to judge. The shrinkage makes predictions look more normal than the true effects, so a clean plot is weaker evidence than a clean residual plot, and a bend that is clear is real.
 
+---
+
 ### Healthy: points on the line
 
 ```{r blup-qq-healthy}
@@ -883,6 +973,8 @@ numbers("blup_qq", "healthy")
 **Likely cause.** Subject levels that are roughly normal.
 
 **What to try.** Nothing.
+
+---
 
 ### Both ends leave the line
 
@@ -900,6 +992,8 @@ numbers("blup_qq", "heavy")
 
 **What to try.** Find the subjects at the ends and check their data. If they are real, the fixed effects are usually still sound, but their standard errors rest on the normal assumption; compare the results with and without those subjects. A normal random-effect distribution cannot be replaced in lmmlab.
 
+---
+
 ### A step in the middle
 
 ```{r blup-qq-groups}
@@ -915,6 +1009,8 @@ numbers("blup_qq", "groups")
 **Likely cause.** Two kinds of subjects with different levels, a sex, a site or a disease subtype that the model does not contain. A mixture of two groups is flatter than a normal distribution, so its excess kurtosis is negative.
 
 **What to try.** Look for a variable that separates the subjects and add it to the model as a fixed effect or an interaction; the plot should straighten.
+
+---
 
 ### One point far from the others
 
@@ -942,6 +1038,8 @@ numbers("blup_qq", "subject")
 
 **What it cannot tell you.** It does not show whether the correlation is real: the estimated correlation in the covariance matrix of the random effects is the number to read. With few subjects any cloud looks slanted by chance.
 
+---
+
 ### Healthy: a round cloud
 
 ```{r blup-pairs-healthy}
@@ -957,6 +1055,8 @@ numbers("blup_pairs", "healthy")
 **Likely cause.** Intercepts and slopes that vary independently and are close to normal.
 
 **What to try.** Nothing.
+
+---
 
 ### A slanted cloud
 
@@ -974,6 +1074,8 @@ numbers("blup_pairs", "slanted")
 
 **What to try.** If the model has independent random effects, switch to an unstructured matrix. Note that the correlation of the predictions is higher than the estimated one, because of shrinkage; the estimated value is the one to report.
 
+---
+
 ### The slopes are squeezed to a line
 
 ```{r blup-pairs-flat}
@@ -989,6 +1091,8 @@ numbers("blup_pairs", "flat")
 **Likely cause.** Subjects hardly differ in their slopes, so the model has nothing to estimate for the random slope. The predicted slopes are almost zero apart from a small part that follows the intercepts; their correlation with the intercepts looks high but means nothing.
 
 **What to try.** Drop the random slope and keep the intercept, and compare the models by the information criteria. Treat a correlation estimated next to a variance near zero as undefined.
+
+---
 
 ### One point far from the cloud
 
@@ -1016,6 +1120,8 @@ numbers("blup_pairs", "subject")
 
 **What it cannot tell you.** It does not show whether the estimates are accurate or whether the structure fits the data. A variance close to zero or a correlation near plus or minus one means that the estimate is at the edge of the possible values and the model may be too large for the data.
 
+---
+
 ### Healthy: variances and a small covariance
 
 ```{r G-matrix-healthy}
@@ -1032,6 +1138,8 @@ numbers("G_matrix", "healthy")
 
 **What to try.** Nothing.
 
+---
+
 ### A large covariance off the diagonal
 
 ```{r G-matrix-correlated}
@@ -1047,6 +1155,8 @@ numbers("G_matrix", "correlated")
 **Likely cause.** A relation between the effects: subjects who start high also rise faster. Compute the correlation from the matrix to judge its size.
 
 **What to try.** Nothing, if it makes sense. Report the correlation with the variances.
+
+---
 
 ### A variance near zero
 
@@ -1074,6 +1184,8 @@ numbers("G_matrix", "flat")
 
 **What it cannot tell you.** Leaving out one subject at a time misses groups of subjects who act together. A shifted subject moves the intercept mostly and the treatment effect little, so Cook's distance is moderate. A large value shows influence, not that the subject is wrong.
 
+---
+
 ### Healthy: stems below the dashed line
 
 ```{r influence-healthy}
@@ -1090,6 +1202,8 @@ numbers("influence", "healthy")
 
 **What to try.** Nothing.
 
+---
+
 ### One stem towers above the others
 
 ```{r influence-subject}
@@ -1105,6 +1219,8 @@ numbers("influence", "subject")
 **Likely cause.** The subject whose whole record is much higher than the others. The other two flags are what the rule of thumb produces in ordinary data.
 
 **What to try.** Check the subject against the source. Refit without it and compare the fixed effects; if the conclusions do not change, report both.
+
+---
 
 ### Several stems, of different heights
 
@@ -1134,6 +1250,8 @@ numbers("influence", "group")
 
 **What it cannot tell you.** It tests the shape of the whole distribution and says almost nothing about where the model is wrong. Overdispersion, extra zeros and a wrong family all give the same S. A mean that is wrong in a way that averages out (too high at some visits, too low at others) can leave the plot almost straight; the plots by visit and by predicted mean show it. A random-effects variance that is wrong is also seen only in part.
 
+---
+
 ### Healthy: points on the line
 
 ```{r q-qq-healthy}
@@ -1149,6 +1267,8 @@ numbers("q_qq", "healthy")
 **Likely cause.** The family, the mean and the random-effects variance are consistent with the data.
 
 **What to try.** Nothing. Read the plots by visit and by predicted mean as well, because this one can look good when the mean is wrong.
+
+---
 
 ### An S shape
 
@@ -1166,6 +1286,8 @@ numbers("q_qq", "over")
 
 **What to try.** Fit a negative binomial model (a family that adds a dispersion parameter), or add an observation-level random effect, and draw the plot again. The dispersion check tells how large the excess is.
 
+---
+
 ### An S shape from extra zeros
 
 ```{r q-qq-zeros}
@@ -1182,6 +1304,8 @@ numbers("q_qq", "zeros")
 
 **What to try.** Compare the number of zeros with the number the model gives (the zero check). If they differ, use a model with zero inflation or a hurdle; a negative binomial model may take care of part of it.
 
+---
+
 ### A reverse S
 
 ```{r q-qq-under}
@@ -1197,6 +1321,8 @@ numbers("q_qq", "under")
 **Likely cause.** The counts vary less than a Poisson model allows (underdispersion): they are bounded above, or are made of a limited number of trials, or an event cannot occur twice close together.
 
 **What to try.** A family with a fixed number of trials (binomial) when that is the structure of the data, or a model that allows the variance to be smaller than the mean. A Poisson model gives standard errors that are too large here, so conclusions are on the safe side, but the intervals of the predictions are too wide.
+
+---
 
 ### Nearly straight with a wrong mean
 
@@ -1224,6 +1350,8 @@ numbers("q_qq", "bend")
 
 **What it cannot tell you.** Like the QQ plot, it shows the shape of the whole distribution, not the cause. With a few dozen observations the bars are too noisy to read, and the discrete nature of counts makes the first and last bars wobble.
 
+---
+
 ### Healthy: a flat histogram
 
 ```{r q-hist-healthy}
@@ -1239,6 +1367,8 @@ numbers("q_hist", "healthy")
 **Likely cause.** The model reproduces the distribution of the data.
 
 **What to try.** Nothing.
+
+---
 
 ### High at both ends
 
@@ -1256,6 +1386,8 @@ numbers("q_hist", "over")
 
 **What to try.** Use a family with a dispersion parameter (negative binomial) or an observation-level random effect.
 
+---
+
 ### A very tall first bar
 
 ```{r q-hist-zeros}
@@ -1271,6 +1403,8 @@ numbers("q_hist", "zeros")
 **Likely cause.** Many zeros that the model does not expect. Each zero gets a quantile residual in the lowest tenth.
 
 **What to try.** Check the number of zeros against the model (the zero check); add zero inflation or a hurdle part.
+
+---
 
 ### A hump in the middle
 
@@ -1298,6 +1432,8 @@ numbers("q_hist", "under")
 
 **What it cannot tell you.** The predicted mean here is the population-level mean (the random effects are set to zero), so it is a combination of time and covariates, and the plot cannot distinguish between them. With a handful of bins and ties in the predicted means the lines wiggle even in a good model; look for a trend or a clear shift, not for every bump.
 
+---
+
 ### Healthy: orange lines on the dashed lines
 
 ```{r q-fitted-healthy}
@@ -1313,6 +1449,8 @@ numbers("q_fitted", "healthy")
 **Likely cause.** The model fits equally well over the whole range of means.
 
 **What to try.** Nothing.
+
+---
 
 ### Orange lines pulled down and apart
 
@@ -1330,6 +1468,8 @@ numbers("q_fitted", "over")
 
 **What to try.** A negative binomial model or an observation-level random effect.
 
+---
+
 ### Orange lines pressed together
 
 ```{r q-fitted-under}
@@ -1345,6 +1485,8 @@ numbers("q_fitted", "under")
 **Likely cause.** Underdispersion: the data lie closer to the mean than the model expects.
 
 **What to try.** A family with a variance below the mean, or a binomial family when the number of trials is known.
+
+---
 
 ### The median line rises and falls
 
@@ -1372,6 +1514,8 @@ numbers("q_fitted", "curve")
 
 **What it cannot tell you.** The plot does not say whether a shifted visit is a mean problem or a variance problem on its own: the two can look alike. With few observations per visit the boxes are noisy. Visit means in a model with random effects can be shifted by single subjects.
 
+---
+
 ### Healthy: boxes at 0.5 with equal height
 
 ```{r q-visit-healthy}
@@ -1387,6 +1531,8 @@ numbers("q_visit", "healthy")
 **Likely cause.** The model fits every visit.
 
 **What to try.** Nothing.
+
+---
 
 ### Diamonds below, above, below
 
@@ -1404,6 +1550,8 @@ numbers("q_visit", "arch")
 
 **What to try.** Add a quadratic term, a spline or time as a factor to the mean model. The QQ plot of the same model is almost straight, so this plot is the one that shows the problem.
 
+---
+
 ### Tall boxes at every visit
 
 ```{r q-visit-over}
@@ -1419,6 +1567,8 @@ numbers("q_visit", "over")
 **Likely cause.** Overdispersion: the problem does not depend on the visit, so the plots by visit show the same fault everywhere.
 
 **What to try.** A model with a dispersion parameter (negative binomial) or an observation-level random effect.
+
+---
 
 ### Short boxes at every visit
 
@@ -1446,6 +1596,8 @@ numbers("q_visit", "under")
 
 **What it cannot tell you.** It checks the mean only. A model whose variance is wrong, or that has too many zeros, can have a perfect calibration. The groups are made by the predicted mean, so if the predictions hardly differ (a model with a flat trend) all the points sit close together and the plot can say little. Intervals are wide with few observations.
 
+---
+
 ### Healthy: points along the diagonal
 
 ```{r calibration-healthy}
@@ -1462,6 +1614,8 @@ numbers("calibration", "healthy")
 
 **What to try.** Nothing. A good calibration does not prove that the variance and the zeros are right; see the dispersion and zero checks.
 
+---
+
 ### Points leave the diagonal in an arch
 
 ```{r calibration-curve}
@@ -1477,6 +1631,8 @@ numbers("calibration", "curve")
 **Likely cause.** The mean in time has the wrong shape (a straight line on the log scale for data that rise and fall).
 
 **What to try.** Add a quadratic term or a spline in time, or use time as a factor. The quantile residuals by visit show where in time the model fails.
+
+---
 
 ### On the diagonal although the variance is wrong
 
@@ -1504,6 +1660,8 @@ numbers("calibration", "blind")
 
 **What it cannot tell you.** Bins are formed by the predicted probability, so a fault that does not change the predicted probability, such as a wrong shape in time when the predicted probabilities hardly differ, can leave all the points inside the lines. The rule of two standard errors allows about one point in twenty outside in a correct model.
 
+---
+
 ### Healthy: points between the dashed lines
 
 ```{r binned-healthy}
@@ -1520,6 +1678,8 @@ numbers("binned", "healthy")
 
 **What to try.** Nothing.
 
+---
+
 ### Many points outside, in a pattern
 
 ```{r binned-jump}
@@ -1535,6 +1695,8 @@ numbers("binned", "jump")
 **Likely cause.** The probability makes a jump that the straight line on the logit scale cannot follow (here, a higher probability at the last visit). Observations at the last visit have the highest predicted probabilities but are higher than predicted, and the visits before are lower.
 
 **What to try.** Look at the quantile residuals by visit to find the visit. Add time as a factor or a term for the visit that stands out.
+
+---
 
 ### All points inside although the model is wrong
 
@@ -1562,6 +1724,8 @@ numbers("binned", "blind")
 
 **What it cannot tell you.** The check does not say why the data vary too much (a wrong family, missing covariates, extra zeros, clustering that is not in the model). With few observations the histogram is wide and the check weak. The p-value of the simulation can only be as small as the number of simulations allows, 0.008 for 250.
 
+---
+
 ### Healthy: the orange line in the middle of the histogram
 
 ```{r dispersion-healthy}
@@ -1577,6 +1741,8 @@ numbers("dispersion", "healthy")
 **Likely cause.** The variance of the data agrees with the model.
 
 **What to try.** Nothing.
+
+---
 
 ### The orange line to the right of the histogram
 
@@ -1594,6 +1760,8 @@ numbers("dispersion", "over")
 
 **What to try.** A negative binomial model, or an observation-level random effect; check that the dispersion ratio goes to about 1.
 
+---
+
 ### The orange line to the left of the histogram
 
 ```{r dispersion-under}
@@ -1609,6 +1777,8 @@ numbers("dispersion", "under")
 **Likely cause.** Underdispersion: the counts are bounded or have a limited number of trials, so they vary less than a Poisson model says.
 
 **What to try.** A binomial family with a known number of trials, or a model that allows a variance below the mean.
+
+---
 
 ### A weak signal that the conditional ratio sharpens
 
@@ -1636,6 +1806,8 @@ numbers("dispersion", "zeros")
 
 **What it cannot tell you.** It does not say why the number of zeros is wrong. Too many zeros come from overdispersion as well as from a separate zero process, and the check cannot tell them apart. The p-value cannot be below the resolution of the simulation, 0.008 for 250 data sets.
 
+---
+
 ### Healthy: the orange line inside the histogram
 
 ```{r zeros-healthy}
@@ -1651,6 +1823,8 @@ numbers("zeros", "healthy")
 **Likely cause.** The model produces about as many zeros as the data have.
 
 **What to try.** Nothing.
+
+---
 
 ### The orange line far to the right
 
@@ -1668,6 +1842,8 @@ numbers("zeros", "excess")
 
 **What to try.** Fit a negative binomial model first and check the zeros again; if too many remain, use a model with zero inflation or a hurdle.
 
+---
+
 ### The same excess, from overdispersion
 
 ```{r zeros-overdispersed}
@@ -1683,6 +1859,8 @@ numbers("zeros", "overdispersed")
 **Likely cause.** There is no separate process: a Poisson model of overdispersed counts gives too few zeros, as it gives too few of the large values.
 
 **What to try.** A negative binomial model, which allows more zeros and large values together, and then check again. The dispersion check shows the overdispersion.
+
+---
 
 ### The orange line far to the left
 

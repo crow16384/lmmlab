@@ -1,4 +1,4 @@
-# lmmlab (development version)
+# lmmlab 0.0.2
 
 ## Changes
 
@@ -25,7 +25,7 @@
   application renders its formulas without network access.
 * `update-version.sh` at the package root stamps the version in every place it appears.
 
-# lmmlab 0.0.1
+# lmmlab 0.0.2
 
 First complete version of the package.
 
