@@ -9,7 +9,7 @@
 \usage{
 lmm_app(data = NULL, name = NULL, start = c("data", "atlas"))
 
-lmm_run(..., viewer = c("window", "pane"))
+lmm_run(..., viewer = c("pane", "window"))
 
 lmm_addin()
 
@@ -25,8 +25,8 @@ of the R session, a file or an example.}
 
 \item{...}{Passed to [lmm_app()].}
 
-\item{viewer}{`"window"` (default; the RStudio viewer window or the browser) or `"pane"` (the
-Viewer pane of RStudio).}
+\item{viewer}{`"pane"` (the
+Viewer pane of RStudio) or `"window"` (default; the RStudio viewer window or the browser).}
 }
 \value{
 `lmm_app()` returns a Shiny app object. `lmm_run()` runs it. `lmm_addin()` and

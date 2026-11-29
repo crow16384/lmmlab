@@ -665,11 +665,11 @@ lmm_app <- function(data = NULL, name = NULL, start = c("data", "atlas")) {
 }
 
 #' @rdname lmm_app
-#' @param viewer `"window"` (default; the RStudio viewer window or the browser) or `"pane"` (the
-#'   Viewer pane of RStudio).
+#' @param viewer `"pane"` (the
+#'   Viewer pane of RStudio) or `"window"` (default; the RStudio viewer window or the browser).
 #' @param ... Passed to [lmm_app()].
 #' @export
-lmm_run <- function(..., viewer = c("window", "pane")) {
+lmm_run <- function(..., viewer = c("pane", "window")) {
   viewer <- match.arg(viewer)
   app <- lmm_app(...)
   lb <- if (viewer == "pane" && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) shiny::paneViewer(minHeight = 600) else TRUE
