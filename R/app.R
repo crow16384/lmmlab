@@ -55,12 +55,24 @@
     tg$li(.severity_badge(iss$severity[i]), " ", tg$code(iss$code[i]), " ", iss$message[i])))
 }
 
+# A formula as TeX: rendered in the browser by the bundled KaTeX (www/lmmlab-math.js); the TeX is the fallback text
+.tex_block <- function(tex, display = TRUE) {
+  shiny::tags$div(class = "lmm-tex", `data-tex` = tex, `data-display` = if (display) "true" else "false", tex)
+}
+
+# KaTeX and its hook, from the resource path registered in lmm_app()
+.math_head <- function() {
+  tg <- shiny::tags
+  shiny::tags$head(tg$link(rel = "stylesheet", href = "lmmlab-www/katex/katex.css"),
+                   tg$script(src = "lmmlab-www/katex/katex.min.js"), tg$script(src = "lmmlab-www/lmmlab-math.js"))
+}
+
 # Help card of a structure: the short line, formula and parameters, and drop-down texts
 .help_card <- function(kind, id, open = c("use")) {
   tg <- shiny::tags
   h <- .app_help(kind, id)
   body <- list(
-    if (!is.null(h$formula)) tg$p(class = "mb-1", tg$code(h$formula)),
+    if (!is.null(h$formula)) .tex_block(h$formula),
     if (!is.null(h$params)) tg$p(class = "text-muted small", h$params))
   panels <- list(
     if (!is.null(h$use)) bslib::accordion_panel("When to use it", h$use, value = "use"),
@@ -103,7 +115,7 @@
   bslib::page_navbar(
     title = tg$span(tg$img(src = "lmmlab-www/icon-small.png", height = 30), "lmmlab"),
     id = "nav", theme = theme, fillable = FALSE, lang = "en",
-    header = shiny::tagList(css, tg$div(class = "container-fluid pt-2", shiny::uiOutput("stepper"))),
+    header = shiny::tagList(css, .math_head(), tg$div(class = "container-fluid pt-2", shiny::uiOutput("stepper"))),
     bslib::nav_panel("1 Data", value = "data", bslib::layout_columns(col_widths = c(4, 8),
       bslib::card(bslib::card_header("Source"),
         shiny::radioButtons("src", NULL, c("A data frame in the R session" = "session", "A file" = "file", "An example" = "example")),

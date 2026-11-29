@@ -19,6 +19,29 @@ test_that("the help texts cover the registry, and only it", {
   }
 })
 
+test_that("every formula is TeX that the bundled KaTeX renders, and the card carries it", {
+  skip_if_not_installed("V8")
+  ff <- vapply(hlp, function(h) h$formula %||% NA_character_, "")
+  ff <- ff[!is.na(ff)]
+  expect_length(ff, 19L)
+  expect_false(any(grepl("[\u00b7\u03c3\u03c1\u2212\u00b2]", ff)))            # TeX, not Unicode pseudo-text
+  www <- system.file("app", "www", package = "lmmlab")
+  ctx <- V8::v8(); ctx$source(file.path(www, "katex", "katex.min.js"))
+  ctx$assign("tex", unname(ff))
+  bad <- ctx$eval("tex.map(function(t, i){ try { katex.renderToString(t, {throwOnError: true}); return ''; } catch (e) { return i + ': ' + String(e); } }).join('')")
+  expect_identical(bad, "")
+  expect_error(ctx$eval("katex.renderToString('\\\\sigma_{', {throwOnError: true})"))          # the check can fail
+  card <- as.character(lmmlab:::.help_card("cov", "AR1"))
+  expect_match(card, 'class="lmm-tex"', fixed = TRUE); expect_match(card, "rho^{", fixed = TRUE)
+  for (f in c("katex/katex.min.js", "katex/katex.css", "katex/KaTeX-MIT.txt", "katex/KaTeX-fonts-OFL.txt", "lmmlab-math.js", "katex/fonts/KaTeX_Main-Regular.woff2"))
+    expect_true(file.exists(file.path(www, f)), info = f)
+  css <- paste(readLines(file.path(www, "katex", "katex.css"), warn = FALSE), collapse = "")
+  refs <- regmatches(css, gregexpr("fonts/[A-Za-z_0-9-]+[.]woff2", css))[[1L]]
+  expect_true(length(refs) > 10L); expect_true(all(file.exists(file.path(www, "katex", unique(refs)))))
+  ui <- as.character(htmltools::renderTags(lmmlab:::.math_head())$head)
+  expect_match(ui, "lmmlab-www/katex/katex.min.js", fixed = TRUE); expect_match(ui, "lmmlab-www/lmmlab-math.js", fixed = TRUE)
+})
+
 test_that("the number of parameters in the texts equals the registry for several numbers of visits", {
   for (id in cov_ids) for (p in 2:8) {
     if (p < lmm_cov(id)$min_p) next

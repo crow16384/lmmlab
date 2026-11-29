@@ -4,7 +4,7 @@
 ## cov:VC
 title: Independent, equal variance (VC)
 short: Every visit has the same variance, and the visits of one subject are uncorrelated.
-formula: cov(i, j) = σ² if i = j, otherwise 0
+formula: \operatorname{cov}(i,j)=\begin{cases}\sigma^2 & i=j\\ 0 & i\neq j\end{cases}
 params: One parameter: the standard deviation σ.
 npar: 1
 use: It is the usual residual structure of a random-effects model, where the random effects already create the correlation within a subject. In a repeated-measures model with a visit factor it is a baseline that any other structure should beat.
@@ -15,7 +15,7 @@ The residuals of a subject behave like independent draws with one common varianc
 ## cov:DIAG_HET
 title: Independent, variance per visit (DIAG_HET)
 short: Each visit has its own variance, and the visits of one subject are uncorrelated.
-formula: cov(i, j) = σᵢ² if i = j, otherwise 0
+formula: \operatorname{cov}(i,j)=\begin{cases}\sigma_i^2 & i=j\\ 0 & i\neq j\end{cases}
 params: One standard deviation per visit: p parameters.
 npar: p
 use: When the spread clearly changes from visit to visit and you want to see whether that alone explains the data. It is rarely sufficient in longitudinal studies.
@@ -26,7 +26,7 @@ Like VC, but the variance may differ between visits, for example when the outcom
 ## cov:CS
 title: Compound symmetry (CS)
 short: One variance and one correlation, the same for every pair of visits.
-formula: cov(i, j) = σ² · ρ for i ≠ j, and σ² for i = j
+formula: \operatorname{cov}(i,j)=\begin{cases}\sigma^2 & i=j\\ \sigma^2\rho & i\neq j\end{cases}
 params: Two parameters: σ and ρ.
 npar: 2
 use: Short series, or outcomes with a stable subject effect that does not fade over time. It is a simple benchmark for more flexible structures.
@@ -37,7 +37,7 @@ Any two visits of a subject are correlated equally strongly, whether they are a 
 ## cov:CSH
 title: Heterogeneous compound symmetry (CSH)
 short: One correlation for all pairs of visits, but a separate standard deviation for each visit.
-formula: cov(i, j) = σᵢ · σⱼ · ρ for i ≠ j, and σᵢ² for i = j
+formula: \operatorname{cov}(i,j)=\begin{cases}\sigma_i^2 & i=j\\ \sigma_i\,\sigma_j\,\rho & i\neq j\end{cases}
 params: One standard deviation per visit plus ρ: p + 1 parameters.
 npar: p + 1
 use: Trial data in which the variability grows or shrinks over time while the correlation between visits is similar for all pairs. It often fits well with few parameters.
@@ -48,7 +48,7 @@ It keeps the single-correlation assumption of CS and lets the spread differ by v
 ## cov:AR1
 title: First-order autoregressive (AR1)
 short: The correlation falls geometrically with the number of visits between two measurements.
-formula: cov(i, j) = σ² · ρ^|i − j|
+formula: \operatorname{cov}(i,j)=\sigma^2\,\rho^{\,|i-j|}
 params: Two parameters: σ and ρ.
 npar: 2
 use: Equally spaced visits where measurements closer in time are more alike. It has few parameters and a clear interpretation.
@@ -59,7 +59,7 @@ Neighbouring visits correlate with ρ, visits two steps apart with ρ², and so 
 ## cov:ARH1
 title: Heterogeneous first-order autoregressive (ARH1)
 short: AR1 correlation decay with a separate standard deviation for each visit.
-formula: cov(i, j) = σᵢ · σⱼ · ρ^|i − j|
+formula: \operatorname{cov}(i,j)=\sigma_i\,\sigma_j\,\rho^{\,|i-j|}
 params: One standard deviation per visit plus ρ: p + 1 parameters.
 npar: p + 1
 use: Equally spaced visits with both a fading correlation and a changing variance, which is common in trials.
@@ -70,7 +70,7 @@ The correlation follows the autoregressive pattern of AR1, while each visit may 
 ## cov:TOEP
 title: Toeplitz (TOEP)
 short: A separate correlation for every lag (distance in visits), with one common variance.
-formula: cov(i, j) = σ² · ρ_|i − j|
+formula: \operatorname{cov}(i,j)=\sigma^2\,\rho_{|i-j|},\quad \rho_0=1
 params: σ and one correlation for each lag: p parameters.
 npar: p
 use: Equally spaced visits where the correlation by lag has an irregular shape and the variance is stable.
@@ -81,7 +81,7 @@ All pairs of visits that are k steps apart share one correlation ρₖ, with no 
 ## cov:TOEPH
 title: Heterogeneous Toeplitz (TOEPH)
 short: A separate correlation for every lag, and a separate standard deviation for every visit.
-formula: cov(i, j) = σᵢ · σⱼ · ρ_|i − j|
+formula: \operatorname{cov}(i,j)=\sigma_i\,\sigma_j\,\rho_{|i-j|},\quad \rho_0=1
 params: p standard deviations and p − 1 lag correlations: 2p − 1 parameters.
 npar: 2 * p - 1
 use: When both the variance and the correlation pattern by lag are irregular but the unstructured matrix has too many parameters.
@@ -92,7 +92,7 @@ It relaxes the common-variance assumption of TOEP. For a few visits it is close 
 ## cov:ARMA11
 title: Autoregressive moving average (ARMA11)
 short: The correlation drops from lag 1 and then decays geometrically, using three parameters.
-formula: ρ(1) = (1 + φθ)(φ + θ) / (1 + 2φθ + θ²), ρ(k) = φ^(k−1) · ρ(1), cov = σ² · ρ
+formula: \rho(1)=\frac{(1+\phi\theta)(\phi+\theta)}{1+2\phi\theta+\theta^2},\quad \rho(k)=\phi^{\,k-1}\rho(1),\quad \operatorname{cov}=\sigma^2\rho
 params: Three parameters: σ, φ and θ.
 npar: 3
 use: Equally spaced visits where the correlation at lag 1 is clearly lower than an AR1 curve through the later lags would suggest.
@@ -103,7 +103,7 @@ It combines an autoregressive and a moving-average part. The first-lag correlati
 ## cov:ANTE1
 title: First-order ante-dependence (ANTE1)
 short: Each correlation between adjacent visits is free; the other correlations are products of them.
-formula: cov(i, j) = σ² · ρᵢ · ρᵢ₊₁ · … · ρⱼ₋₁ for i < j
+formula: \operatorname{cov}(i,j)=\sigma^2\,\rho_i\,\rho_{i+1}\cdots\rho_{j-1}\quad (i<j)
 params: σ and the p − 1 correlations of adjacent visits: p parameters.
 npar: p
 use: Visits where the relation between neighbours changes along the schedule, for example when the gap between the last two visits is much longer than the others.
@@ -114,7 +114,7 @@ The correlation between visits i and j is the product of the adjacent correlatio
 ## cov:ANTE1H
 title: Heterogeneous first-order ante-dependence (ANTE1H)
 short: ANTE1 with a separate standard deviation for each visit.
-formula: cov(i, j) = σᵢ · σⱼ · ρᵢ · … · ρⱼ₋₁ for i < j
+formula: \operatorname{cov}(i,j)=\sigma_i\,\sigma_j\,\rho_i\,\rho_{i+1}\cdots\rho_{j-1}\quad (i<j)
 params: p standard deviations and p − 1 adjacent correlations: 2p − 1 parameters.
 npar: 2 * p - 1
 use: As ANTE1 when the variance also changes across the visits. A good alternative to the unstructured matrix with longer schedules.
@@ -125,7 +125,7 @@ The adjacent correlations are free and the variance is free at every visit. Amon
 ## cov:UN
 title: Unstructured (UN)
 short: Every variance and every covariance is estimated freely.
-formula: cov(i, j) = σᵢⱼ, any valid (positive definite) matrix
+formula: \operatorname{cov}(i,j)=\sigma_{ij},\quad \text{any positive definite matrix}
 params: p(p + 1)/2 parameters: 10 for four visits, 28 for seven.
 npar: p * (p + 1) / 2
 use: Up to about five or six visits and enough subjects. It makes the fewest assumptions and is the usual choice for the main analysis of a trial with few visits.
@@ -136,7 +136,7 @@ No assumption about the pattern of the variances or the correlations is made. It
 ## cov:SP_EXP
 title: Exponential spatial (SP_EXP)
 short: The correlation decays exponentially with the actual time between two measurements.
-formula: cov = σ² · exp(−d / range), d = time difference
+formula: \operatorname{cov}=\sigma^2\exp\!\left(-\frac{d}{r}\right),\quad d=\text{time difference},\; r=\text{range}
 params: Two parameters: σ and the range.
 npar: 2
 use: Irregular visit times or continuous time. It is the first structure to try for such data, and it is the continuous-time counterpart of AR1.
@@ -147,7 +147,7 @@ It works with real time differences d instead of visit numbers, so unequal inter
 ## cov:SP_GAU
 title: Gaussian spatial (SP_GAU)
 short: The correlation stays high for short distances and then falls quickly.
-formula: cov = σ² · exp(−(d / range)²)
+formula: \operatorname{cov}=\sigma^2\exp\!\left(-\frac{d^2}{r^2}\right)
 params: Two parameters: σ and the range.
 npar: 2
 use: Very smooth processes, where measurements close in time are almost equal.
@@ -158,7 +158,7 @@ The correlation curve is flat near zero distance and then drops. This describes 
 ## cov:SP_SPH
 title: Spherical spatial (SP_SPH)
 short: The correlation falls to exactly zero at the range and stays zero beyond it.
-formula: cov = σ² · (1 − 1.5u + 0.5u³) for u = d / range < 1, and 0 otherwise
+formula: \operatorname{cov}=\begin{cases}\sigma^2\left(1-\tfrac{3}{2}u+\tfrac{1}{2}u^3\right) & u=d/r<1\\ 0 & \text{otherwise}\end{cases}
 params: Two parameters: σ and the range.
 npar: 2
 use: When measurements farther apart than a time window can be treated as unrelated.
@@ -169,7 +169,7 @@ Unlike the exponential structure, the correlation vanishes completely at a finit
 ## cov:SP_LIN
 title: Linear spatial (SP_LIN)
 short: The correlation falls linearly from 1 at distance zero to 0 at the range.
-formula: cov = σ² · max(0, 1 − d / range)
+formula: \operatorname{cov}=\sigma^2\max\!\left(0,\;1-\frac{d}{r}\right)
 params: Two parameters: σ and the range.
 npar: 2
 use: A simple alternative to the spherical structure when the correlation decreases steadily to zero.
@@ -180,7 +180,7 @@ The correlation declines along a straight line and is zero beyond the range. It 
 ## ranef:RI
 title: Random intercept (RI)
 short: Each subject has its own overall level, and everything else is shared.
-formula: yᵢⱼ = population mean + bᵢ + εᵢⱼ, bᵢ ~ N(0, τ²)
+formula: y_{ij}=\mu+b_i+\varepsilon_{ij},\quad b_i\sim N(0,\tau^2)
 params: One parameter: the standard deviation τ of the intercepts (the residual standard deviation σ is estimated in addition).
 npar: 1
 use: Subjects differ in level but follow similar trajectories. A first model for continuous time.
@@ -191,7 +191,7 @@ Subjects differ by a constant shift from the population curve. With independent 
 ## ranef:RI_SLOPE_DIAG
 title: Random intercept and slope, uncorrelated (RI_SLOPE_DIAG)
 short: Subjects differ in level and in rate of change, and the two are assumed to be unrelated.
-formula: yᵢⱼ = mean + b₀ᵢ + b₁ᵢ · tᵢⱼ + εᵢⱼ, cov(b₀, b₁) = 0
+formula: y_{ij}=\mu+b_{0i}+b_{1i}\,t_{ij}+\varepsilon_{ij},\quad \operatorname{cov}(b_0,b_1)=0
 params: Two parameters: the standard deviations of the intercept and of the slope.
 npar: 2
 use: When time has a natural origin, such as baseline = 0, and there is no reason to expect level and slope to be related.
@@ -202,7 +202,7 @@ Each subject has an own intercept and an own slope in time, with separate varian
 ## ranef:RI_SLOPE_UN
 title: Random intercept and slope, correlated (RI_SLOPE_UN)
 short: Level and rate of change vary between subjects and may be related.
-formula: G = [[τ₀², τ₀₁], [τ₀₁, τ₁²]]
+formula: G=\begin{pmatrix}\tau_0^2 & \tau_{01}\\ \tau_{01} & \tau_1^2\end{pmatrix}
 params: Three parameters: two standard deviations and their correlation.
 npar: 3
 use: The standard choice when trajectories differ in level and in slope and there are enough subjects with several measurements each.

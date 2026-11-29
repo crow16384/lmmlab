@@ -12,7 +12,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: stats, utils, tools, nlme, ggplot2, cli
-Suggests: lme4, mmrm, glmmTMB, MASS, shiny, bslib, rstudioapi, haven, foreign, png, vdiffr, knitr, rmarkdown, testthat (>= 3.0.0)
+Suggests: lme4, mmrm, glmmTMB, MASS, shiny, bslib, htmltools, rstudioapi, V8, haven, foreign, png, vdiffr, knitr, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1

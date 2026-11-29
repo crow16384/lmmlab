@@ -32,6 +32,8 @@ First complete version of the package.
   the wizard and exports as an R script. Every structure has an explanation in the application, and an atlas
   draws the matrix of a structure for chosen parameters. `shiny` and `bslib` are suggested packages.
 
+* The formulas in the explanations of the application are typeset with KaTeX, bundled with the package (no network, no extra R package).
+
 ## Documentation
 
 * Vignettes: getting started, a clinical-trial analysis with a residual covariance structure, random
