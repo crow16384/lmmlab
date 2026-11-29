@@ -15,7 +15,7 @@ parameters you choose.
 ``` r
 lmm_app(data = NULL, name = NULL, start = c("data", "atlas"))
 
-lmm_run(..., viewer = c("window", "pane"))
+lmm_run(..., viewer = c("pane", "window"))
 
 lmm_addin()
 
@@ -43,8 +43,8 @@ lmm_addin_atlas()
 
 - viewer:
 
-  \`"window"\` (default; the RStudio viewer window or the browser) or
-  \`"pane"\` (the Viewer pane of RStudio).
+  \`"pane"\` (the Viewer pane of RStudio) or \`"window"\` (default; the
+  RStudio viewer window or the browser).
 
 ## Value
 

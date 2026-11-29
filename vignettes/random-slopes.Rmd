@@ -112,6 +112,37 @@ lmm_plot(dg, "blup_pairs")
 lmm_plot(dg, "influence")
 ```
 
+### Interpret trajectories, predictions and influence separately
+
+In the profiles plot, individual lines reveal heterogeneity while the
+observed and model means address the population trend. Close mean curves are
+compatible with a wrong covariance. Conversely, changing case mix at later
+times can move observed averages without any change in the true mean model;
+check the subjects and covariate mix behind each observed mean.
+
+For time values $t$ and $u$, the random intercept/slope contribution to the
+covariance is $G_{00}+(t+u)G_{01}+tuG_{11}$. On the diagonal use $u=t$ and
+add the conditional residual variance. This explains why a random slope
+can give a changing marginal variance without a visit-specific residual SD.
+The meaning of $G_{01}$ depends on the time origin: centering at $c$ changes
+the intercept deviation to $b_0+cb_1$ and its covariance with the slope to
+$G_{01}+cG_{11}$. Choose an origin that has a useful interpretation.
+
+The random-effect scatter shows predictions, not draws directly observed
+from $G$. Sparse or noisy subject histories shrink more strongly toward zero;
+the slope of the point cloud is not a substitute for the fitted covariance,
+and a Q–Q plot of the predictions is not a formal test of the latent Gaussian
+distribution. Investigate extreme points with the original trajectories and
+inspect the estimated variance components for boundary behavior.
+
+An influence plot compares the full fit with leave-one-subject-out refits.
+Cook's distance summarizes shifts in the fixed-effect vector relative to its
+estimated uncertainty. The $4/n$ line is a screening convention, not a
+hypothesis test or a deletion rule. Check failed refits separately and, for
+flagged subjects, check data integrity and the specific contrast of interest.
+Low Cook's distances do not establish that the random-effect covariance is
+insensitive to the same deletions.
+
 ## A count response
 
 `MASS::epil` has the number of epileptic seizures of 59 patients in four consecutive two-week periods

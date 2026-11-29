@@ -200,6 +200,29 @@ or your own choice by job id. The two are shown side by side.
 `#> 8 ARMCDTRT:AVISITVIS3 -0.9835479 1.22153274 208.3582 -0.8051752 4.216365e-01`\
 `#> 9 ARMCDTRT:AVISITVIS4  0.5096083 1.85894676 201.8276  0.2741382 7.842588e-01`
 
+## Decide which covariance the model represents
+
+For a Gaussian random-effects model $`Y_i=X_i\beta+Z_i b_i+\epsilon_i`$,
+with independent $`b_i`$ and $`\epsilon_i`$, the population mean is
+$`X_i\beta`$ and the marginal covariance is $`V_i=Z_iGZ_i^\top+R_i`$.
+The two components answer different questions: $`G`$ concerns variation
+across subjects in latent coefficients; $`R_i`$ concerns variation
+around an individual’s conditional trajectory. With independent
+conditional errors, a random intercept still produces correlated
+repeated outcomes, because it shifts all measurements of a subject
+together. With a random slope, even the marginal variance can change
+over time despite constant conditional error variance.
+
+A conventional MMRM instead models the visit covariance directly,
+without subject-specific Gaussian coefficients: $`V_i=R_i`$. A term such
+as `us(VISIT | USUBJID)` describes that covariance, not a random
+intercept. Choose between these formulations by the scientific question
+and the assumptions about dependence, not by the fact that both formulas
+mention subject. For a population treatment contrast at a scheduled
+visit, a direct visit covariance is natural; for subject-specific rates
+of change, latent intercepts and slopes provide a different
+interpretation.
+
 ## Diagnostics
 
 [`lmm_diagnose()`](../reference/lmm_diagnose.md) collects the numeric

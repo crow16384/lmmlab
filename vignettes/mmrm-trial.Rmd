@@ -33,6 +33,65 @@ Subjects with missing visits stay in the analysis: the likelihood uses every obs
 valid when the missingness depends only on what was observed (missing at random). Subjects without any
 response drop out. The issue list says what the data look like in this respect (`lmm_issues(study)`).
 
+## From individual deviations to a covariance matrix
+
+Imagine five subjects whose deviations from their respective fitted visit means are
+$(-2,-1,0,1,2)$ at Week 12 and $(-1.8,-0.9,0,0.9,1.8)$ at Week 24.
+Squaring and averaging the centered deviations (using the sample divisor $n-1$)
+gives variances 2.5 and 2.025. Multiplying the paired deviations instead gives
+covariance 2.25. Both quantities are in squared outcome units; the standard
+deviations are on the original scale. Here the correlation is exactly one,
+because the second column is a rescaled copy of the first. This illustrates
+covariance, but the resulting matrix is singular and is not a usable
+nondegenerate Gaussian likelihood covariance.
+
+In a trial, pair the deviations **within subject**, and remove the fitted mean
+for each observation, including treatment, visit and applicable covariates.
+Correlating raw outcomes pooled across arms can pick up mean differences that
+are not within-arm residual association. A positive covariance means paired
+deviations tend to have the same sign; a negative covariance means they tend
+to have opposite signs. Zero covariance does not in general imply independence.
+
+Write the covariance as $V=DCD$, with $D$ the diagonal matrix of visit SDs
+and $C$ the correlation matrix. Thus $V_{jj}=s_j^2$ and
+$V_{jk}=s_js_k C_{jk}$. Comparing off-diagonal covariances without the SDs
+can give the wrong impression about which visits are most tightly associated.
+
+### What different structures tie together
+
+Let $m$ be the number of visits, $j,k$ their scheduled indices and $h=|j-k|$.
+Counts below are covariance parameters only, for one common covariance matrix.
+
+| Structure | Visit SDs | Off-diagonal correlation | Parameters |
+|---|---|---|---:|
+| UN | Separate | Free for each pair | $m(m+1)/2$ |
+| TOEP | Common | Free by lag, $\rho_h$ | $m$ |
+| TOEPH | Separate | Free by lag, $\rho_h$ | $2m-1$ |
+| CS | Common | One common $\rho$ | $2$ |
+| CSH | Separate | One common $\rho$ | $m+1$ |
+| AR1 | Common | $\rho^h$ | $2$ |
+
+In TOEPH, two lag-one correlations can both be 0.5 but their covariances can
+be 3 and 6 if the three SDs are 2, 3 and 4. It is the **correlation** matrix
+that is Toeplitz, not necessarily the covariance matrix. Unlike AR1, Toeplitz
+need not decay monotonically. Even UN does not permit arbitrary combinations
+of pairwise correlations: they must yield a positive-definite matrix together.
+At four visits CSH has five covariance parameters, TOEPH seven, and UN ten.
+
+TOEP and TOEPH treat Weeks 12–24 and 24–48 as the same lag despite the
+unequal elapsed times. A missing Week 24 does not turn Weeks 12–48 into lag
+one: the observed covariance is the submatrix selected from the scheduled
+grid. For a distance-based alternative see `vignette("spatial-structures")`.
+
+With many visits, UN pays for flexibility with more parameters and depends
+on enough subjects having each visit pair. A large overall sample does not
+rescue a scarcely observed pair. Review pair support, convergence and
+near-singularity, as well as the treatment contrast and its SE under plausible
+alternatives. Compare likelihood criteria on the same analysis rows and mean
+model; REML comparisons with different fixed effects are not appropriate.
+For confirmatory analyses, prespecify the primary structure and the fallback
+sequence rather than selecting by the most favorable treatment result.
+
 ## Which structures can be fitted, and by which engine
 
 The registry knows each covariance structure by its mathematical definition, not by an engine's name for it,
@@ -185,6 +244,45 @@ lmm_plot(dg_worst, "cov_diff")
 lmm_plot(dg, "resid_visit")
 lmm_plot(dg, "qq")
 ```
+
+### Reading the panels together
+
+The empirical cell is the average product of the marginal residuals among
+subjects observed at both visits. The matching model cell averages their
+implied covariance over those same subjects. On the diagonal the empirical
+quantity is a mean squared residual, not a recentered sample variance with
+an $n-1$ divisor. Different cells can have different contributing subjects;
+the empirical heatmap is a diagnostic, not necessarily a positive-definite
+covariance estimate. Dropout can change both pair counts and the composition
+of the observed pairs. The heatmaps cannot establish a missing-data assumption.
+
+Read the signed difference first: a positive diagonal entry indicates that
+the empirical squared deviations exceed the implied variance, not that the
+SD differs by that amount. For example, an empirical cell of 15.1 against
+8.6 differs by 6.5. Relative to a largest model cell of 101.9 that is about
+6.4%, but relative to 8.6 it is about 76%. The global normalization does not
+bound each cell's relative error; cellwise percentages themselves are unstable
+near zero. Investigate the actual cell, its scale and its pair support before
+interpreting a localized discrepancy as evidence against a structural assumption.
+For an empirical correlation on a given pair, calculate it on that pair's
+subjects; scaling the displayed matrix by its diagonals may instead combine
+moments from different subsets.
+
+`resid_visit` divides each marginal residual by its own model SD. Check for
+location shifts, unequal remaining spread and unusual tails. This is a
+pointwise rescaling: even identical-looking boxplots do not validate the
+between-visit correlation. `resid_fitted` complements it by revealing curvature
+or a fan pattern across the range of fitted means. Inspect patterns by treatment
+where pooling could hide a mean-model problem.
+
+`qq` uses decorrelated residuals. For an observed subject block with
+$V_i=L_i L_i^\top$, solve $L_i z_i=e_i$. With known mean and covariance,
+$z_i$ has identity covariance and, under joint Gaussian errors, independent
+standard normal components. Estimated means and covariance make that benchmark
+approximate. Systematic curvature or tail departures can reflect mean,
+covariance or distribution misspecification; a straight pooled Q–Q plot is
+not a separate test of within-subject independence. Read it alongside the
+covariance panels, not in place of them.
 
 ## Reproducing the analysis
 

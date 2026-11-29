@@ -292,6 +292,36 @@ decorrelated residuals take its place.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lmm_plot.html">lmm_plot</a></span><span class="op">(</span><span class="va">dg</span>, <span class="st">"resid_fitted"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="spatial-structures_files/figure-html/acf-2.png" class="r-plt" alt="" width="672"></p>
+<div class="section level3">
+<h3 id="translate-a-distance-assumption-into-observable-predictions">Translate a distance assumption into observable predictions<a class="anchor" aria-label="anchor" href="#translate-a-distance-assumption-into-observable-predictions"></a>
+</h3>
+<p>For a stationary exponential correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>d</mi><mi>/</mi><mi>ϕ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(-d/\phi)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is elapsed time and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\phi&gt;0</annotation></semantics></math>
+is a range scale in the same units. With 12- and 24-week adjacent gaps,
+the second correlation is the square of the first; indexed AR1 makes
+them equal. On a regular grid with step
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>,
+the positive indexed AR1 parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi mathvariant="normal">Δ</mi><mi>/</mi><mi>ϕ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho=\exp(-\Delta/\phi)</annotation></semantics></math>
+produces the same correlations as exponential decay. This equivalence
+does not extend to negative AR1 correlations or irregular elapsed times.
+Changing from weeks to days changes the numerical range, not the
+correlation, if the range is rescaled too.</p>
+<p>The semivariance of the difference between two mean-zero residuals is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>V</mi><mrow><mi>k</mi><mi>k</mi></mrow></msub><mo>−</mo><mn>2</mn><msub><mi>V</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(V_{jj}+V_{kk}-2V_{jk})/2</annotation></semantics></math>.
+For constant variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>
+it reduces to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma^2(1-\rho(d))</annotation></semantics></math>.
+Thus an apparent trend in the empirical variogram can come from changing
+variance as well as changing correlation. Check how many pairs inform
+each lag and remember that pairs sharing a subject are not independent.
+Treat a sustained gap as a prompt to inspect timing, mean and scale,
+rather than fitting to one isolated point at a poorly supported lag.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="keeping-a-visit-index-structure-on-purpose">Keeping a visit-index structure on purpose<a class="anchor" aria-label="anchor" href="#keeping-a-visit-index-structure-on-purpose"></a>

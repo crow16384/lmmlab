@@ -141,6 +141,31 @@ covariance matrix is reported with the reason.</li>
 <strong>Script and export.</strong> The analysis as an R script, the
 session journal for replay, and an export to a folder.</li>
 </ol>
+<div class="section level3">
+<h3 id="use-the-panels-as-a-sequence-not-a-scorecard">Use the panels as a sequence, not a scorecard<a class="anchor" aria-label="anchor" href="#use-the-panels-as-a-sequence-not-a-scorecard"></a>
+</h3>
+<p>Verify the engine, fitted structure and estimation method before
+comparing panels. A dispersion histogram for a count GLMM and a
+covariance heatmap for a Gaussian MMRM answer different questions even
+if they look equally reassuring. Start with profiles and residuals
+versus fitted values to check the mean; then inspect visit spread and
+covariance differences before interpreting the Gaussian Q–Q plot. For a
+random-effects fit, examine predicted coefficients and subject influence
+separately. For count models, compare the observed statistic with the
+simulated reference, and read the conditional Pearson check as a
+separate, one-sided screen for excess dispersion, not as evidence of
+underdispersion when its ratio is below one.</p>
+<p>In the Atlas, compare matrices at the same times and outcome scale. A
+constant correlation can produce different covariances when visit SDs
+differ. Invalid parameter combinations are informative: pairwise
+plausible entries do not necessarily form a positive-definite joint
+matrix. The Atlas illustrates assumptions; it does not estimate
+parameters or compare fitted models.</p>
+<p>For the diagnostic calculations and interpretation, see
+<code><a href="../articles/mmrm-trial.html">vignette("mmrm-trial")</a></code>,
+<code><a href="../articles/random-slopes.html">vignette("random-slopes")</a></code> and
+<code><a href="../articles/spatial-structures.html">vignette("spatial-structures")</a></code>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="the-application-builds-the-scripting-analysis">The application builds the scripting analysis<a class="anchor" aria-label="anchor" href="#the-application-builds-the-scripting-analysis"></a>

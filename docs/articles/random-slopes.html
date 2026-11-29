@@ -310,6 +310,53 @@ out.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lmm_plot.html">lmm_plot</a></span><span class="op">(</span><span class="va">dg</span>, <span class="st">"influence"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="random-slopes_files/figure-html/plots-3.png" class="r-plt" alt="" width="672"></p>
+<div class="section level3">
+<h3 id="interpret-trajectories-predictions-and-influence-separately">Interpret trajectories, predictions and influence separately<a class="anchor" aria-label="anchor" href="#interpret-trajectories-predictions-and-influence-separately"></a>
+</h3>
+<p>In the profiles plot, individual lines reveal heterogeneity while the
+observed and model means address the population trend. Close mean curves
+are compatible with a wrong covariance. Conversely, changing case mix at
+later times can move observed averages without any change in the true
+mean model; check the subjects and covariate mix behind each observed
+mean.</p>
+<p>For time values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
+the random intercept/slope contribution to the covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>00</mn></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>G</mi><mn>01</mn></msub><mo>+</mo><mi>t</mi><mi>u</mi><msub><mi>G</mi><mn>11</mn></msub></mrow><annotation encoding="application/x-tex">G_{00}+(t+u)G_{01}+tuG_{11}</annotation></semantics></math>.
+On the diagonal use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">u=t</annotation></semantics></math>
+and add the conditional residual variance. This explains why a random
+slope can give a changing marginal variance without a visit-specific
+residual SD. The meaning of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mn>01</mn></msub><annotation encoding="application/x-tex">G_{01}</annotation></semantics></math>
+depends on the time origin: centering at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+changes the intercept deviation to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><mi>c</mi><msub><mi>b</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">b_0+cb_1</annotation></semantics></math>
+and its covariance with the slope to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>01</mn></msub><mo>+</mo><mi>c</mi><msub><mi>G</mi><mn>11</mn></msub></mrow><annotation encoding="application/x-tex">G_{01}+cG_{11}</annotation></semantics></math>.
+Choose an origin that has a useful interpretation.</p>
+<p>The random-effect scatter shows predictions, not draws directly
+observed from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>.
+Sparse or noisy subject histories shrink more strongly toward zero; the
+slope of the point cloud is not a substitute for the fitted covariance,
+and a Q–Q plot of the predictions is not a formal test of the latent
+Gaussian distribution. Investigate extreme points with the original
+trajectories and inspect the estimated variance components for boundary
+behavior.</p>
+<p>An influence plot compares the full fit with leave-one-subject-out
+refits. Cook’s distance summarizes shifts in the fixed-effect vector
+relative to its estimated uncertainty. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">4/n</annotation></semantics></math>
+line is a screening convention, not a hypothesis test or a deletion
+rule. Check failed refits separately and, for flagged subjects, check
+data integrity and the specific contrast of interest. Low Cook’s
+distances do not establish that the random-effect covariance is
+insensitive to the same deletions.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="a-count-response">A count response<a class="anchor" aria-label="anchor" href="#a-count-response"></a>

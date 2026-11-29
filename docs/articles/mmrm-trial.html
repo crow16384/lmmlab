@@ -114,6 +114,131 @@ any response drop out. The issue list says what the data look like in
 this respect (<code>lmm_issues(study)</code>).</p>
 </div>
 <div class="section level2">
+<h2 id="from-individual-deviations-to-a-covariance-matrix">From individual deviations to a covariance matrix<a class="anchor" aria-label="anchor" href="#from-individual-deviations-to-a-covariance-matrix"></a>
+</h2>
+<p>Imagine five subjects whose deviations from their respective fitted
+visit means are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-2,-1,0,1,2)</annotation></semantics></math>
+at Week 12 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1.8</mn><mo>,</mo><mi>−</mi><mn>0.9</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0.9</mn><mo>,</mo><mn>1.8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1.8,-0.9,0,0.9,1.8)</annotation></semantics></math>
+at Week 24. Squaring and averaging the centered deviations (using the
+sample divisor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>)
+gives variances 2.5 and 2.025. Multiplying the paired deviations instead
+gives covariance 2.25. Both quantities are in squared outcome units; the
+standard deviations are on the original scale. Here the correlation is
+exactly one, because the second column is a rescaled copy of the first.
+This illustrates covariance, but the resulting matrix is singular and is
+not a usable nondegenerate Gaussian likelihood covariance.</p>
+<p>In a trial, pair the deviations <strong>within subject</strong>, and
+remove the fitted mean for each observation, including treatment, visit
+and applicable covariates. Correlating raw outcomes pooled across arms
+can pick up mean differences that are not within-arm residual
+association. A positive covariance means paired deviations tend to have
+the same sign; a negative covariance means they tend to have opposite
+signs. Zero covariance does not in general imply independence.</p>
+<p>Write the covariance as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>D</mi><mi>C</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">V=DCD</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+the diagonal matrix of visit SDs and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+the correlation matrix. Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">V_{jj}=s_j^2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>s</mi><mi>j</mi></msub><msub><mi>s</mi><mi>k</mi></msub><msub><mi>C</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{jk}=s_js_k C_{jk}</annotation></semantics></math>.
+Comparing off-diagonal covariances without the SDs can give the wrong
+impression about which visits are most tightly associated.</p>
+<div class="section level3">
+<h3 id="what-different-structures-tie-together">What different structures tie together<a class="anchor" aria-label="anchor" href="#what-different-structures-tie-together"></a>
+</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+be the number of visits,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>,</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j,k</annotation></semantics></math>
+their scheduled indices and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mi>j</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">h=|j-k|</annotation></semantics></math>.
+Counts below are covariance parameters only, for one common covariance
+matrix.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Structure</th>
+<th>Visit SDs</th>
+<th>Off-diagonal correlation</th>
+<th align="right">Parameters</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>UN</td>
+<td>Separate</td>
+<td>Free for each pair</td>
+<td align="right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m(m+1)/2</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>TOEP</td>
+<td>Common</td>
+<td>Free by lag,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\rho_h</annotation></semantics></math>
+</td>
+<td align="right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>TOEPH</td>
+<td>Separate</td>
+<td>Free by lag,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\rho_h</annotation></semantics></math>
+</td>
+<td align="right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>m</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2m-1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>CS</td>
+<td>Common</td>
+<td>One common
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+</td>
+<td align="right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>CSH</td>
+<td>Separate</td>
+<td>One common
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+</td>
+<td align="right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m+1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>AR1</td>
+<td>Common</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ρ</mi><mi>h</mi></msup><annotation encoding="application/x-tex">\rho^h</annotation></semantics></math></td>
+<td align="right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>In TOEPH, two lag-one correlations can both be 0.5 but their
+covariances can be 3 and 6 if the three SDs are 2, 3 and 4. It is the
+<strong>correlation</strong> matrix that is Toeplitz, not necessarily
+the covariance matrix. Unlike AR1, Toeplitz need not decay
+monotonically. Even UN does not permit arbitrary combinations of
+pairwise correlations: they must yield a positive-definite matrix
+together. At four visits CSH has five covariance parameters, TOEPH
+seven, and UN ten.</p>
+<p>TOEP and TOEPH treat Weeks 12–24 and 24–48 as the same lag despite
+the unequal elapsed times. A missing Week 24 does not turn Weeks 12–48
+into lag one: the observed covariance is the submatrix selected from the
+scheduled grid. For a distance-based alternative see
+<code><a href="../articles/spatial-structures.html">vignette("spatial-structures")</a></code>.</p>
+<p>With many visits, UN pays for flexibility with more parameters and
+depends on enough subjects having each visit pair. A large overall
+sample does not rescue a scarcely observed pair. Review pair support,
+convergence and near-singularity, as well as the treatment contrast and
+its SE under plausible alternatives. Compare likelihood criteria on the
+same analysis rows and mean model; REML comparisons with different fixed
+effects are not appropriate. For confirmatory analyses, prespecify the
+primary structure and the fallback sequence rather than selecting by the
+most favorable treatment result.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="which-structures-can-be-fitted-and-by-which-engine">Which structures can be fitted, and by which engine<a class="anchor" aria-label="anchor" href="#which-structures-can-be-fitted-and-by-which-engine"></a>
 </h2>
 <p>The registry knows each covariance structure by its mathematical
@@ -444,6 +569,53 @@ structure with the largest BIC.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lmm_plot.html">lmm_plot</a></span><span class="op">(</span><span class="va">dg</span>, <span class="st">"qq"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mmrm-trial_files/figure-html/other-plots-2.png" class="r-plt" alt="" width="672"></p>
+<div class="section level3">
+<h3 id="reading-the-panels-together">Reading the panels together<a class="anchor" aria-label="anchor" href="#reading-the-panels-together"></a>
+</h3>
+<p>The empirical cell is the average product of the marginal residuals
+among subjects observed at both visits. The matching model cell averages
+their implied covariance over those same subjects. On the diagonal the
+empirical quantity is a mean squared residual, not a recentered sample
+variance with an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+divisor. Different cells can have different contributing subjects; the
+empirical heatmap is a diagnostic, not necessarily a positive-definite
+covariance estimate. Dropout can change both pair counts and the
+composition of the observed pairs. The heatmaps cannot establish a
+missing-data assumption.</p>
+<p>Read the signed difference first: a positive diagonal entry indicates
+that the empirical squared deviations exceed the implied variance, not
+that the SD differs by that amount. For example, an empirical cell of
+15.1 against 8.6 differs by 6.5. Relative to a largest model cell of
+101.9 that is about 6.4%, but relative to 8.6 it is about 76%. The
+global normalization does not bound each cell’s relative error; cellwise
+percentages themselves are unstable near zero. Investigate the actual
+cell, its scale and its pair support before interpreting a localized
+discrepancy as evidence against a structural assumption. For an
+empirical correlation on a given pair, calculate it on that pair’s
+subjects; scaling the displayed matrix by its diagonals may instead
+combine moments from different subsets.</p>
+<p><code>resid_visit</code> divides each marginal residual by its own
+model SD. Check for location shifts, unequal remaining spread and
+unusual tails. This is a pointwise rescaling: even identical-looking
+boxplots do not validate the between-visit correlation.
+<code>resid_fitted</code> complements it by revealing curvature or a fan
+pattern across the range of fitted means. Inspect patterns by treatment
+where pooling could hide a mean-model problem.</p>
+<p><code>qq</code> uses decorrelated residuals. For an observed subject
+block with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>L</mi><mi>i</mi></msub><msubsup><mi>L</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">V_i=L_i L_i^\top</annotation></semantics></math>,
+solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><msub><mi>e</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i z_i=e_i</annotation></semantics></math>.
+With known mean and covariance,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>
+has identity covariance and, under joint Gaussian errors, independent
+standard normal components. Estimated means and covariance make that
+benchmark approximate. Systematic curvature or tail departures can
+reflect mean, covariance or distribution misspecification; a straight
+pooled Q–Q plot is not a separate test of within-subject independence.
+Read it alongside the covariance panels, not in place of them.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="reproducing-the-analysis">Reproducing the analysis<a class="anchor" aria-label="anchor" href="#reproducing-the-analysis"></a>

@@ -271,6 +271,39 @@ choice by job id. The two are shown side by side.</p>
 <span><span class="co">#&gt; 9 ARMCDTRT:AVISITVIS4  0.5096083 1.85894676 201.8276  0.2741382 7.842588e-01</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="decide-which-covariance-the-model-represents">Decide which covariance the model represents<a class="anchor" aria-label="anchor" href="#decide-which-covariance-the-model-represents"></a>
+</h2>
+<p>For a Gaussian random-effects model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>X</mi><mi>i</mi></msub><mi>β</mi><mo>+</mo><msub><mi>Z</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ϵ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Y_i=X_i\beta+Z_i b_i+\epsilon_i</annotation></semantics></math>,
+with independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\epsilon_i</annotation></semantics></math>,
+the population mean is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub><mi>β</mi></mrow><annotation encoding="application/x-tex">X_i\beta</annotation></semantics></math>
+and the marginal covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>Z</mi><mi>i</mi></msub><mi>G</mi><msubsup><mi>Z</mi><mi>i</mi><mi>⊤</mi></msubsup><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">V_i=Z_iGZ_i^\top+R_i</annotation></semantics></math>.
+The two components answer different questions:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+concerns variation across subjects in latent coefficients;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math>
+concerns variation around an individual’s conditional trajectory. With
+independent conditional errors, a random intercept still produces
+correlated repeated outcomes, because it shifts all measurements of a
+subject together. With a random slope, even the marginal variance can
+change over time despite constant conditional error variance.</p>
+<p>A conventional MMRM instead models the visit covariance directly,
+without subject-specific Gaussian coefficients:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><msub><mi>R</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">V_i=R_i</annotation></semantics></math>.
+A term such as <code>us(VISIT | USUBJID)</code> describes that
+covariance, not a random intercept. Choose between these formulations by
+the scientific question and the assumptions about dependence, not by the
+fact that both formulas mention subject. For a population treatment
+contrast at a scheduled visit, a direct visit covariance is natural; for
+subject-specific rates of change, latent intercepts and slopes provide a
+different interpretation.</p>
+</div>
+<div class="section level2">
 <h2 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a>
 </h2>
 <p><code><a href="../reference/lmm_diagnose.html">lmm_diagnose()</a></code> collects the numeric diagnostics that the

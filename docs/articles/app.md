@@ -43,6 +43,32 @@ addins to the menu after RStudio is restarted.
 9.  **Script and export.** The analysis as an R script, the session
     journal for replay, and an export to a folder.
 
+### Use the panels as a sequence, not a scorecard
+
+Verify the engine, fitted structure and estimation method before
+comparing panels. A dispersion histogram for a count GLMM and a
+covariance heatmap for a Gaussian MMRM answer different questions even
+if they look equally reassuring. Start with profiles and residuals
+versus fitted values to check the mean; then inspect visit spread and
+covariance differences before interpreting the Gaussian Q–Q plot. For a
+random-effects fit, examine predicted coefficients and subject influence
+separately. For count models, compare the observed statistic with the
+simulated reference, and read the conditional Pearson check as a
+separate, one-sided screen for excess dispersion, not as evidence of
+underdispersion when its ratio is below one.
+
+In the Atlas, compare matrices at the same times and outcome scale. A
+constant correlation can produce different covariances when visit SDs
+differ. Invalid parameter combinations are informative: pairwise
+plausible entries do not necessarily form a positive-definite joint
+matrix. The Atlas illustrates assumptions; it does not estimate
+parameters or compare fitted models.
+
+For the diagnostic calculations and interpretation, see
+[`vignette("mmrm-trial")`](../articles/mmrm-trial.md),
+[`vignette("random-slopes")`](../articles/random-slopes.md) and
+[`vignette("spatial-structures")`](../articles/spatial-structures.md).
+
 ## The application builds the scripting analysis
 
 Every button calls [`lmm_session_do()`](../reference/lmm_session.md), so

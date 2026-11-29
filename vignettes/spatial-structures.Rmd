@@ -113,6 +113,25 @@ lmm_plot(dg, "acf")
 lmm_plot(dg, "resid_fitted")
 ```
 
+### Translate a distance assumption into observable predictions
+
+For a stationary exponential correlation $\exp(-d/\phi)$, $d$ is elapsed
+time and $\phi>0$ is a range scale in the same units. With 12- and 24-week
+adjacent gaps, the second correlation is the square of the first; indexed
+AR1 makes them equal. On a regular grid with step $\Delta$, the positive
+indexed AR1 parameter $\rho=\exp(-\Delta/\phi)$ produces the same correlations
+as exponential decay. This equivalence does not extend to negative AR1
+correlations or irregular elapsed times. Changing from weeks to days changes
+the numerical range, not the correlation, if the range is rescaled too.
+
+The semivariance of the difference between two mean-zero residuals is
+$(V_{jj}+V_{kk}-2V_{jk})/2$. For constant variance $\sigma^2$ it reduces to
+$\sigma^2(1-\rho(d))$. Thus an apparent trend in the empirical variogram can
+come from changing variance as well as changing correlation. Check how many
+pairs inform each lag and remember that pairs sharing a subject are not
+independent. Treat a sustained gap as a prompt to inspect timing, mean and
+scale, rather than fitting to one isolated point at a poorly supported lag.
+
 ## Keeping a visit-index structure on purpose
 
 A structure that assumes equal spacing is not wrong to try; it is wrong to try without knowing. The data
