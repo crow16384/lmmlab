@@ -129,6 +129,7 @@
     bslib::nav_panel("6 Compare and select", value = "compare", gate("compare_gate")),
     bslib::nav_panel("7 Diagnose", value = "diagnose", gate("diagnose_gate")),
     bslib::nav_panel("Atlas of structures", value = "atlas", .atlas_ui()),
+    bslib::nav_panel("Atlas of diagnostics", value = "datlas", .datlas_ui()),
     bslib::nav_panel("Script and export", value = "export", gate("export_gate")),
     bslib::nav_spacer(),
     bslib::nav_item(tg$span(class = "navbar-text small", "same journal as lmm_wizard()")))
@@ -549,8 +550,13 @@
     output$diag_note <- shiny::renderUI({
       shiny::req(input$d_plot)
       n <- .plot_notes[input$d_plot]
-      if (is.na(n)) NULL else shiny::tags$div(class = "alert alert-light small", shiny::tags$strong("How to read it. "), n)
+      if (is.na(n)) NULL else shiny::tags$div(class = "alert alert-light small", shiny::tags$strong("How to read it. "), n,
+        if (input$d_plot %in% names(.atlas_diag_all()))
+          shiny::tags$div(class = "mt-1", shiny::actionLink("to_datlas", "Patterns and examples for this plot in the atlas of diagnostics")))
     })
+
+    shiny::observeEvent(input$to_datlas, { shiny::updateSelectInput(session, "da_plot", selected = input$d_plot); bslib::nav_select("nav", "datlas") })
+    .datlas_server(input, output, session)
 
     # Atlas ------------------------------------------------------------------------------------
     atlas_times <- shiny::reactive({

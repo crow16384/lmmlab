@@ -184,6 +184,9 @@ test_that("the server builds the same session as the API, step by step", {
     expect_true(all(c("resid_fitted", "qq", "cov_heatmap") %in% ch)); expect_false(any(c("q_qq", "zeros", "dispersion") %in% ch))
     # outputs render
     session$setInputs(d_plot = "qq")
+    expect_match(as.character(output$diag_note$html), "atlas of diagnostics", fixed = TRUE)         # the note links to the page of the plot
+    session$setInputs(d_plot = "cov_heatmap"); expect_false(grepl("atlas of diagnostics", as.character(output$diag_note$html), fixed = TRUE))  # no page yet
+    session$setInputs(d_plot = "qq")
     expect_no_error(output$cands_out); expect_no_error(output$cmp_table); expect_no_error(output$diag_out); expect_no_error(output$script_out)
     expect_match(output$cmp_table$html, "recommended")
     # changing an earlier step drops what depends on it
