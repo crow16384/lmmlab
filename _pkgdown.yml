@@ -44,6 +44,8 @@ navbar:
           href: articles/lmmlab.html
         - text: The application
           href: articles/app.html
+        - text: Atlas of diagnostics
+          href: articles/diagnostics-atlas.html
         - text: "-------"
         - text: "Worked analyses"
         - text: A clinical-trial analysis
@@ -54,7 +56,7 @@ navbar:
           href: articles/spatial-structures.html
 articles:
   - title: Start here
-    contents: [lmmlab, app]
+    contents: [lmmlab, app, diagnostics-atlas]
   - title: Worked analyses
     contents: [mmrm-trial, random-slopes, spatial-structures]
 news:
