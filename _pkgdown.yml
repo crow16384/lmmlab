@@ -59,6 +59,8 @@ articles:
     contents: [mmrm-trial, random-slopes, spatial-structures]
 news:
   releases:
+  - text: "Version 0.0.2"
+    href: news/index.html#lmmlab-002
   - text: "Version 0.0.1"
     href: news/index.html#lmmlab-001
 reference:

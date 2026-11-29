@@ -112,7 +112,7 @@ lmm_session_journal(session)
 #> 8                                                                                                                       
 #> 9                                                                                                       influence = "no"
 #> 10                                                                                                                      
-#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//Rtmp4Zj0oP/lmmlab92f65f6879be", what = c("script", "tables")
+#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpnLNHJX/lmmlabead66e3a8c11", what = c("script", "tables")
 list.files(dir, recursive = TRUE)
 #> [1] "analysis.R"                              
 #> [2] "tables/candidates.csv"                   

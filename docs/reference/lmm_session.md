@@ -116,7 +116,7 @@ lmm_session_journal(s)
 #> 4 4 structures            space = "marginal", resid = c("VC", "SP_EXP")
 lmm_session_script(s)
 #> # lmmlab analysis script. Data: Loblolly (hash 3cdad3eb).
-#> # Built with R 4.6.2, lmmlab 0.0.1, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.
+#> # Built with R 4.6.2, lmmlab 0.0.2, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.
 #> # `data` must be that data frame.
 #> library(lmmlab)
 #> 

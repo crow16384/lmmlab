@@ -1,5 +1,17 @@
 # Changelog
 
+## lmmlab 0.0.2
+
+### Changes
+
+- The package is licensed under the MIT license.
+- The formulas in the application (the help texts of the covariance
+  structures and the atlas) are typeset with KaTeX, bundled with the
+  package; the TeX source is the fallback text, so the application
+  renders its formulas without network access.
+- `update-version.sh` at the package root stamps the version in every
+  place it appears.
+
 ## lmmlab 0.0.1
 
 First complete version of the package.
@@ -60,6 +72,9 @@ First complete version of the package.
   an explanation in the application, and an atlas draws the matrix of a
   structure for chosen parameters. `shiny` and `bslib` are suggested
   packages.
+
+- The formulas in the explanations of the application are typeset with
+  KaTeX, bundled with the package (no network, no extra R package).
 
 ### Documentation
 
