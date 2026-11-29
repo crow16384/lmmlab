@@ -6,7 +6,7 @@ SC <- lmmlab:::.dscenarios()
 reg <- lmmlab:::.diag_plots()
 M <- function(id) lmmlab:::.dsc_metrics(lmmlab:::.dsc_get(id))
 # plots whose page is still to be written (shrinks wave by wave; empty when the atlas is complete)
-pending <- c("calibration", "binned", "dispersion", "zeros")
+pending <- character()
 
 test_that("the texts cover the registry of plots, except the pages still pending", {
   expect_true(all(names(A) %in% names(reg)))
@@ -206,6 +206,26 @@ test_that("the quantile-residual scenarios contain the flaw their texts describe
   # the numbers of the text
   expect_match(lmmlab:::.metric_text("q_tails", ov), "27%", fixed = TRUE); expect_match(lmmlab:::.metric_text("q_ks", ov), "p below 0.0001", fixed = TRUE)
   expect_match(lmmlab:::.metric_text("q_visit", ar), "visit 5", fixed = TRUE)
+})
+
+test_that("the calibration, binned, dispersion and zero scenarios contain the flaw their texts describe", {
+  g <- function(id) lmmlab:::.dsc_get(id)$diag
+  ok <- M("q_ok"); ca <- M("cal_arch"); ov <- M("q_over"); ze <- M("q_zero"); un <- M("q_under")
+  expect_identical(ok$cal_out, 0L); expect_gte(ca$cal_out, 3L); expect_identical(ov$cal_out, 0L)           # a bent mean shows, overdispersion does not
+  cb <- g("cal_arch")$calibration; expect_true(cb$observed[1L] < cb$predicted[1L] && cb$observed[10L] < cb$predicted[10L] && max(cb$observed[3:6] - cb$predicted[3:6]) > 0.3)
+  bo <- M("b_ok"); bj <- M("b_jump"); ba <- M("b_arch")
+  expect_lte(bo$bin_out, 4L); expect_gt(bj$bin_out, 8L); expect_identical(ba$bin_out, 0L)
+  bs <- g("b_jump")$binned; sg <- sign(bs$residual[bs$outside]); expect_true(any(sg > 0) && any(sg < 0))
+  expect_lt(ok$q_disp, 1.3); expect_gt(ov$q_disp, 1.7); expect_lt(un$q_disp, 0.7); expect_lt(ze$q_disp_p, 1); expect_gt(ze$q_disp_p, 0.05)   # the weak global signal of extra zeros
+  expect_gt(ze$cdisp, 2); expect_lt(ze$cdisp_p, 1e-4); expect_gt(ov$cdisp, 3)
+  expect_gt(ze$z_obs, 2.5 * ze$z_sim); expect_gt(ov$z_obs, 2.5 * ov$z_sim); expect_lt(un$z_obs, 0.6 * un$z_sim); expect_lt(abs(ok$z_obs - ok$z_sim), 0.5 * ok$z_sim)
+  expect_match(lmmlab:::.metric_text("q_zeros", ze), "Observed zeros: 131", fixed = TRUE); expect_match(lmmlab:::.metric_text("q_binned", bj), "of the 26 bins", fixed = TRUE)
+  expect_match(lmmlab:::.metric_text("q_cal", ca), "of the 10 bins", fixed = TRUE); expect_match(lmmlab:::.metric_text("q_cdisp", ze), "p below 0.0001", fixed = TRUE)
+  sc <- function(pl, pt) A[[pl]]$patterns[[pt]]$scenario
+  expect_identical(c(sc("calibration", "curve"), sc("calibration", "blind"), sc("binned", "jump"), sc("binned", "blind"), sc("dispersion", "over"), sc("dispersion", "under"),
+                     sc("dispersion", "zeros"), sc("zeros", "excess"), sc("zeros", "overdispersed"), sc("zeros", "few")),
+                   c("cal_arch", "q_over", "b_jump", "b_arch", "q_over", "q_under", "q_zero", "q_zero", "q_over", "q_under"))
+  expect_identical(sc("binned", "healthy"), "b_ok")
 })
 
 test_that("every pattern of every page draws a ggplot with the sentences of its numbers", {

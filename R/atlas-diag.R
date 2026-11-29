@@ -73,6 +73,14 @@
                    build = .glmm_scn(504, "under", "poisson", n = 100L)),
     q_arch = list(title = "The log-mean of the counts rises and falls in time; fitted with a straight line in time",
                   build = .glmm_scn(505, "arch", "poisson")),
+    cal_arch = list(title = "The log-mean of the counts rises and falls in time (150 subjects); fitted with a straight line in time",
+                    build = .glmm_scn(505, "arch", "poisson", n = 150L)),
+    b_ok = list(title = "Binary responses, a logistic trend in time and a random intercept; fitted with a logistic model",
+                build = .glmm_scn(601, "bin", "binomial", n = 120L)),
+    b_jump = list(title = "The probability jumps at the last visit; fitted with a straight line in time on the logit scale",
+                  build = .glmm_scn(701, "bin_jump", "binomial", n = 120L)),
+    b_arch = list(title = "The logit of the probability rises and falls in time; fitted with a straight line in time",
+                  build = .glmm_scn(702, "bin_arch", "binomial", n = 120L)),
     re_heavy = list(title = "The subject intercepts have heavy tails (t distribution, 3 degrees of freedom); fitted as if normal",
                     build = .gauss_scn(402, "continuous", ri, "nlme", n = 80, sd = 1.5, sd_b = c(2.5, 0), re_noise = "t3")),
     re_mix = list(title = "Two kinds of subjects: 40% start about 6 units higher for a reason that is not in the model; fitted with one random intercept",
@@ -152,6 +160,10 @@
     q_visit = sprintf("The mean quantile residual by visit runs from %.2f (visit %s) to %.2f (visit %s); 0.5 under a correct model.", m$q_visit_lo, m$q_visit_lo_at, m$q_visit_hi, m$q_visit_hi_at),
     q_disp = sprintf("Dispersion ratio %.2f (1 for a correct model, above 1 for overdispersion), simulation %s.", m$q_disp,
                      if (m$q_disp_p < 1e-4) "p below 0.0001" else sprintf("p = %.3f", m$q_disp_p)),
+    q_cal = sprintf("%d of the %d bins have an interval of the observed mean that does not contain the predicted mean; the largest gap between the observed and the predicted mean is %.2f.", m$cal_out, m$cal_n, m$cal_gap),
+    q_binned = sprintf("%d of the %d bins lie outside the dashed lines (about one in twenty does by chance in a correct model).", m$bin_out, m$bin_n),
+    q_cdisp = sprintf("Conditional dispersion ratio %.2f (1 for a correct model), %s.", m$cdisp, if (m$cdisp_p < 1e-4) "p below 0.0001" else sprintf("p = %.3f", m$cdisp_p)),
+    q_zeros = sprintf("Observed zeros: %d; the average over the simulated data sets: %.0f (%s).", as.integer(m$z_obs), m$z_sim, if (m$z_p < 1e-4) "p below 0.0001" else sprintf("p = %.3f", m$z_p)),
     mean_gap = sprintf("The largest gap between an observed mean and the model mean at a visit is %.1f, which is %.0f%% of the residual SD (%.1f).", m$mean_gap, 100 * m$mean_gap / m$res_sd, m$res_sd),
     obs_spread = sprintf("The spread of the observed values at the last visit is %.1f times that at the first.", m$obs_spread),
     re_shape = sprintf("Predicted %s: skewness %.2f, excess kurtosis %.2f (both 0 for a normal distribution).", m$re_term, m$re_skew, m$re_exkurt),
@@ -176,7 +188,14 @@
   r <- d$residuals; u <- r$quantile; k <- .time_key(r); tt <- d$tests
   mv <- tapply(u, k, mean); b <- .bins(r$pred_pop, 10L); qs <- function(z) stats::quantile(z, c(0.25, 0.75), names = FALSE)
   lo <- qs(u[b == min(b)]); hi <- qs(u[b == max(b)])
-  list(q_ks = tt$statistic[tt$test == "uniformity"], q_ks_p = tt$p.value[tt$test == "uniformity"],
+  ca <- d$calibration; bi <- d$binned; zr <- d$sim$zeros
+  list(cal_out = if (!is.null(ca)) sum(ca$predicted < ca$lower | ca$predicted > ca$upper) else NA_integer_, cal_n = if (!is.null(ca)) nrow(ca) else NA_integer_,
+       cal_gap = if (!is.null(ca)) max(abs(ca$observed - ca$predicted)) else NA_real_,
+       bin_out = if (!is.null(bi)) sum(bi$outside) else NA_integer_, bin_n = if (!is.null(bi)) nrow(bi) else NA_integer_,
+       cdisp = tt$statistic[tt$test == "conditional_dispersion"], cdisp_p = tt$p.value[tt$test == "conditional_dispersion"],
+       z_obs = if (!is.null(zr)) zr$observed else NA_real_, z_sim = if (!is.null(zr)) mean(zr$simulated) else NA_real_,
+       z_p = if (any(tt$test == "zeros")) tt$p.value[tt$test == "zeros"] else NA_real_,
+       q_ks = tt$statistic[tt$test == "uniformity"], q_ks_p = tt$p.value[tt$test == "uniformity"],
        q_low = mean(u < 0.1), q_high = mean(u > 0.9), q_mid = mean(u > 0.4 & u < 0.6), q_iqr = mean(u > 0.25 & u < 0.75),
        q_visit_lo = min(mv), q_visit_hi = max(mv), q_visit_lo_at = names(mv)[which.min(mv)], q_visit_hi_at = names(mv)[which.max(mv)],
        q_bin_lo = lo, q_bin_hi = hi, q_bin_n = length(unique(b)),
@@ -210,7 +229,7 @@
   w
 }
 
-.metric_keys <- c("q_ks", "q_tails", "q_mid", "q_iqr", "q_bins", "q_visit", "q_disp", "mean_gap", "obs_spread", "re_shape", "re_top", "re_cor", "g_sd", "g_cor", "infl_top", "infl_n", "sd_ratio", "skew", "ex_kurt", "curv_p", "max_mean", "top_z", "acf1", "acf_out", "vg_end", "vg_start", "rel_diff", "cor_gap",
+.metric_keys <- c("q_cal", "q_binned", "q_cdisp", "q_zeros", "q_ks", "q_tails", "q_mid", "q_iqr", "q_bins", "q_visit", "q_disp", "mean_gap", "obs_spread", "re_shape", "re_top", "re_cor", "g_sd", "g_cor", "infl_top", "infl_n", "sd_ratio", "skew", "ex_kurt", "curv_p", "max_mean", "top_z", "acf1", "acf_out", "vg_end", "vg_start", "rel_diff", "cor_gap",
                   "var_range", "min_eig", "n_range", "v_cor_ends", "v_var_ratio")
 
 # Texts: inst/app/help/diagnostics.md --------------------------------------------------------------------

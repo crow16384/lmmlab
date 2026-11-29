@@ -724,3 +724,139 @@ see: The boxes are much shorter than half of the plot at every visit, with few d
 cause: Underdispersion: the data lie closer to the mean than a Poisson model expects.
 try: A binomial family when the number of trials is known, or a model with a variance below the mean.
 numbers: q_iqr
+
+## plot:calibration
+title: Calibration of the mean
+checks: Whether the average of the observed values agrees with the average the model predicts, over the whole range of predicted means.
+reading: The observations are sorted by the predicted mean (random effects at zero) and divided into ten groups of equal size. Each point is one group: the predicted mean on the horizontal axis and the observed mean on the vertical axis; the size of the point is the number of observations. The grey bar is the 95% interval of the observed mean. The orange diagonal is the line where observed and predicted agree. Points on the diagonal, with the diagonal passing through the grey bars, mean that the model gets the average right everywhere.
+cannot: It checks the mean only. A model whose variance is wrong, or that has too many zeros, can have a perfect calibration. The groups are made by the predicted mean, so if the predictions hardly differ (a model with a flat trend) all the points sit close together and the plot can say little. Intervals are wide with few observations.
+
+### healthy
+title: Points along the diagonal
+scenario: q_ok
+see: The ten points lie on the diagonal or close to it, and the grey bars cross the diagonal.
+cause: The mean model describes the data over the whole range.
+try: Nothing. A good calibration does not prove that the variance and the zeros are right; see the dispersion and zero checks.
+numbers: q_cal
+
+### curve
+title: Points leave the diagonal in an arch
+scenario: cal_arch
+see: The points at the ends are below the diagonal, those in the middle are above it, and for several groups the diagonal passes outside the grey bar.
+cause: The mean in time has the wrong shape (a straight line on the log scale for data that rise and fall).
+try: Add a quadratic term or a spline in time, or use time as a factor. The quantile residuals by visit show where in time the model fails.
+numbers: q_cal
+
+### blind
+title: On the diagonal although the variance is wrong
+scenario: q_over
+see: The points lie along the diagonal and the bars cross it, as in the healthy example.
+cause: The counts are overdispersed, which changes the spread of the values and not their average. A Poisson model gets the mean right and the variance wrong.
+try: Do not read the calibration alone: the dispersion check and the quantile residuals show this fault.
+numbers: q_cal
+
+## plot:binned
+title: Binned residuals
+checks: Whether a model for binary data predicts probabilities that agree with the observed shares over the whole range of predicted probabilities.
+reading: Single residuals of a binary response are either small or large and tell nothing, so the observations are sorted by the predicted probability and put into bins of about equal size. Each point is one bin: the mean of observed minus predicted on the vertical axis, and the mean predicted probability on the horizontal axis. The dashed lines are two standard errors, wide for small bins. In a correct model about 95% of the points lie between them and show no pattern. A point outside the lines is orange.
+cannot: Bins are formed by the predicted probability, so a fault that does not change the predicted probability, such as a wrong shape in time when the predicted probabilities hardly differ, can leave all the points inside the lines. The rule of two standard errors allows about one point in twenty outside in a correct model.
+
+### healthy
+title: Points between the dashed lines
+scenario: b_ok
+see: Almost all points lie inside the dashed lines, with no pattern in their signs.
+cause: The predicted probabilities agree with the observed shares.
+try: Nothing.
+numbers: q_binned
+
+### jump
+title: Many points outside, in a pattern
+scenario: b_jump
+see: Many points lie outside the dashed lines, far more than one in twenty. They are not random: the points on the left and on the right are above zero and a long stretch in the middle is below zero.
+cause: The probability makes a jump that the straight line on the logit scale cannot follow (here, a higher probability at the last visit). Observations at the last visit have the highest predicted probabilities but are higher than predicted, and the visits before are lower.
+try: Look at the quantile residuals by visit to find the visit. Add time as a factor or a term for the visit that stands out.
+numbers: q_binned
+
+### blind
+title: All points inside although the model is wrong
+scenario: b_arch
+see: All points lie inside the dashed lines, with no pattern. The plot looks healthy.
+cause: The logit of the probability rises and falls in time, and the model has a straight line. The predicted probabilities hardly differ between visits, so observations of the visits that fit badly are mixed together in the same bins and their errors cancel.
+try: Plot the residuals by visit as well (quantile residuals by visit) and add a quadratic term if they show a pattern. Do not conclude from this plot alone.
+numbers: q_binned
+
+## plot:dispersion
+title: Dispersion check
+checks: Whether the counts vary as much as the model says they should.
+reading: The model is used to simulate many new data sets. For each of them, and for the observed data, the plot computes the sum of squared standardised deviations from the model mean, which grows with the spread of the data. The histogram shows the values for the simulated data sets, the orange line is the observed value. The subtitle gives the ratio of the observed value to the simulated one: 1 for a correct model, above 1 for overdispersion (more variation than the model allows) and below 1 for underdispersion. When the orange line is far in the right tail of the histogram, the data are overdispersed. The conditional ratio in the subtitle uses the random effects as estimated and is more sensitive.
+cannot: The check does not say why the data vary too much (a wrong family, missing covariates, extra zeros, clustering that is not in the model). With few observations the histogram is wide and the check weak. The p-value of the simulation can only be as small as the number of simulations allows, 0.008 for 250.
+
+### healthy
+title: The orange line in the middle of the histogram
+scenario: q_ok
+see: The orange line lies inside the histogram, near its centre.
+cause: The variance of the data agrees with the model.
+try: Nothing.
+numbers: q_disp, q_cdisp
+
+### over
+title: The orange line to the right of the histogram
+scenario: q_over
+see: The orange line lies far right of the simulated values, with a ratio of about 2.
+cause: Overdispersion: the counts vary much more than a Poisson model allows.
+try: A negative binomial model, or an observation-level random effect; check that the dispersion ratio goes to about 1.
+numbers: q_disp, q_cdisp
+
+### under
+title: The orange line to the left of the histogram
+scenario: q_under
+see: The orange line lies left of nearly all the simulated values, with a ratio of about a half.
+cause: Underdispersion: the counts are bounded or have a limited number of trials, so they vary less than a Poisson model says.
+try: A binomial family with a known number of trials, or a model that allows a variance below the mean.
+numbers: q_disp, q_cdisp
+
+### zeros
+title: A weak signal that the conditional ratio sharpens
+scenario: q_zero
+see: The orange line lies to the right of the middle of the histogram, but still within its range; the ratio is clearly above 1 without being convincing on its own.
+cause: Extra zeros inflate the spread, but a Poisson distribution with many zeros has a variance that is large to begin with, so the global check lacks power. The conditional ratio, which does not allow new random effects, is far above 1.
+try: Read the conditional ratio and the zero check, then use a model that allows for the zeros.
+numbers: q_disp, q_cdisp
+
+## plot:zeros
+title: Zero count check
+checks: Whether the model gives as many zero counts as the data have.
+reading: The model simulates many new data sets and counts the zeros in each. The histogram shows these numbers, the orange line the number of zeros in the data. The subtitle gives the ratio of the observed to the simulated mean and the p-value of the simulation. An orange line far in the right tail means more zeros than the model can produce, far in the left tail fewer.
+cannot: It does not say why the number of zeros is wrong. Too many zeros come from overdispersion as well as from a separate zero process, and the check cannot tell them apart. The p-value cannot be below the resolution of the simulation, 0.008 for 250 data sets.
+
+### healthy
+title: The orange line inside the histogram
+scenario: q_ok
+see: The orange line lies among the simulated values.
+cause: The model produces about as many zeros as the data have.
+try: Nothing.
+numbers: q_zeros
+
+### excess
+title: The orange line far to the right
+scenario: q_zero
+see: The orange line is far to the right of the histogram: about three times the number of zeros that the model gives.
+cause: A share of the observations is zero for a reason the count model does not contain, or the counts are overdispersed.
+try: Fit a negative binomial model first and check the zeros again; if too many remain, use a model with zero inflation or a hurdle.
+numbers: q_zeros
+
+### overdispersed
+title: The same excess, from overdispersion
+scenario: q_over
+see: The orange line is again far to the right, at about three times the simulated number.
+cause: There is no separate process: a Poisson model of overdispersed counts gives too few zeros, as it gives too few of the large values.
+try: A negative binomial model, which allows more zeros and large values together, and then check again. The dispersion check shows the overdispersion.
+numbers: q_zeros, q_disp
+
+### few
+title: The orange line far to the left
+scenario: q_under
+see: The orange line is to the left of the histogram, at about half of the simulated number.
+cause: The counts vary less than a Poisson model allows, so the model gives more zeros than the data have.
+try: A family with a variance below the mean, or a binomial family when the number of trials is known.
+numbers: q_zeros

@@ -386,7 +386,7 @@ theme_lmmlab <- function(base_size = 11) {
     ggplot2::labs(title = "Calibration of the mean",
                   subtitle = .wrap(sprintf("Observed mean against the simulated population-level mean in ten equal-count bins; bars: 95%% interval of the observed mean. %s.", .sim_sub(d))),
                   x = "Predicted mean", y = "Observed mean", caption = .cap(d)) +
-    theme_lmmlab()
+    theme_lmmlab() + ggplot2::theme(plot.title.position = "plot", plot.caption.position = "plot")   # an equal-aspect panel is narrow: align the texts to the plot
 }
 
 .p_binned <- function(d) {

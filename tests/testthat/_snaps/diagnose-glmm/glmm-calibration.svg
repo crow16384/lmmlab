@@ -111,10 +111,10 @@
 <rect x='387.56' y='531.91' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <circle cx='396.20' cy='540.55' r='4.62' style='stroke-width: 0.71; stroke: #2C6E9E; fill: #2C6E9E;' />
 <text x='410.31' y='543.58' style='font-size: 8.80px; font-family: sans;' textLength='9.79px' lengthAdjust='spacingAndGlyphs'>24</text>
-<text x='157.05' y='32.84' style='font-size: 11.00px; font-family: sans;' textLength='325.95px' lengthAdjust='spacingAndGlyphs'>Observed mean against the simulated population-level mean in ten</text>
-<text x='157.05' y='44.72' style='font-size: 11.00px; font-family: sans;' textLength='308.83px' lengthAdjust='spacingAndGlyphs'>equal-count bins; bars: 95% interval of the observed mean. 250</text>
-<text x='157.05' y='56.60' style='font-size: 11.00px; font-family: sans;' textLength='160.21px' lengthAdjust='spacingAndGlyphs'>simulations, new random effects.</text>
-<text x='157.05' y='17.05' style='font-size: 13.20px; font-weight: bold; font-family: sans;' textLength='136.49px' lengthAdjust='spacingAndGlyphs'>Calibration of the mean</text>
+<text x='127.29' y='32.84' style='font-size: 11.00px; font-family: sans;' textLength='325.95px' lengthAdjust='spacingAndGlyphs'>Observed mean against the simulated population-level mean in ten</text>
+<text x='127.29' y='44.72' style='font-size: 11.00px; font-family: sans;' textLength='308.83px' lengthAdjust='spacingAndGlyphs'>equal-count bins; bars: 95% interval of the observed mean. 250</text>
+<text x='127.29' y='56.60' style='font-size: 11.00px; font-family: sans;' textLength='160.21px' lengthAdjust='spacingAndGlyphs'>simulations, new random effects.</text>
+<text x='127.29' y='17.05' style='font-size: 13.20px; font-weight: bold; font-family: sans;' textLength='136.49px' lengthAdjust='spacingAndGlyphs'>Calibration of the mean</text>
 <text x='582.75' y='566.20' text-anchor='end' style='font-size: 8.80px; fill: #666666; font-family: sans;' textLength='113.17px' lengthAdjust='spacingAndGlyphs'>lmmlab 0993f4b8 | lme4 | ML</text>
 </g>
 </svg>

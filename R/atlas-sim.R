@@ -54,7 +54,7 @@
 # Non-Gaussian studies: subjects x visits, a random intercept, one family that is not the one fitted -------------
 # `kind`: pois (correct for a Poisson fit), nb (overdispersed counts), zip (extra zeros), under (underdispersed counts),
 # arch (the log-mean bends in time), bin (binary), bin_arch (binary, the logit bends in time).
-.sim_glmm <- function(seed, kind = c("pois", "nb", "zip", "under", "arch", "bin", "bin_arch"), n = 60L, p = 6L, sd_b = 0.5) {
+.sim_glmm <- function(seed, kind = c("pois", "nb", "zip", "under", "arch", "bin", "bin_arch", "bin_jump"), n = 60L, p = 6L, sd_b = 0.5) {
   kind <- match.arg(kind)
   .with_seed(seed, {
     id <- rep(seq_len(n), each = p); t <- rep(0:(p - 1L), n); b <- rep(stats::rnorm(n, 0, sd_b), each = p)
@@ -65,6 +65,7 @@
       under = stats::rbinom(n * p, 5L, stats::plogis(-0.2 + 0.1 * t + b)),
       arch = stats::rpois(n * p, exp(0.2 + 0.9 * t - 0.17 * t^2 + b)),
       bin = stats::rbinom(n * p, 1L, stats::plogis(-0.6 + 0.35 * t + b)),
+      bin_jump = stats::rbinom(n * p, 1L, stats::plogis(-2 + 0.2 * t + 3 * (t == p - 1L) + b)),
       bin_arch = stats::rbinom(n * p, 1L, stats::plogis(-3 + 0.9 * (t - (p - 1L) / 2)^2 + b)))
     data.frame(id = id, t = t, y = as.integer(y))
   })
