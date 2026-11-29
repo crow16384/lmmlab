@@ -1,5 +1,5 @@
 # Atlas of diagnostics. One block per plot (`## plot:<id>`) with its patterns (`### <pattern>`).
-# Plot fields: title, checks, reading, cannot. Pattern fields: title, scenario, see, cause, try, numbers.
+# Plot fields: title, checks, reading, cannot, and wide (yes: the two plots are stacked, not side by side, for plots with labels in the cells). Pattern fields: title, scenario, see, cause, try, numbers.
 # `healthy` is the reference pattern. The numbers named in `numbers` are computed from the scenario when the page is drawn.
 
 ## plot:resid_fitted
@@ -175,3 +175,218 @@ see: The points are tight around the line on the left and spread much further on
 cause: The variance grows with the visit, or with the level of the response, while the model assumes one common variance.
 try: Choose a covariance structure with one variance per visit, or transform the response, and compare the plot of the residuals by visit.
 numbers: sd_ratio
+
+## plot:variogram
+title: Semivariogram of the marginal residuals
+checks: Whether the way the model lets the correlation fade with the time between two observations of a subject agrees with the data.
+reading: For every pair of observations of one subject the plot takes half the squared difference of their marginal residuals and averages it over all pairs with the same time lag. These are the points, and their size shows how many pairs stand behind them. The orange line is the same quantity computed from the model's covariance matrices over exactly the same pairs. Semivariance is half the variance of the difference, so with equal variances it equals the variance times one minus the correlation at that lag. A line that rises with the lag therefore means that observations further apart are less correlated, a flat line means that the correlation does not depend on the distance (compound symmetry), and the height at which the line levels off is the variance. A healthy plot has the points on the line, with the tiny points at the longest lags allowed to wander.
+cannot: Only differences within a subject enter, so anything shared by all visits of a subject cancels: a random intercept does not show in this plot, and the plot cannot tell you whether the level of the variance is right. The points at the longest lags rest on few pairs and are the least reliable; judge the fit by the large points. The plot also does not separate a wrong correlation from a wrong mean, because the residuals contain both.
+
+### healthy
+title: Points on the line
+scenario: ar1_ok
+see: The large points at the short lags lie on the orange line, and the line rises and levels off as the points do. The points at the longest lags may scatter a little around it.
+cause: The correlation structure of the model describes how observations of a subject fade apart in time.
+try: Nothing.
+numbers: vg_start, vg_end
+
+### flat_model
+title: The line is flat while the points climb
+scenario: cs_for_ar1
+see: The orange line is a horizontal line, but the points rise with the lag: observations close in time differ little, and observations far apart differ much more. The model is too high at the shortest lag and too low at the longest.
+cause: The model assumes one common correlation between all visits (compound symmetry), while in the data the correlation fades with the distance between visits. Here the data come from an autoregressive process.
+try: Use a structure in which the correlation depends on the distance: AR1, ARH1, ARMA11, TOEP, or the spatial structures when the visits are not equally spaced. Compare the candidates by the information criteria and draw the plot again.
+numbers: vg_start, vg_end
+
+### too_steep
+title: The line climbs while the points stay level
+scenario: ar1_for_cs
+see: The points hardly change with the lag, but the orange line rises steeply and levels off at a much higher value. The model expects far-apart observations to differ more than they do.
+cause: The model lets the correlation fade quickly with the distance, while in the data every pair of visits is about equally correlated, whatever their distance.
+try: Use a structure in which the correlation does not fade, or fades slowly: CS or CSH, or TOEP, which estimates one correlation for every lag.
+numbers: vg_start, vg_end
+
+### few_pairs
+title: Tiny points far from the line
+scenario: sparse
+see: The large points at the short lags are close to the line, though not on it. At the longest lags the points are tiny, because they come from a handful of pairs, and they lie far below the line.
+cause: Subjects dropped out, so few of them were seen at both of two distant visits. A mean of two or four squared differences varies a great deal by chance.
+try: Do not read these points as evidence against the model. Look at the large points, and use the pair counts in the covariance plots to see how much each part of the matrix rests on.
+
+## plot:acf
+title: Autocorrelation of the decorrelated residuals
+checks: Whether any correlation between the observations of a subject is left once the correlation of the model has been taken out.
+reading: The residuals are decorrelated with the Cholesky factor of the model covariance matrix of each subject, as in the QQ plot. If the covariance model is right, the results are uncorrelated. Each bar is the correlation, pooled over all subjects, between decorrelated residuals that lie k observations apart; k is the lag and is counted in observations, not in time units. The dashed lines are approximate 95 per cent bounds, plus and minus 1.96 over the square root of the number of pairs. In a healthy plot all bars are inside the bounds; about one bar in twenty may leave them by chance. A tall bar at lag 1 means that neighbouring observations are still correlated, so the model removes too little correlation. A bar below the lower bound means the opposite, that the model has removed too much.
+cannot: Correlation is pooled over visits, so a structure that fits early visits and fails late ones is averaged out. Lags count observations, so with unequally spaced visits one lag mixes different time distances. The plot says nothing about the variance. Where subjects have dropped out, the bounds widen with the lag because fewer pairs remain.
+
+### healthy
+title: All bars inside the bounds
+scenario: ar1_ok
+see: Every bar is small and lies between the dashed lines, with no pattern from lag to lag.
+cause: The covariance structure removes the correlation of the data.
+try: Nothing.
+numbers: acf1, acf_out
+
+### serial
+title: A tall bar at lag 1
+scenario: cs_for_ar1
+see: The bar at lag 1 is far above the dashed bound. The bar at lag 2 is smaller but still outside it, and at the longer lags the bars turn negative and leave the bounds on the lower side.
+cause: Neighbouring observations are still correlated after the model has done its work. Here the model has one common correlation, while the data have a correlation that fades with the distance.
+try: Use a structure whose correlation depends on the distance between visits (AR1, ARH1, ARMA11, TOEP, or a spatial structure) and draw the plot again; the bars should fall inside the bounds. The negative bars at the long lags are the other side of the same misfit: a constant correlation removes too much from distant visits.
+numbers: acf1, acf_out
+
+### over
+title: Negative at lag 1, positive further on
+scenario: ar1_for_cs
+see: The bar at lag 1 is below the lower bound, and the bars at the longer lags are positive and leave the upper bound.
+cause: The model lets the correlation fade fast, so it removes too much of it between neighbouring visits and too little between distant ones. The data have the same correlation between all visits.
+try: Use a structure with a correlation that stays high at long distances: CS, CSH, TOEP or UN.
+numbers: acf1, acf_out
+
+### unequal
+title: Bars at the longer lags are outside the bounds
+scenario: spacing
+see: The bars at lag 1 and lag 2 are small. The bar at lag 3 is below the lower bound, and the bar at lag 4 is negative too.
+cause: The visits are not equally spaced (here at times 0, 1, 2, 4 and 8), and the autoregressive structure treats one step between visits as the same distance wherever it occurs. The step from the fourth to the fifth visit spans four time units and is treated like the step from the first to the second, which spans one.
+try: Use a spatial structure, SP_EXP for instance, which takes the correlation from the time between visits, not from their number.
+numbers: acf_out
+
+## plot:cov_heatmap
+title: Covariance by visit, model and empirical
+wide: yes
+checks: Whether the covariance matrix that the model implies for the visits agrees with the covariance matrix seen in the data.
+reading: Two squares stand side by side, with the visits along both axes. The left square is the model: its covariance matrix, averaged over the subjects who have both visits. The right square is the empirical matrix: the mean product of the marginal residuals of two visits, over the same subjects. The diagonal holds the variance of each visit and the other cells the covariance of two visits. Each cell also gives n, the number of subjects with both visits, and cells with fewer than 30 per cent of the largest count are drawn pale because the empirical value rests on few subjects. The model fits when the two squares look alike: the same level on the diagonal and the same behaviour away from it, whether the cells fade, stay level or grow. Compare the patterns, not the last decimal; every empirical cell is an estimate with its own noise.
+cannot: The empirical matrix assumes that the mean model is right: a wrong mean inflates it, because the residuals then contain the error of the mean. It is estimated pair by pair from whichever subjects have both visits, so with incomplete data it need not be positive definite; the plot says so when that happens. Because the diagonal dominates the colours, small differences in the covariance between visits are easier to see on the correlation scale.
+
+### healthy
+title: The two squares look alike
+scenario: ar1_ok
+see: The model and the empirical square have the same level on the diagonal and the same fading of the cells away from it. The cells differ by small amounts in both directions, with no pattern; every cell rests on the same number of subjects, so none is pale.
+cause: The structure of the model describes the covariance of the data.
+try: Nothing. The plot of the empirical minus the model covariance shows the small differences on a scale of their own.
+numbers: rel_diff
+
+### level
+title: The model is level where the data fade
+scenario: cs_for_ar1
+see: In the model square every cell off the diagonal has the same value, while in the empirical square the cells fade away from the diagonal: they are large next to the diagonal and small in the corners.
+cause: The model has one common covariance between all visits (compound symmetry), while the data have a covariance that falls with the distance between visits.
+try: Use a structure in which the covariance depends on the distance (AR1, ARH1, ARMA11, TOEP, spatial). The correlation plot shows the same difference without the influence of the variances.
+numbers: rel_diff, cor_gap
+
+### variances
+title: The diagonals differ
+scenario: het
+see: The diagonal of the model square has one value at every visit, while the diagonal of the empirical square grows from the first visit to the last, from a fraction of the model value to a multiple of it.
+cause: The variance changes from visit to visit, and the model gives every visit the same variance.
+try: Use a structure with one variance per visit: CSH, ARH1, TOEPH, ANTE1H, DIAG_HET or UN.
+numbers: var_range, rel_diff
+
+### thin
+title: Pale cells and a warning
+scenario: sparse
+see: Many cells in the lower part of the squares are pale and carry small counts, in places only two subjects. The empirical square has cells that are far from the model and some with the wrong sign. The subtitle warns that the empirical matrix is not positive definite.
+cause: Few subjects were observed at both of the two visits, because many dropped out. An empirical covariance estimated from two or three subjects is mostly noise, and such an empirical matrix, assembled from different subjects in different cells, need not be a possible covariance matrix.
+try: Do not reject the model because of the pale cells. Compare the model and the empirical matrix only where the counts are reasonable, and use the information criteria for the choice of structure; with so little data, prefer a structure with few parameters.
+numbers: n_range, min_eig
+
+## plot:cor_heatmap
+title: Correlation by visit, model and empirical
+wide: yes
+checks: Whether the correlation between visits that the model implies agrees with the correlation seen in the data, without the influence of the variances.
+reading: The same two squares as in the covariance plot, divided by the standard deviations of the two visits in every cell, so that the diagonal is 1 and every other cell is a correlation between minus one and one. The left square is the model, the right square is the empirical matrix, and each cell gives the number of subjects n behind it; pale cells have fewer than 30 per cent of the largest count. Read how the correlation changes with the distance from the diagonal: a model with a correlation that fades has its largest values next to the diagonal and the smallest in the corners, a model with one common correlation has the same value in every cell.
+cannot: It shows the correlation only; it does not show whether the variances are right, for which the covariance plot or the plot of the residuals by visit serves. Every empirical correlation is an estimate with an error of roughly one over the square root of its count: with 150 subjects differences of 0.1 are noise, with 20 subjects differences of 0.3 may be.
+
+### healthy
+title: The patterns agree
+scenario: ar1_ok
+see: Both squares have their largest values next to the diagonal and smaller values towards the corners, at nearly the same rate. Individual cells differ by a few hundredths.
+cause: The correlation structure describes the data.
+try: Nothing.
+numbers: cor_gap
+
+### forgets
+title: The model forgets too fast
+scenario: ar1_for_cs
+see: In the model square the correlation falls quickly away from the diagonal and is close to zero in the corners. In the empirical square the cells off the diagonal are all about the same, around one half.
+cause: The model lets the correlation fade with the distance, while in the data it does not: all visits are about equally correlated.
+try: Use a structure with a constant or slowly fading correlation: CS or CSH, TOEP, or UN.
+numbers: cor_gap
+
+### spacing
+title: Visits are not equally far apart
+scenario: spacing
+see: In the model square the first and the second visit, one time unit apart, and the fourth and the fifth visit, four time units apart, have exactly the same correlation. In the empirical square the first pair is more strongly correlated than the model says and the second pair is clearly less correlated.
+cause: The visits are at times 0, 1, 2, 4 and 8, and the structure used, AR1, counts visits, so that every step has the same length. The data fade with the time between visits.
+try: Use a spatial structure, which takes the correlation from the time between the visits: SP_EXP, SP_GAU, SP_SPH or SP_LIN.
+numbers: cor_gap
+
+### thin
+title: Correlations from a handful of subjects
+scenario: sparse
+see: Many empirical cells are pale, and some of them show correlations that are far from the model and even of the opposite sign. The subtitle gives the smallest eigenvalue of the empirical matrix, which is negative.
+cause: Pairs of visits seen in only two or three subjects give correlations that can be anything. The empirical matrix, assembled pair by pair, then cannot be a correlation matrix, and its smallest eigenvalue is below zero.
+try: Look at the counts first and ignore the pale cells. Compare structures by their information criteria, not by the empirical square.
+numbers: n_range, min_eig
+
+## plot:cov_diff
+title: Empirical minus model covariance
+wide: yes
+checks: Where in the covariance matrix the data and the model disagree, and whether the disagreement has a pattern.
+reading: Every cell is the empirical covariance of two visits minus the covariance that the model implies, on a colour scale of its own that is symmetric around zero. Orange means that the data have more covariance than the model, blue means less. The subtitle gives the largest difference as a percentage of the largest model covariance. Noise looks like a speckle of small orange and blue cells without order. A misfit has a pattern: a band along the diagonal, a pair of opposite corners, or a diagonal that is colored differently from the rest. The kind of pattern tells what to change in the structure.
+cannot: The size of the differences depends on the scale of the response; the percentage in the subtitle is a guide, not a test. The plot does not show how many subjects stand behind each cell; the plots of the covariance and the correlation do, and with few subjects in a cell a large difference may be noise. A wrong mean model contributes to every empirical cell.
+
+### healthy
+title: A speckle without order
+scenario: ar1_ok
+see: Small differences of both signs, scattered over the cells with no band, no corner and no coloured diagonal.
+cause: The model describes the covariance, up to the noise of the estimates.
+try: Nothing.
+numbers: rel_diff
+
+### band
+title: A band along the diagonal, opposite corners
+scenario: cs_for_ar1
+see: The cells next to the diagonal are orange and the cells in the far corners are blue: the data have more covariance than the model between neighbouring visits and less between distant ones.
+cause: The model has the same covariance between all visits, while the data have covariance that falls with the distance.
+try: Use a structure whose covariance depends on the distance between visits (AR1, ARH1, TOEP, ARMA11, spatial).
+numbers: rel_diff
+
+### diagonal
+title: The diagonal is coloured differently from the rest
+scenario: het
+see: The diagonal cells run from blue at the first visits to orange at the last, with the largest difference at the last visit, while most cells off the diagonal are pale.
+cause: The variance differs from visit to visit, but the model gives every visit the same variance.
+try: Use a structure with a variance of its own for each visit (CSH, ARH1, TOEPH, ANTE1H, DIAG_HET, UN).
+numbers: rel_diff, var_range
+
+## plot:matrices
+title: R and V of one subject
+wide: yes
+checks: What covariance structure the model uses for one subject, and whether it is the one that was meant.
+reading: The plot shows the matrices of the subject with the most observations. R is the residual covariance matrix, the covariance of the observations of the subject once the random effects are fixed. V is the total covariance matrix of the observations, V = Z G Z' + R, where Z G Z' is the part due to the random effects. A model without random effects has V = R and one square. The numbers belong to the model alone, with no data involved, so this is a picture of what was assumed, not a test of fit. Read the diagonal as the variance at each observation and the other cells as the covariances. The same value in every off-diagonal cell is compound symmetry, the result of a random intercept. A band that fades away from the diagonal comes from a correlation that depends on the distance. A diagonal that grows towards the lower right comes from random slopes: the variance of a subject grows with time.
+cannot: It does not show whether the data agree with these matrices; the covariance plots and the variogram do. It describes one subject: with missing visits the matrix is smaller, and the subject with the most observations is shown.
+
+### healthy
+title: A common level and a fading band
+scenario: ar1_ri
+see: R has a band that fades away from the diagonal. V is R plus a constant for every cell, so that all covariances are raised by the same amount and the fading band stands on a floor.
+cause: The model combines a random intercept, which gives all observations of a subject something in common, with a residual correlation that fades with the distance between visits.
+try: Nothing; this is a sensible structure for data in which subjects differ in level and nearby visits resemble each other more than distant ones.
+numbers: v_cor_ends
+
+### constant
+title: The same covariance everywhere
+scenario: lin_ok
+see: R has the variance on the diagonal and zeros elsewhere. In V every cell off the diagonal has the same value, and the diagonal is the same at every visit.
+cause: A random intercept with independent residuals, which implies compound symmetry: the correlation between any two observations of a subject is the same, however far apart in time they are.
+try: If the data show correlation that fades with time (see the covariance and the correlation plots), add a residual structure such as AR1 or choose a structure that depends on the distance. Otherwise nothing.
+numbers: v_cor_ends
+
+### growing
+title: The variance grows towards the lower right
+scenario: slope_ok
+see: The diagonal of V grows from the first to the last observation, and the covariances in the later rows and columns are larger than in the first.
+cause: The model has a random slope in time: subjects differ in their slopes, so that they drift apart and the variance between them increases with time.
+try: Nothing, if the data show the same widening (the plot of the residuals by visit). If they do not, a model with a random intercept only may be enough.
+numbers: v_var_ratio

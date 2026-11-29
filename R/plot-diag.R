@@ -197,7 +197,7 @@ theme_lmmlab <- function(base_size = 11) {
   ggplot2::ggplot(a, ggplot2::aes(.data$col, .data$row, fill = .data$value, alpha = .data$low)) +
     ggplot2::geom_tile(colour = "white") +
     ggplot2::scale_alpha_manual(values = c(`FALSE` = 1, `TRUE` = 0.4), guide = "none") +
-    {if (nlevels(a$col) <= 8L) ggplot2::geom_text(ggplot2::aes(label = .data$label), size = 2.6, lineheight = 0.9, alpha = 1)} +
+    {if (nlevels(a$col) <= 8L) ggplot2::geom_text(ggplot2::aes(label = .data$label), size = c(2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.3)[nlevels(a$col)], lineheight = 0.85, alpha = 1)} +
     ggplot2::scale_fill_gradient2(low = "#2C6E9E", mid = "white", high = .col_model, midpoint = 0, na.value = "grey90",
                                   limits = if (cor) c(-1, 1) else NULL, name = if (cor) "correlation" else "covariance") +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel)) +

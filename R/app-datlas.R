@@ -60,17 +60,25 @@
           bslib::accordion_panel("What it cannot tell you", h$cannot, value = "cannot"))))
   })
 
-  output$da_ref <- shiny::renderPlot({ e <- ex(input$da_plot, "healthy"); shiny::req(is.null(e$error)); e$plot })
-  output$da_sel <- shiny::renderPlot({ e <- ex(input$da_plot, pat()); shiny::req(is.null(e$error)); e$plot })
+  # Plots with labels in the cells are drawn at a higher resolution, so that the labels are about 11 pixels high
+  ref_plot <- function() { e <- ex(input$da_plot, "healthy"); shiny::req(is.null(e$error)); e$plot }
+  sel_plot <- function() { e <- ex(input$da_plot, pat()); shiny::req(is.null(e$error)); e$plot }
+  output$da_ref <- shiny::renderPlot(ref_plot())
+  output$da_sel <- shiny::renderPlot(sel_plot())
+  output$da_ref_w <- shiny::renderPlot(ref_plot(), res = 110)
+  output$da_sel_w <- shiny::renderPlot(sel_plot(), res = 110)
 
   output$da_examples <- shiny::renderUI({
     p <- pat(); tg <- shiny::tags
+    wide <- identical(cur()$wide, "yes")                                                  # plots with labels in the cells need the full width
+    h <- if (wide) "430px" else "380px"
+    id <- function(x) if (wide) paste0(x, "_w") else x
     if (identical(p, "healthy"))
-      bslib::card(bslib::card_header("A healthy study"), shiny::plotOutput("da_sel", height = "400px"))
+      bslib::card(bslib::card_header("A healthy study"), shiny::plotOutput(id("da_sel"), height = if (wide) h else "400px"))
     else
-      bslib::layout_columns(col_widths = c(6, 6),
-        bslib::card(bslib::card_header(tg$span("Healthy ", tg$span(class = "badge bg-success", "reference"))), shiny::plotOutput("da_ref", height = "380px")),
-        bslib::card(bslib::card_header(tg$span(cur()$patterns[[p]]$title, " ", tg$span(class = "badge bg-warning text-dark", "pattern"))), shiny::plotOutput("da_sel", height = "380px")))
+      bslib::layout_columns(col_widths = if (wide) c(12, 12) else c(6, 6),
+        bslib::card(bslib::card_header(tg$span("Healthy ", tg$span(class = "badge bg-success", "reference"))), shiny::plotOutput(id("da_ref"), height = h)),
+        bslib::card(bslib::card_header(tg$span(cur()$patterns[[p]]$title, " ", tg$span(class = "badge bg-warning text-dark", "pattern"))), shiny::plotOutput(id("da_sel"), height = h)))
   })
 
   output$da_text <- shiny::renderUI({

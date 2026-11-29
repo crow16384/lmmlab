@@ -7,11 +7,12 @@
 # a random slope in time; `mean` a function of time and arm; `noise` the shape of the residual distribution.
 .sim_gauss <- function(seed, n = 60L, times = 0:4, sd = 2, rho = 0, sd_b = c(2, 0), corr_b = 0,
                        mean = function(t, arm) 10 + 0.6 * t + 0.4 * arm * t,
-                       noise = c("normal", "t3", "skew"), shift = NULL, spike = NULL, dropout = 0, lag_cor = c("ar1", "cs")) {
+                       noise = c("normal", "t3", "skew"), shift = NULL, spike = NULL, dropout = 0, lag_cor = c("ar1", "cs"), cor_time = FALSE) {
   noise <- match.arg(noise); lag_cor <- match.arg(lag_cor)
   .with_seed(seed, {
     p <- length(times); sdv <- rep_len(sd, p)
-    R <- if (lag_cor == "ar1") rho^abs(outer(seq_len(p), seq_len(p), "-")) else { M <- matrix(rho, p, p); diag(M) <- 1; M }
+    pos <- if (cor_time) times else seq_len(p)                                            # correlation by time distance or by visit number
+    R <- if (lag_cor == "ar1") rho^abs(outer(pos, pos, "-")) else { M <- matrix(rho, p, p); diag(M) <- 1; M }
     L <- chol(R)
     id <- rep(seq_len(n), each = p); t <- rep(times, n); arm <- rep(rep(0:1, length.out = n), each = p)
     z <- matrix(stats::rnorm(n * p), n, p) %*% L                                      # correlated standard normals

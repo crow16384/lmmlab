@@ -6,7 +6,7 @@ SC <- lmmlab:::.dscenarios()
 reg <- lmmlab:::.diag_plots()
 M <- function(id) lmmlab:::.dsc_metrics(lmmlab:::.dsc_get(id))
 # plots whose page is still to be written (shrinks wave by wave; empty when the atlas is complete)
-pending <- c("variogram", "acf", "cov_heatmap", "cor_heatmap", "cov_diff", "matrices", "q_qq", "q_hist", "q_fitted", "q_visit", "calibration",
+pending <- c("q_qq", "q_hist", "q_fitted", "q_visit", "calibration",
              "binned", "dispersion", "zeros", "profiles", "blup_qq", "blup_pairs", "G_matrix", "influence")
 
 test_that("the texts cover the registry of plots, except the pages still pending", {
@@ -26,6 +26,22 @@ test_that("the texts cover the registry of plots, except the pages still pending
       expect_true(all(trimws(strsplit(z$numbers %||% "", ",")[[1L]]) %in% c("", lmmlab:::.metric_keys)), info = paste(pl, nm))
     }
   }
+})
+
+test_that("pages whose plots carry labels in the cells are laid out at full width", {
+  wide <- names(A)[vapply(A, function(a) identical(a$wide, "yes"), NA)]
+  expect_setequal(wide, c("cov_heatmap", "cor_heatmap", "cov_diff", "matrices"))
+  expect_true(all(is.null(unlist(lapply(A[setdiff(names(A), wide)], `[[`, "wide")))))
+  x <- c("## plot:a", "title: A", "wide: yes", "### healthy", "scenario: s"); expect_equal(lmmlab:::.parse_atlas(x)$a$wide, "yes")
+  skip_if_not_installed("shiny"); skip_if_not_installed("bslib"); skip_on_cran()
+  shiny::testServer(lmmlab:::.app_server(NULL), {
+    session$setInputs(da_plot = "cov_heatmap", da_pattern = "thin")
+    expect_match(as.character(output$da_examples$html), 'col-widths-sm="12,12"', fixed = TRUE)
+    session$setInputs(da_plot = "qq", da_pattern = "heavy")
+    expect_match(as.character(output$da_examples$html), 'col-widths-sm="6,6"', fixed = TRUE)
+  })
+  expect_match(lmmlab:::.metric_text("acf_out", list(acf_out = 1L, acf_n = 4L)), "1 of the 4 lags lies", fixed = TRUE)
+  expect_match(lmmlab:::.metric_text("acf_out", list(acf_out = 3L, acf_n = 5L)), "3 of the 5 lags lie", fixed = TRUE)
 })
 
 test_that("the text parser reads plots and patterns and refuses what it cannot read", {
@@ -74,6 +90,46 @@ test_that("every scenario contains the flaw its texts describe, and the healthy 
   ss <- tapply(r$marginal, tt, stats::sd); expect_gt(ss[[3L]], 2 * ss[[1L]])                   # a fan: longer strips on the right
   r <- lmmlab:::.dsc_get("lin_ok")$diag$residuals
   expect_lt(stats::sd(r$conditional), stats::sd(r$marginal))                                  # the conditional panel is the narrower one
+})
+
+test_that("the covariance scenarios contain the structure their texts describe", {
+  ok <- M("ar1_ok"); cs <- M("cs_for_ar1"); ac <- M("ar1_for_cs"); sp <- M("spacing"); he <- M("het"); sa <- M("sparse")
+  # the healthy model: bars inside the bounds, points on the line, small differences
+  expect_lte(ok$acf_out, 1L); expect_true(abs(ok$vg_start - 1) < 0.15 && abs(ok$vg_end - 1) < 0.15); expect_lt(ok$rel_diff, 0.2); expect_lt(ok$cor_gap, 0.2)
+  # one common correlation for data that fade: tall bar at lag 1, a flat line under rising points
+  expect_gt(cs$acf1, 3 * cs$acf1_bound); expect_gt(cs$vg_end, 1.5); expect_lt(cs$vg_start, 0.7); expect_gt(cs$rel_diff, 0.25)
+  # a correlation that fades for data that do not fade: negative at lag 1, positive later, a rising line over level points
+  expect_lt(ac$acf1, -ac$acf1_bound); expect_lt(ac$vg_end, 0.7); expect_gt(ac$cor_gap, 0.4)
+  d <- lmmlab:::.dsc_get("ar1_for_cs")$diag$acf; expect_true(all(d$acf[d$lag >= 3] > d$bound[d$lag >= 3]))
+  # unequal spacing: the structure counts visits
+  expect_gt(sp$acf_out, 0L); expect_gt(sp$cor_gap, 0.2)
+  a1 <- lmmlab:::.dsc_get("cs_for_ar1")$diag$acf                                       # tall at lag 1, smaller at lag 2, negative and outside at the long lags
+  expect_gt(a1$acf[1L], a1$acf[2L]); expect_gt(a1$acf[2L], a1$bound[2L]); expect_true(all(a1$acf[4:5] < -a1$bound[4:5]))
+  a2 <- lmmlab:::.dsc_get("spacing")$diag$acf                                          # lag 3 below the bound, lag 4 negative but inside
+  expect_lt(a2$acf[3L], -a2$bound[3L]); expect_lt(a2$acf[4L], 0); expect_gt(a2$acf[4L], -a2$bound[4L]); expect_true(all(abs(a2$acf[1:2]) < a2$bound[1:2]))
+  cs <- lmmlab:::.dsc_get("spacing")$diag$cov_compare; ce <- stats::cov2cor(cs$empirical); cm <- stats::cov2cor(cs$model)
+  expect_gt(ce[1, 2], cm[1, 2]); expect_lt(ce[4, 5], cm[4, 5] - 0.15); expect_equal(cm[1, 2], cm[4, 5], tolerance = 1e-8)   # the model has one correlation for every step
+  sv <- lmmlab:::.dsc_get("sparse")$diag; expect_lt(tail(sv$variogram$empirical, 1), 0.2 * tail(sv$variogram$model, 1)); expect_lte(tail(sv$variogram$n, 1), 4L)
+  expect_equal(sv$cov_compare$pd$n_min, 2); expect_gt(sum(sign(sv$cov_compare$empirical[upper.tri(sv$cov_compare$empirical)]) != sign(sv$cov_compare$model[upper.tri(sv$cov_compare$model)])), 0L)
+  cd <- lmmlab:::.dsc_get("cs_for_ar1")$diag$cov_compare; df <- cd$empirical - cd$model; pp <- nrow(df)
+  expect_gt(mean(df[cbind(seq_len(pp - 1L), 2:pp)]), 0); expect_lt(df[1L, pp], 0)                                               # a band: positive next to the diagonal, negative in the corner
+  hd <- lmmlab:::.dsc_get("het")$diag$cov_compare; dd <- diag(hd$empirical - hd$model); expect_true(dd[1L] < 0 && dd[length(dd)] > 0 && which.max(abs(dd)) == length(dd))
+  expect_length(unique(as.vector(lmmlab:::.dsc_get("ar1_ok")$diag$cov_compare$n_pairs)), 1L)                                   # healthy: no pale cell
+  tm <- lmmlab:::.dsc_get("spacing")$study$data_obj$data$TIME; expect_equal(sort(unique(tm)), c(0, 1, 2, 4, 8))
+  # one variance per visit missing
+  expect_lt(he$var_lo, 0.3); expect_gt(he$var_hi, 2)
+  # few subjects: pale pairs and a matrix that cannot be a correlation matrix
+  expect_lte(sa$n_min, 5L); expect_gt(sa$n_low, 0L); expect_lt(sa$min_eig, 0)
+  # the matrices of the model
+  mm <- function(id) lmmlab:::.subject_mats(lmmlab:::.dsc_get(id)$diag, NULL)$z
+  V <- mm("lin_ok")$V; off <- V[row(V) != col(V)]; expect_equal(max(off) - min(off), 0, tolerance = 1e-8); expect_equal(max(diag(V)) - min(diag(V)), 0, tolerance = 1e-8)
+  R <- mm("lin_ok")$R; expect_true(all(R[row(R) != col(R)] == 0))
+  V <- mm("ar1_ri")$V; R <- mm("ar1_ri")$R; expect_true(all(diff(V[1, ]) < 0)); expect_true(all(V[row(V) != col(V)] - R[row(R) != col(R)] > 0)) # a fading band on a floor
+  expect_gt(min(V[row(V) != col(V)] - R[row(R) != col(R)]), 1)                                                                # a real floor, from the random intercept
+  nn <- lmmlab:::.dsc_get("sparse")$diag$cov_compare$n_pairs; off <- row(nn) != col(nn)
+  expect_equal(sa$n_low, sum(nn[upper.tri(nn)] < 0.3 * max(nn[off])))                                                          # pale pairs, counted once
+  expect_equal(max(V - R) - min(V - R), 0, tolerance = 1e-8)                                                                                           # the floor is the same everywhere
+  V <- mm("slope_ok")$V; expect_true(all(diff(diag(V)) > 0)); expect_gt(M("slope_ok")$v_var_ratio, 3)
 })
 
 test_that("every pattern of every page draws a ggplot with the sentences of its numbers", {
