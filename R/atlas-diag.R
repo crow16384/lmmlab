@@ -15,6 +15,15 @@
   }
 }
 
+# A non-Gaussian scenario: data from `.sim_glmm()`, a generalized model fitted with `family` and `engine`
+.glmm_scn <- function(seed, kind, family, engine = "lme4", ...) {
+  force(seed); force(kind); force(family); force(engine); a <- list(...)
+  function() {
+    st <- .sim_study_glmm(do.call(.sim_glmm, c(list(seed, kind), a)))
+    .sim_diagnose(st, lmm_spec(st, family = family), engine)
+  }
+}
+
 .dscenarios <- function() {
   ri <- function(st) lmm_spec(st, ranef = "RI")
   list(
@@ -54,6 +63,16 @@
                    build = .gauss_scn(406, "continuous", ri, "nlme", influence = "yes", n = 60, sd = 1.5, sd_b = c(2, 0))),
     infl_group = list(title = "Four subjects lie far above the others over the whole study; fitted with a random intercept",
                       build = .gauss_scn(406, "continuous", ri, "nlme", influence = "yes", n = 60, sd = 1.5, sd_b = c(2, 0), shift = list(subject = c(2, 4, 6, 8), by = 14))),
+    q_ok = list(title = "Counts from a Poisson model with a random intercept; fitted with a Poisson model",
+                build = .glmm_scn(501, "pois", "poisson")),
+    q_over = list(title = "Overdispersed counts (negative binomial); fitted with a Poisson model",
+                  build = .glmm_scn(502, "nb", "poisson", n = 80L)),
+    q_zero = list(title = "A third of the counts are structural zeros; fitted with a Poisson model",
+                  build = .glmm_scn(503, "zip", "poisson")),
+    q_under = list(title = "Counts that vary less than a Poisson model allows (binomial with 5 trials); fitted with a Poisson model",
+                   build = .glmm_scn(504, "under", "poisson", n = 100L)),
+    q_arch = list(title = "The log-mean of the counts rises and falls in time; fitted with a straight line in time",
+                  build = .glmm_scn(505, "arch", "poisson")),
     re_heavy = list(title = "The subject intercepts have heavy tails (t distribution, 3 degrees of freedom); fitted as if normal",
                     build = .gauss_scn(402, "continuous", ri, "nlme", n = 80, sd = 1.5, sd_b = c(2.5, 0), re_noise = "t3")),
     re_mix = list(title = "Two kinds of subjects: 40% start about 6 units higher for a reason that is not in the model; fitted with one random intercept",
@@ -81,6 +100,7 @@
 # Every number is computed from the diagnosis of the scenario, so the sentence under a plot is as true as the plot.
 .dsc_metrics <- function(x) {
   d <- x$diag; r <- d$residuals
+  if (identical(d$kind, "glmm")) return(.dsc_metrics_q(d))
   k <- .time_key(r)
   sdp <- tapply(r$pearson, k, stats::sd)
   z <- r$cholesky; z <- z[is.finite(z)]; m <- mean(z); s <- stats::sd(z)
@@ -122,6 +142,16 @@
     acf_out = sprintf("%d of the %d lags %s outside the dashed bounds; with a correct model about one in twenty does by chance.", m$acf_out, m$acf_n, if (m$acf_out == 1L) "lies" else "lie"),
     vg_end = sprintf("At the longest lag the empirical semivariance is %.1f times the model value (1 means agreement).", m$vg_end),
     vg_start = sprintf("At the shortest lag the empirical semivariance is %.1f times the model value (1 means agreement).", m$vg_start),
+    q_ks = sprintf("Kolmogorov-Smirnov distance of the quantile residuals from the uniform distribution: %.3f (%s).", m$q_ks,
+                   if (m$q_ks_p < 1e-4) "p below 0.0001" else sprintf("p = %.3f", m$q_ks_p)),
+    q_tails = sprintf("Share of the quantile residuals below 0.1: %.0f%%; above 0.9: %.0f%% (10%% each under a correct model).", 100 * m$q_low, 100 * m$q_high),
+    q_mid = sprintf("Share of the quantile residuals between 0.4 and 0.6: %.0f%% (20%% under a correct model).", 100 * m$q_mid),
+    q_iqr = sprintf("Share of the quantile residuals between the quartiles 0.25 and 0.75: %.0f%% (50%% under a correct model).", 100 * m$q_iqr),
+    q_bins = sprintf("Quartiles of the quantile residuals in the lowest tenth of the predicted means: %.2f and %.2f; in the highest tenth: %.2f and %.2f (0.25 and 0.75 under a correct model).",
+                     m$q_bin_lo[1L], m$q_bin_lo[2L], m$q_bin_hi[1L], m$q_bin_hi[2L]),
+    q_visit = sprintf("The mean quantile residual by visit runs from %.2f (visit %s) to %.2f (visit %s); 0.5 under a correct model.", m$q_visit_lo, m$q_visit_lo_at, m$q_visit_hi, m$q_visit_hi_at),
+    q_disp = sprintf("Dispersion ratio %.2f (1 for a correct model, above 1 for overdispersion), simulation %s.", m$q_disp,
+                     if (m$q_disp_p < 1e-4) "p below 0.0001" else sprintf("p = %.3f", m$q_disp_p)),
     mean_gap = sprintf("The largest gap between an observed mean and the model mean at a visit is %.1f, which is %.0f%% of the residual SD (%.1f).", m$mean_gap, 100 * m$mean_gap / m$res_sd, m$res_sd),
     obs_spread = sprintf("The spread of the observed values at the last visit is %.1f times that at the first.", m$obs_spread),
     re_shape = sprintf("Predicted %s: skewness %.2f, excess kurtosis %.2f (both 0 for a normal distribution).", m$re_term, m$re_skew, m$re_exkurt),
@@ -141,6 +171,19 @@
     top_z = sprintf("The largest decorrelated residual is %.1f standard deviations from zero (subject %s).", abs(m$top_z), m$top_subject),
     .abort(paste0("Unknown metric `", key, "`."), "lmmlab_bad_arg"))
 }
+# Non-Gaussian models: numbers read off the quantile residuals, which are uniform on (0, 1) under a correct model
+.dsc_metrics_q <- function(d) {
+  r <- d$residuals; u <- r$quantile; k <- .time_key(r); tt <- d$tests
+  mv <- tapply(u, k, mean); b <- .bins(r$pred_pop, 10L); qs <- function(z) stats::quantile(z, c(0.25, 0.75), names = FALSE)
+  lo <- qs(u[b == min(b)]); hi <- qs(u[b == max(b)])
+  list(q_ks = tt$statistic[tt$test == "uniformity"], q_ks_p = tt$p.value[tt$test == "uniformity"],
+       q_low = mean(u < 0.1), q_high = mean(u > 0.9), q_mid = mean(u > 0.4 & u < 0.6), q_iqr = mean(u > 0.25 & u < 0.75),
+       q_visit_lo = min(mv), q_visit_hi = max(mv), q_visit_lo_at = names(mv)[which.min(mv)], q_visit_hi_at = names(mv)[which.max(mv)],
+       q_bin_lo = lo, q_bin_hi = hi, q_bin_n = length(unique(b)),
+       q_disp = tt$statistic[tt$test == "dispersion"], q_disp_p = tt$p.value[tt$test == "dispersion"],
+       q_zero = if (any(tt$test == "zeros")) tt$statistic[tt$test == "zeros"] else NA_real_)
+}
+
 # Subjects and random effects: profiles, predicted random effects, their matrix, influence
 .dsc_metrics3 <- function(d, r, k) {
   w <- list()
@@ -167,7 +210,7 @@
   w
 }
 
-.metric_keys <- c("mean_gap", "obs_spread", "re_shape", "re_top", "re_cor", "g_sd", "g_cor", "infl_top", "infl_n", "sd_ratio", "skew", "ex_kurt", "curv_p", "max_mean", "top_z", "acf1", "acf_out", "vg_end", "vg_start", "rel_diff", "cor_gap",
+.metric_keys <- c("q_ks", "q_tails", "q_mid", "q_iqr", "q_bins", "q_visit", "q_disp", "mean_gap", "obs_spread", "re_shape", "re_top", "re_cor", "g_sd", "g_cor", "infl_top", "infl_n", "sd_ratio", "skew", "ex_kurt", "curv_p", "max_mean", "top_z", "acf1", "acf_out", "vg_end", "vg_start", "rel_diff", "cor_gap",
                   "var_range", "min_eig", "n_range", "v_cor_ends", "v_var_ratio")
 
 # Texts: inst/app/help/diagnostics.md --------------------------------------------------------------------

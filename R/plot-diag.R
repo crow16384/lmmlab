@@ -325,7 +325,7 @@ theme_lmmlab <- function(base_size = 11) {
                   subtitle = .wrap(sprintf("Uniform on (0, 1) under a correct model. KS distance %.3f, p %s; %s. %s.", k$statistic,
                                            format.pval(k$p.value, digits = 2, eps = 1e-4), o$note, .sim_sub(d))),
                   x = "Expected (uniform)", y = "Quantile residual", caption = .cap(d)) +
-    theme_lmmlab()
+    theme_lmmlab() + ggplot2::theme(plot.title.position = "plot", plot.caption.position = "plot")   # an equal-aspect panel is narrow: align the texts to the plot
 }
 
 .p_q_hist <- function(d) {

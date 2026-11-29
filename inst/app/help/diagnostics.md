@@ -564,3 +564,163 @@ see: Three stems rise above the dashed line, at clearly different heights, and a
 cause: A small group of subjects far above the rest (four of 60 here). Leaving one out changes little, because the other three still pull the estimates in the same direction, so each stem is lower than a single such subject would give.
 try: Do not stop at the flagged subjects. Look at the random-effects plots for subjects that stand out together, and refit without the whole group to see what it does to the fixed effects.
 numbers: infl_top, infl_n
+
+## plot:q_qq
+title: QQ plot of the quantile residuals
+checks: Whether the model for counts or binary data produces data like the ones observed, in the whole distribution.
+reading: For a non-normal response the usual residuals have no known distribution, so lmmlab simulates the data from the fitted model many times, with new random effects, and for each observation counts the share of simulated values below the observed one. For discrete data the tie is broken at random. That share is the quantile residual. If the model is right it is uniform on the interval from 0 to 1: any value is as likely as any other. The plot sorts the quantile residuals and sets them against the evenly spaced values a uniform distribution would give. The orange line is the line of equality. Points on the line mean that the simulated data resemble the real data. A curve below the line at the left and above it at the right (an S) means that the data are more spread out than the model allows: too many observations fall in the extreme tails of the model. The reverse S, above the line at the left and below it at the right, means that the data are more tightly packed than the model allows.
+cannot: It tests the shape of the whole distribution and says almost nothing about where the model is wrong. Overdispersion, extra zeros and a wrong family all give the same S. A mean that is wrong in a way that averages out (too high at some visits, too low at others) can leave the plot almost straight; the plots by visit and by predicted mean show it. A random-effects variance that is wrong is also seen only in part.
+
+### healthy
+title: Points on the line
+scenario: q_ok
+see: The points follow the diagonal from the lower left corner to the upper right, with small wobbles.
+cause: The family, the mean and the random-effects variance are consistent with the data.
+try: Nothing. Read the plots by visit and by predicted mean as well, because this one can look good when the mean is wrong.
+numbers: q_ks
+
+### over
+title: An S shape
+scenario: q_over
+see: The curve runs below the diagonal at the left, above it at the right and is steep in the middle. The bend is stronger at the left.
+cause: The counts vary more than a Poisson model allows (overdispersion): the model expects values near the mean and sees many far from it, mostly zeros and a few large values.
+try: Fit a negative binomial model (a family that adds a dispersion parameter), or add an observation-level random effect, and draw the plot again. The dispersion check tells how large the excess is.
+numbers: q_ks, q_tails
+
+### zeros
+title: An S shape from extra zeros
+scenario: q_zero
+see: The same S as for overdispersion, with a strong bend at the left: about a third of the points lie in the lowest tenth.
+cause: A share of the observations is zero for a reason that the count model does not contain (subjects who cannot respond, a measurement that fails). The zeros are more numerous than the Poisson distribution gives at that mean.
+try: Compare the number of zeros with the number the model gives (the zero check). If they differ, use a model with zero inflation or a hurdle; a negative binomial model may take care of part of it.
+numbers: q_ks, q_tails
+
+### under
+title: A reverse S
+scenario: q_under
+see: The curve runs above the diagonal at the left, below it at the right and is flat in the middle. The deviation is smaller than in the overdispersed example, and it matters just as much.
+cause: The counts vary less than a Poisson model allows (underdispersion): they are bounded above, or are made of a limited number of trials, or an event cannot occur twice close together.
+try: A family with a fixed number of trials (binomial) when that is the structure of the data, or a model that allows the variance to be smaller than the mean. A Poisson model gives standard errors that are too large here, so conclusions are on the safe side, but the intervals of the predictions are too wide.
+numbers: q_ks, q_mid
+
+### bend
+title: Nearly straight with a wrong mean
+scenario: q_arch
+see: The points follow the line closely, with a slight wobble. Nothing in the plot says that the model is wrong.
+cause: The mean in time was modelled as a straight line on the log scale while it rises and falls. Errors in the two directions largely cancel in the distribution of all the residuals.
+try: Do not stop at this plot. The quantile residuals by visit show the error (they are far from 0.5 at both ends and in the middle). Add a quadratic term or use time as a factor.
+numbers: q_ks, q_visit
+
+## plot:q_hist
+title: Histogram of the quantile residuals
+checks: The same as the QQ plot, in a form that shows where on the interval from 0 to 1 the residuals pile up.
+reading: The quantile residuals are uniform on the interval from 0 to 1 under a correct model, so the histogram, with the density on the vertical axis, is flat at the height of the orange line, 1. Ten bars of equal width each hold a tenth of the values. A bar above the line holds more values than expected, and a bar below it fewer. Values near 0 mean observations lower than the model expected, and values near 1 mean observations higher than expected. The bars wander by chance; with a few hundred observations a bar can be 20 to 30 percent off the line in a good model.
+cannot: Like the QQ plot, it shows the shape of the whole distribution, not the cause. With a few dozen observations the bars are too noisy to read, and the discrete nature of counts makes the first and last bars wobble.
+
+### healthy
+title: A flat histogram
+scenario: q_ok
+see: All ten bars are near the orange line at height 1, without a trend.
+cause: The model reproduces the distribution of the data.
+try: Nothing.
+numbers: q_ks, q_tails
+
+### over
+title: High at both ends
+scenario: q_over
+see: The first and the last bars are well above the line, the first much higher, and the bars between them are below it: a U.
+cause: Overdispersion: more observations than expected are far below or far above the mean.
+try: Use a family with a dispersion parameter (negative binomial) or an observation-level random effect.
+numbers: q_tails, q_mid
+
+### zeros
+title: A very tall first bar
+scenario: q_zero
+see: The first bar is about three times the height of the line, the last bar is also above it, and most of the others are below.
+cause: Many zeros that the model does not expect. Each zero gets a quantile residual in the lowest tenth.
+try: Check the number of zeros against the model (the zero check); add zero inflation or a hurdle part.
+numbers: q_tails
+
+### under
+title: A hump in the middle
+scenario: q_under
+see: The bars at both ends are well below the line, the last one very low, and the bars in the middle are above it.
+cause: Underdispersion: the data are packed more tightly around the mean than the model expects.
+try: Use a family that matches the structure of the data (binomial with a known number of trials), or a model with a variance below the mean.
+numbers: q_mid, q_tails
+
+## plot:q_fitted
+title: Quantile residuals against the predicted mean
+checks: Whether the model fits equally well for small and large predicted means.
+reading: The horizontal axis is the rank of the predicted mean: the left side holds the observations with the lowest means, and the right side those with the highest means. The ranks spread the points evenly, whatever the scale. Each point is one quantile residual. The grey dashed lines mark the expected quartiles 0.25, 0.5 and 0.75, and the orange lines are the observed quartiles in ten bins of equal size. If the model is right, the orange lines follow the dashed ones, flat and at the same heights. An orange line that moves away from its dashed line in some part of the plot shows where the model is wrong.
+cannot: The predicted mean here is the population-level mean (the random effects are set to zero), so it is a combination of time and covariates, and the plot cannot distinguish between them. With a handful of bins and ties in the predicted means the lines wiggle even in a good model; look for a trend or a clear shift, not for every bump.
+
+### healthy
+title: Orange lines on the dashed lines
+scenario: q_ok
+see: The three orange lines run close to the dashed ones, with small irregular bumps.
+cause: The model fits equally well over the whole range of means.
+try: Nothing.
+numbers: q_bins, q_iqr
+
+### over
+title: Orange lines pulled down and apart
+scenario: q_over
+see: The orange lines lie lower than the dashed ones along the whole plot. The lower line falls well below the dashed line at 0.25, and the median line lies below 0.5. The orange lines are further apart than the dashed ones.
+cause: Overdispersion with many zeros: there are more very low residuals than the model expects. The lack of fit does not depend on the size of the mean, so the lines are shifted along their whole length and not tilted.
+try: A negative binomial model or an observation-level random effect.
+numbers: q_bins, q_iqr
+
+### under
+title: Orange lines pressed together
+scenario: q_under
+see: The lower and upper orange lines lie closer to the median line than the dashed ones do, so that the band between them is narrow.
+cause: Underdispersion: the data lie closer to the mean than the model expects.
+try: A family with a variance below the mean, or a binomial family when the number of trials is known.
+numbers: q_bins, q_iqr
+
+### curve
+title: The median line rises and falls
+scenario: q_arch
+see: The median line starts well below the dashed line at 0.5 (near 0.3), climbs to about 0.5 and above in the middle, and ends below 0.5 again (near 0.3) at the right.
+cause: The mean model has the wrong shape in time: it is a straight line on the log scale while the data rise and then fall. Observations with the lowest and highest predicted means are the ones at the first and last visits, where the model predicts too high a value.
+try: Add a quadratic term or a spline in time, or treat time as a factor, and draw the plot again.
+numbers: q_bins, q_visit
+
+## plot:q_visit
+title: Quantile residuals by visit
+checks: Whether the model fits equally well at every visit.
+reading: The plot has one box per visit. The line in the box is the median, the box covers the middle half of the values and the dots are single observations, spread sideways so that they do not hide each other. The diamond is the mean. Under a correct model the median is 0.5 and the box runs from 0.25 to 0.75 at every visit, and the diamond sits close to the median. A box that is shifted up or down shows that at this visit the model predicts too high or too low a value; a box that is taller or shorter than the others shows that the variance is wrong at this visit.
+cannot: The plot does not say whether a shifted visit is a mean problem or a variance problem on its own: the two can look alike. With few observations per visit the boxes are noisy. Visit means in a model with random effects can be shifted by single subjects.
+
+### healthy
+title: Boxes at 0.5 with equal height
+scenario: q_ok
+see: At every visit the box is centred near the horizontal line at 0.5 and its height is about half of the plot, from 0.25 to 0.75. The diamonds lie near the medians.
+cause: The model fits every visit.
+try: Nothing.
+numbers: q_visit, q_iqr
+
+### arch
+title: Diamonds below, above, below
+scenario: q_arch
+see: The diamonds are low at the first and the last visit (about 0.3) and high at the third and the fourth (above 0.6).
+cause: The mean model has the wrong shape in time. Where the model predicts too much the residuals are small, where it predicts too little they are large.
+try: Add a quadratic term, a spline or time as a factor to the mean model. The QQ plot of the same model is almost straight, so this plot is the one that shows the problem.
+numbers: q_visit
+
+### over
+title: Tall boxes at every visit
+scenario: q_over
+see: The boxes are taller than half of the plot at every visit, the dots fill the whole range from 0 to 1 with many at the bottom, and the diamonds are below 0.5 at every visit and almost at the same height.
+cause: Overdispersion: the problem does not depend on the visit, so the plots by visit show the same fault everywhere.
+try: A model with a dispersion parameter (negative binomial) or an observation-level random effect.
+numbers: q_visit, q_iqr
+
+### under
+title: Short boxes at every visit
+scenario: q_under
+see: The boxes are much shorter than half of the plot at every visit, with few dots near 0 and near 1.
+cause: Underdispersion: the data lie closer to the mean than a Poisson model expects.
+try: A binomial family when the number of trials is known, or a model with a variance below the mean.
+numbers: q_iqr

@@ -50,3 +50,24 @@
   f <- .sim_quiet(lmm_fit(spec, st, engine))
   list(study = st, fit = f, diag = .sim_quiet(lmm_diagnose(f, st, influence = influence, ...)))
 }
+
+# Non-Gaussian studies: subjects x visits, a random intercept, one family that is not the one fitted -------------
+# `kind`: pois (correct for a Poisson fit), nb (overdispersed counts), zip (extra zeros), under (underdispersed counts),
+# arch (the log-mean bends in time), bin (binary), bin_arch (binary, the logit bends in time).
+.sim_glmm <- function(seed, kind = c("pois", "nb", "zip", "under", "arch", "bin", "bin_arch"), n = 60L, p = 6L, sd_b = 0.5) {
+  kind <- match.arg(kind)
+  .with_seed(seed, {
+    id <- rep(seq_len(n), each = p); t <- rep(0:(p - 1L), n); b <- rep(stats::rnorm(n, 0, sd_b), each = p)
+    y <- switch(kind,
+      pois = stats::rpois(n * p, exp(1 + 0.15 * t + b)),
+      nb = stats::rnbinom(n * p, mu = exp(1 + 0.15 * t + b), size = 0.7),
+      zip = ifelse(stats::runif(n * p) < 0.35, 0L, stats::rpois(n * p, exp(1.2 + 0.1 * t + b))),
+      under = stats::rbinom(n * p, 5L, stats::plogis(-0.2 + 0.1 * t + b)),
+      arch = stats::rpois(n * p, exp(0.2 + 0.9 * t - 0.17 * t^2 + b)),
+      bin = stats::rbinom(n * p, 1L, stats::plogis(-0.6 + 0.35 * t + b)),
+      bin_arch = stats::rbinom(n * p, 1L, stats::plogis(-3 + 0.9 * (t - (p - 1L) / 2)^2 + b)))
+    data.frame(id = id, t = t, y = as.integer(y))
+  })
+}
+.sim_study_glmm <- function(df) lmm_roles(df, response = "y", subject = "id", time_cont = "t")
+

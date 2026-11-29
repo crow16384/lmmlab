@@ -6,7 +6,7 @@ SC <- lmmlab:::.dscenarios()
 reg <- lmmlab:::.diag_plots()
 M <- function(id) lmmlab:::.dsc_metrics(lmmlab:::.dsc_get(id))
 # plots whose page is still to be written (shrinks wave by wave; empty when the atlas is complete)
-pending <- c("q_qq", "q_hist", "q_fitted", "q_visit", "calibration", "binned", "dispersion", "zeros")
+pending <- c("calibration", "binned", "dispersion", "zeros")
 
 test_that("the texts cover the registry of plots, except the pages still pending", {
   expect_true(all(names(A) %in% names(reg)))
@@ -166,6 +166,46 @@ test_that("the subject and random-effect scenarios contain the flaw their texts 
   expect_equal(sum(sh$flag), 3L); expect_false(sh$flag[sh$subject == "S008"])                            # the fourth member stays under the line
   expect_gt(sh$cook_beta[sh$subject == "S008"], 3 * stats::median(ig$cook_beta))                         # yet it is well above a typical subject
   expect_gt(max(sh$cook_beta) / min(sh$cook_beta[sh$flag]), 1.3)                                         # heights differ
+})
+
+test_that("the quantile-residual scenarios contain the flaw their texts describe", {
+  ok <- M("q_ok"); ov <- M("q_over"); ze <- M("q_zero"); un <- M("q_under"); ar <- M("q_arch")
+  g <- function(id) lmmlab:::.dsc_get(id)$diag
+  hd <- function(id) hist(g(id)$residuals$quantile, breaks = seq(0, 1, 0.1), plot = FALSE)$counts / nrow(g(id)$residuals) * 10   # density by bar
+  expect_lt(ok$q_ks, 0.05); expect_gt(ok$q_ks_p, 0.1); expect_true(abs(ok$q_low - 0.1) < 0.04 && abs(ok$q_high - 0.1) < 0.04)
+  expect_true(all(hd("q_ok") > 0.6 & hd("q_ok") < 1.5))                                                   # a flat histogram
+  # overdispersion: a U with the first bar highest, an S in the QQ plot (below the line at the left, above it at the right)
+  ho <- hd("q_over"); expect_gt(ho[1L], 2); expect_gt(ho[10L], 1.2); expect_gt(ho[1L], ho[10L]); expect_true(all(ho[3:8] < 1))
+  u <- sort(g("q_over")$residuals$quantile); x <- stats::ppoints(length(u)); expect_lt(u[round(0.1 * length(u))], x[round(0.1 * length(u))]); expect_gt(u[round(0.9 * length(u))], x[round(0.9 * length(u))])
+  expect_gt(ov$q_ks, 0.15); expect_gt(ov$q_disp, 1.5); expect_lt(ov$q_mid, 0.15); expect_lt(ov$q_iqr, 0.4)
+  # the quartile lines of the plot by predicted mean: lower and median lines below their dashed lines everywhere, wider band than 0.5
+  r <- g("q_over")$residuals; b <- lmmlab:::.bins(r$pred_pop, 10L); qq <- function(f) tapply(r$quantile, b, f)
+  expect_true(all(qq(function(z) stats::median(z)) < 0.5)); expect_gt(mean(qq(function(z) diff(stats::quantile(z, c(.25, .75))))), 0.55); expect_lt(ov$q_bin_lo[1L], 0.2)
+  # extra zeros: the first bar about three times the line, the same S as overdispersion
+  hz <- hd("q_zero"); expect_gt(hz[1L], 2.5); expect_true(all(hz[2:9] < 1)); expect_gt(ze$q_low, 0.25)
+  # underdispersion: a hump, short boxes, narrow quartile band, a dispersion ratio far below 1
+  hu <- hd("q_under"); expect_lt(hu[1L], 0.7); expect_lt(hu[10L], 0.5); expect_gt(max(hu[4:8]), 1.2); expect_gt(un$q_mid, 0.24); expect_gt(un$q_iqr, 0.55); expect_lt(un$q_disp, 0.7)
+  ru <- g("q_under")$residuals; expect_lt(mean(tapply(ru$quantile, lmmlab:::.time_key(ru), function(z) diff(stats::quantile(z, c(.25, .75))))), 0.45)
+  bu <- lmmlab:::.bins(ru$pred_pop, 10L); expect_lt(mean(tapply(ru$quantile, bu, function(z) diff(stats::quantile(z, c(.25, .75))))), 0.45)
+  # a bent mean: the QQ plot is close to straight, the visit means are far from 0.5 at both ends and in the middle
+  expect_lt(ar$q_ks, 0.1); expect_lt(ar$q_visit_lo, 0.35); expect_gt(ar$q_visit_hi, 0.6)
+  mv <- tapply(g("q_arch")$residuals$quantile, lmmlab:::.time_key(g("q_arch")$residuals), mean)
+  expect_true(mv[1L] < 0.35 && mv[6L] < 0.35 && all(mv[3:4] > 0.58)); expect_gt(ar$q_ks, ok$q_ks)
+  rr <- g("q_arch")$residuals; mb <- tapply(rr$quantile, lmmlab:::.bins(rr$pred_pop, 10L), stats::median); expect_lt(mb[1L], 0.4); expect_lt(mb[10L], 0.4); expect_gt(max(mb[5:8]), 0.55)
+  expect_gt(max(hd("q_arch")), 0)                                                                         # drawn
+  bb <- lmmlab:::.bins(r$pred_pop, 10L)
+  expect_equal(ov$q_bin_lo, stats::quantile(r$quantile[bb == 1L], c(0.25, 0.75), names = FALSE)); expect_equal(ov$q_bin_hi, stats::quantile(r$quantile[bb == 10L], c(0.25, 0.75), names = FALSE))
+  expect_false(isTRUE(all.equal(ov$q_bin_lo, ov$q_bin_hi)))
+  # every pattern of the four pages points at the scenario that holds its flaw
+  sc <- function(pl, pt) A[[pl]]$patterns[[pt]]$scenario
+  expect_identical(c(sc("q_qq", "over"), sc("q_qq", "zeros"), sc("q_qq", "under"), sc("q_qq", "bend")), c("q_over", "q_zero", "q_under", "q_arch"))
+  expect_identical(c(sc("q_hist", "over"), sc("q_hist", "zeros"), sc("q_hist", "under")), c("q_over", "q_zero", "q_under"))
+  expect_identical(c(sc("q_fitted", "over"), sc("q_fitted", "under"), sc("q_fitted", "curve")), c("q_over", "q_under", "q_arch"))
+  expect_identical(c(sc("q_visit", "arch"), sc("q_visit", "over"), sc("q_visit", "under")), c("q_arch", "q_over", "q_under"))
+  expect_true(all(vapply(c("q_qq", "q_hist", "q_fitted", "q_visit"), function(pl) identical(sc(pl, "healthy"), "q_ok"), NA)))
+  # the numbers of the text
+  expect_match(lmmlab:::.metric_text("q_tails", ov), "27%", fixed = TRUE); expect_match(lmmlab:::.metric_text("q_ks", ov), "p below 0.0001", fixed = TRUE)
+  expect_match(lmmlab:::.metric_text("q_visit", ar), "visit 5", fixed = TRUE)
 })
 
 test_that("every pattern of every page draws a ggplot with the sentences of its numbers", {
