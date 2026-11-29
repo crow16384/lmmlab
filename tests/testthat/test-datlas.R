@@ -6,8 +6,7 @@ SC <- lmmlab:::.dscenarios()
 reg <- lmmlab:::.diag_plots()
 M <- function(id) lmmlab:::.dsc_metrics(lmmlab:::.dsc_get(id))
 # plots whose page is still to be written (shrinks wave by wave; empty when the atlas is complete)
-pending <- c("q_qq", "q_hist", "q_fitted", "q_visit", "calibration",
-             "binned", "dispersion", "zeros", "profiles", "blup_qq", "blup_pairs", "G_matrix", "influence")
+pending <- c("q_qq", "q_hist", "q_fitted", "q_visit", "calibration", "binned", "dispersion", "zeros")
 
 test_that("the texts cover the registry of plots, except the pages still pending", {
   expect_true(all(names(A) %in% names(reg)))
@@ -130,6 +129,43 @@ test_that("the covariance scenarios contain the structure their texts describe",
   expect_equal(sa$n_low, sum(nn[upper.tri(nn)] < 0.3 * max(nn[off])))                                                          # pale pairs, counted once
   expect_equal(max(V - R) - min(V - R), 0, tolerance = 1e-8)                                                                                           # the floor is the same everywhere
   V <- mm("slope_ok")$V; expect_true(all(diff(diag(V)) > 0)); expect_gt(M("slope_ok")$v_var_ratio, 3)
+})
+
+test_that("the subject and random-effect scenarios contain the flaw their texts describe", {
+  g <- function(id) lmmlab:::.dsc_get(id)$diag
+  zs <- function(x) (x - mean(x)) / stats::sd(x)
+  # profiles: an arch of gaps for the bent trend, a widening fan for random slopes, one line far above for a whole subject
+  ok <- M("lin_ok"); cu <- M("curve"); fa <- M("slope"); su <- M("subj_out")
+  expect_lt(ok$mean_gap / ok$res_sd, 0.25); expect_gt(cu$mean_gap / cu$res_sd, 0.4)
+  r <- g("curve")$residuals; gp <- stats::aggregate(observed - fitted ~ time, r, mean)[[2L]]
+  expect_true(all(gp[c(1L, 5L)] < -0.8) && all(gp[2:4] > 0.4))                                          # below at both ends, above in the middle
+  expect_lt(ok$obs_spread, 1.5); expect_gt(fa$obs_spread, 1.8); expect_lt(su$mean_gap / su$res_sd, 0.25)
+  rs <- g("subj_out")$residuals; mn <- tapply(rs$observed, rs$subject, mean)
+  expect_gt(mn[["S012"]], max(mn[names(mn) != "S012"]) + 5)                                              # far above every other subject
+  # random-effect QQ: heavy tails, a staircase for two groups, one extreme point
+  he <- M("re_heavy"); mx <- M("re_mix")
+  expect_gt(he$re_exkurt, 3); expect_gt(he$re_top_z, 3.5); expect_lt(ok$re_top_z, 3); expect_gt(he$re_skew, 0.5)
+  b <- sort(g("re_mix")$ranef[["(Intercept)"]]); expect_lt(mx$re_exkurt, -1); expect_gt(max(diff(b)), 3 * stats::median(diff(b)))
+  expect_gt(abs(su$re_top_z), 4); expect_identical(su$re_top_subject, "S012")
+  bz <- sort(abs(zs(g("subj_out")$ranef[["(Intercept)"]])), decreasing = TRUE); expect_lt(bz[2L], 2.6)
+  # scatter and G: a slant that is real, a variance near zero, one subject beyond the cloud
+  sl <- M("slope_ok"); co <- M("re_corr"); fl <- M("re_flat")
+  expect_lt(abs(sl$g_cor), 0.3); expect_gt(co$g_cor, 0.6); expect_gt(co$re_cor, co$g_cor)               # shrinkage inflates the correlation of predictions
+  expect_lt(fl$g_sd2, 0.15); expect_gt(fl$re_cor, 0.6)                                                   # the correlation of predictions is an artefact next to a variance near zero
+  expect_lt(stats::sd(g("re_flat")$ranef$TIME), 0.05 * stats::sd(g("re_flat")$ranef[["(Intercept)"]]))
+  Gf <- g("re_flat")$fit$varcomp$G; expect_lt(Gf[2L, 2L], 0.05); Gc <- g("re_corr")$fit$varcomp$G; expect_gt(abs(Gc[1L, 2L]), 0.9 * Gc[2L, 2L])
+  bo <- g("subj_out_sl")$ranef; j <- which(bo$subject == "S012")
+  expect_gt(zs(bo[["(Intercept)"]])[j], 4); expect_lt(zs(bo$TIME)[j], zs(bo[["(Intercept)"]])[j] / 2)
+  # influence: nothing for the healthy study, one tall stem for a subject, a hidden member of a group
+  io <- g("infl_ok")$influence; expect_lt(max(io$cook_beta), 4 / nrow(io)); expect_identical(M("infl_ok")$infl_n, 0L)
+  is <- g("subj_out")$influence; o <- is[order(-is$cook_beta), ]
+  expect_identical(o$subject[1L], "S012"); expect_gt(o$cook_beta[1L] / o$cook_beta[2L], 1.7); expect_gt(sum(is$flag), 1L)
+  ms <- M("subj_out"); expect_equal(ms$infl_thr, 4 / nrow(is)); expect_identical(ms$infl_subject, "S012"); expect_equal(ms$infl_top, max(is$cook_beta))   # what the text reports
+  expect_match(lmmlab:::.metric_text("infl_top", ms), "S012", fixed = TRUE); expect_match(lmmlab:::.metric_text("infl_top", ms), "0.067", fixed = TRUE)
+  ig <- g("infl_group")$influence; sh <- ig[ig$subject %in% sprintf("S%03d", c(2, 4, 6, 8)), ]
+  expect_equal(sum(sh$flag), 3L); expect_false(sh$flag[sh$subject == "S008"])                            # the fourth member stays under the line
+  expect_gt(sh$cook_beta[sh$subject == "S008"], 3 * stats::median(ig$cook_beta))                         # yet it is well above a typical subject
+  expect_gt(max(sh$cook_beta) / min(sh$cook_beta[sh$flag]), 1.3)                                         # heights differ
 })
 
 test_that("every pattern of every page draws a ggplot with the sentences of its numbers", {

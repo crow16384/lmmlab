@@ -7,8 +7,9 @@
 # a random slope in time; `mean` a function of time and arm; `noise` the shape of the residual distribution.
 .sim_gauss <- function(seed, n = 60L, times = 0:4, sd = 2, rho = 0, sd_b = c(2, 0), corr_b = 0,
                        mean = function(t, arm) 10 + 0.6 * t + 0.4 * arm * t,
-                       noise = c("normal", "t3", "skew"), shift = NULL, spike = NULL, dropout = 0, lag_cor = c("ar1", "cs"), cor_time = FALSE) {
-  noise <- match.arg(noise); lag_cor <- match.arg(lag_cor)
+                       noise = c("normal", "t3", "skew"), shift = NULL, spike = NULL, dropout = 0, lag_cor = c("ar1", "cs"), cor_time = FALSE,
+                       re_noise = c("normal", "t3"), re_mix = NULL) {
+  noise <- match.arg(noise); lag_cor <- match.arg(lag_cor); re_noise <- match.arg(re_noise)
   .with_seed(seed, {
     p <- length(times); sdv <- rep_len(sd, p)
     pos <- if (cor_time) times else seq_len(p)                                            # correlation by time distance or by visit number
@@ -21,9 +22,11 @@
       t3 = z / sqrt(matrix(stats::rchisq(n, 3) / 3, n, p)) / sqrt(3),                  # variance 1, heavy tails
       skew = (exp(0.9 * z) - exp(0.405)) / sqrt((exp(0.81) - 1) * exp(0.81)))        # lognormal, mean 0, variance 1
     e <- z * rep(sdv, each = n)
-    b0 <- stats::rnorm(n, 0, sd_b[1L]); b1 <- if (length(sd_b) > 1L && sd_b[2L] > 0) corr_b * b0 * sd_b[2L] / max(sd_b[1L], 1e-8) + sqrt(1 - corr_b^2) * stats::rnorm(n, 0, sd_b[2L]) else rep(0, n)
+    b0 <- if (re_noise == "t3") stats::rt(n, 3) * sd_b[1L] / sqrt(3) else stats::rnorm(n, 0, sd_b[1L])      # t3: heavy-tailed intercepts, same variance
+    if (!is.null(re_mix)) b0[seq_len(ceiling(re_mix$frac * n))] <- b0[seq_len(ceiling(re_mix$frac * n))] + re_mix$by   # a hidden subgroup
+    b1 <- if (length(sd_b) > 1L && sd_b[2L] > 0) corr_b * b0 * sd_b[2L] / max(sd_b[1L], 1e-8) + sqrt(1 - corr_b^2) * stats::rnorm(n, 0, sd_b[2L]) else rep(0, n)
     y <- mean(t, arm) + rep(b0, each = p) + rep(b1, each = p) * t + as.numeric(t(e))
-    if (!is.null(shift)) y[id == shift$subject] <- y[id == shift$subject] + shift$by                 # a whole subject
+    if (!is.null(shift)) y[id %in% shift$subject] <- y[id %in% shift$subject] + shift$by                 # a whole subject
     if (!is.null(spike)) { k <- which(id == spike$subject & t == spike$time); y[k] <- y[k] + spike$by }   # one observation
     if (dropout > 0) {                                                                  # monotone dropout, completely at random
       last <- pmin(p, stats::rgeom(n, dropout) + 1L)

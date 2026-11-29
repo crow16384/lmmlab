@@ -46,6 +46,22 @@
                   build = .gauss_scn(207, "visit", function(st) lmm_spec(st, ranef = "RI", resid = "AR1"), "nlme", n = 60, times = 0:5, sd = 1.5, rho = 0.6, sd_b = c(1.5, 0))),
     slope_ok = list(title = "Subjects differ in intercept and slope; fitted with a random intercept and a random slope",
                     build = .gauss_scn(208, "continuous", function(st) lmm_spec(st, ranef = "RI_SLOPE_UN"), "nlme", n = 60, sd = 1.2, sd_b = c(2, 1.1))),
+    subj_out = list(title = "One subject lies far above all the others over the whole study; fitted with a random intercept",
+                    build = .gauss_scn(401, "continuous", ri, "nlme", influence = "yes", n = 60, sd = 1.5, sd_b = c(2, 0), shift = list(subject = 12, by = 14))),
+    subj_out_sl = list(title = "One subject lies far above all the others over the whole study; fitted with a random intercept and a random slope",
+                       build = .gauss_scn(409, "continuous", function(st) lmm_spec(st, ranef = "RI_SLOPE_UN"), "nlme", n = 60, sd = 1.2, sd_b = c(2, 1.1), shift = list(subject = 12, by = 14))),
+    infl_ok = list(title = "Straight trends, random intercept, normal residuals; influence from leaving each subject out in turn",
+                   build = .gauss_scn(406, "continuous", ri, "nlme", influence = "yes", n = 60, sd = 1.5, sd_b = c(2, 0))),
+    infl_group = list(title = "Four subjects lie far above the others over the whole study; fitted with a random intercept",
+                      build = .gauss_scn(406, "continuous", ri, "nlme", influence = "yes", n = 60, sd = 1.5, sd_b = c(2, 0), shift = list(subject = c(2, 4, 6, 8), by = 14))),
+    re_heavy = list(title = "The subject intercepts have heavy tails (t distribution, 3 degrees of freedom); fitted as if normal",
+                    build = .gauss_scn(402, "continuous", ri, "nlme", n = 80, sd = 1.5, sd_b = c(2.5, 0), re_noise = "t3")),
+    re_mix = list(title = "Two kinds of subjects: 40% start about 6 units higher for a reason that is not in the model; fitted with one random intercept",
+                  build = .gauss_scn(403, "continuous", ri, "nlme", n = 80, sd = 1.2, sd_b = c(1, 0), re_mix = list(frac = 0.4, by = 6))),
+    re_corr = list(title = "Subjects who start higher also rise faster (true correlation 0.7); fitted with an unstructured intercept-slope matrix",
+                   build = .gauss_scn(404, "continuous", function(st) lmm_spec(st, ranef = "RI_SLOPE_UN"), "nlme", n = 80, sd = 1.2, sd_b = c(2, 1.1), corr_b = 0.7)),
+    re_flat = list(title = "Subjects hardly differ in their slopes (SD 0.1); fitted with a random slope anyway",
+                   build = .gauss_scn(405, "continuous", function(st) lmm_spec(st, ranef = "RI_SLOPE_UN"), "nlme", n = 40, sd = 1.5, sd_b = c(2, 0.1))),
     spike = list(title = "One recorded value is far too high (a recording error); fitted as if all values were reliable",
                  build = .gauss_scn(109, "continuous", ri, "nlme", n = 60, sd = 1.5, sd_b = c(2, 0),
                                     spike = list(subject = 7, time = 2, by = 9)))
@@ -86,7 +102,8 @@
   }
   m2 <- tryCatch(.subject_mats(d, NULL), error = function(e) NULL)
   if (!is.null(m2)) { V <- m2$z$V; k <- nrow(V); w2$v_cor_ends <- stats::cov2cor(V)[1L, k]; w2$v_var_ratio <- V[k, k] / V[1L, 1L]; w2$v_subject <- m2$subject }
-  c(w2, list(sd_ratio = unname(sdp[length(sdp)] / sdp[1L]), skew = mean(((z - m) / s)^3), ex_kurt = mean(((z - m) / s)^4) - 3,
+  w3 <- .dsc_metrics3(d, r, .time_key(r))
+  c(w2, w3, list(sd_ratio = unname(sdp[length(sdp)] / sdp[1L]), skew = mean(((z - m) / s)^3), ex_kurt = mean(((z - m) / s)^4) - 3,
        curv_p = cp, max_mean = unname(vm[which.max(abs(vm))]), top_z = z[mx], top_subject = as.character(r$subject[is.finite(r$cholesky)][mx]),
        sd_first = unname(sdp[1L]), sd_last = unname(sdp[length(sdp)])))
 }
@@ -105,6 +122,15 @@
     acf_out = sprintf("%d of the %d lags %s outside the dashed bounds; with a correct model about one in twenty does by chance.", m$acf_out, m$acf_n, if (m$acf_out == 1L) "lies" else "lie"),
     vg_end = sprintf("At the longest lag the empirical semivariance is %.1f times the model value (1 means agreement).", m$vg_end),
     vg_start = sprintf("At the shortest lag the empirical semivariance is %.1f times the model value (1 means agreement).", m$vg_start),
+    mean_gap = sprintf("The largest gap between an observed mean and the model mean at a visit is %.1f, which is %.0f%% of the residual SD (%.1f).", m$mean_gap, 100 * m$mean_gap / m$res_sd, m$res_sd),
+    obs_spread = sprintf("The spread of the observed values at the last visit is %.1f times that at the first.", m$obs_spread),
+    re_shape = sprintf("Predicted %s: skewness %.2f, excess kurtosis %.2f (both 0 for a normal distribution).", m$re_term, m$re_skew, m$re_exkurt),
+    re_top = sprintf("The most extreme predicted %s lies %.1f standard deviations from the mean (subject %s); among %d normal values the largest is typically near %.1f.", m$re_term, abs(m$re_top_z), m$re_top_subject, m$re_n, stats::qnorm((1 + 0.5^(1 / m$re_n)) / 2)),
+    re_cor = sprintf("Correlation of the predicted %s and %s: %.2f.", m$g_names[1L], m$g_names[2L], m$re_cor),
+    g_sd = sprintf("Estimated standard deviation of %s: %.2f; of %s: %.2f.", m$g_names[1L], m$g_sd1, m$g_names[2L], m$g_sd2),
+    g_cor = sprintf("Estimated correlation of %s and %s: %s.", m$g_names[1L], m$g_names[2L], if (is.na(m$g_cor)) "not defined (a variance is zero)" else sprintf("%.2f", m$g_cor)),
+    infl_top = sprintf("The largest Cook's distance is %.2f (subject %s), %.1f times the dashed line at %.3f.", m$infl_top, m$infl_subject, m$infl_top / m$infl_thr, m$infl_thr),
+    infl_n = sprintf("%d of %d subjects lie above the dashed line.", m$infl_n, m$infl_total),
     rel_diff = sprintf("The largest difference between the empirical and the model covariance is %.0f%% of the largest model covariance.", 100 * m$rel_diff),
     cor_gap = sprintf("The largest difference between the empirical and the model correlation is %.2f, between visits %s.", m$cor_gap, m$cor_gap_pair),
     var_range = sprintf("The empirical variance is %.1f to %.1f times the model variance, depending on the visit.", m$var_lo, m$var_hi),
@@ -115,7 +141,33 @@
     top_z = sprintf("The largest decorrelated residual is %.1f standard deviations from zero (subject %s).", abs(m$top_z), m$top_subject),
     .abort(paste0("Unknown metric `", key, "`."), "lmmlab_bad_arg"))
 }
-.metric_keys <- c("sd_ratio", "skew", "ex_kurt", "curv_p", "max_mean", "top_z", "acf1", "acf_out", "vg_end", "vg_start", "rel_diff", "cor_gap",
+# Subjects and random effects: profiles, predicted random effects, their matrix, influence
+.dsc_metrics3 <- function(d, r, k) {
+  w <- list()
+  g <- if ("group" %in% names(r)) as.character(r$group) else "all"
+  mm <- stats::aggregate(cbind(observed, fitted) ~ g + time, data = data.frame(g = g, time = r$time, observed = r$observed, fitted = r$fitted), FUN = mean)
+  w$mean_gap <- max(abs(mm$observed - mm$fitted)); w$res_sd <- stats::sd(r$marginal, na.rm = TRUE)
+  so <- tapply(r$observed, k, stats::sd); w$obs_spread <- unname(so[length(so)] / so[1L])
+  b <- d$ranef; tm <- setdiff(names(b), "subject")
+  if (length(tm)) {
+    u <- b[[tm[1L]]]; z <- (u - mean(u)) / stats::sd(u); j <- which.max(abs(z))
+    w$re_skew <- mean(z^3); w$re_exkurt <- mean(z^4) - 3; w$re_top_z <- z[j]; w$re_top_subject <- as.character(b$subject[j]); w$re_term <- tm[1L]; w$re_n <- length(u)
+    if (length(tm) > 1L) w$re_cor <- stats::cor(b[[tm[1L]]], b[[tm[2L]]])
+  }
+  G <- d$fit$varcomp$G
+  if (is.matrix(G) && nrow(G) > 1L) {
+    w$g_names <- rownames(G)[1:2]; w$g_sd1 <- sqrt(G[1L, 1L]); w$g_sd2 <- sqrt(G[2L, 2L])
+    w$g_cor <- if (G[2L, 2L] > 0) G[1L, 2L] / sqrt(G[1L, 1L] * G[2L, 2L]) else NA_real_
+  }
+  i <- d$influence
+  if (is.data.frame(i) && nrow(i)) {
+    j <- which.max(i$cook_beta); w$infl_top <- i$cook_beta[j]; w$infl_subject <- as.character(i$subject[j]); w$infl_thr <- 4 / nrow(i)
+    w$infl_n <- sum(i$flag %in% TRUE); w$infl_total <- nrow(i)
+  }
+  w
+}
+
+.metric_keys <- c("mean_gap", "obs_spread", "re_shape", "re_top", "re_cor", "g_sd", "g_cor", "infl_top", "infl_n", "sd_ratio", "skew", "ex_kurt", "curv_p", "max_mean", "top_z", "acf1", "acf_out", "vg_end", "vg_start", "rel_diff", "cor_gap",
                   "var_range", "min_eig", "n_range", "v_cor_ends", "v_var_ratio")
 
 # Texts: inst/app/help/diagnostics.md --------------------------------------------------------------------

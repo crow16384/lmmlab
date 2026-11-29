@@ -9,7 +9,7 @@
 * New tab "Atlas of diagnostics" in the application, with a page for each diagnostic plot: what it checks, how to
   read it, what it cannot tell, and patterns drawn from simulated studies with a known flaw next to a healthy
   reference, with the numbers behind each example. Pages exist for the residual plots and the covariance plots (semivariogram,
-  autocorrelation, covariance and correlation heat maps, difference map, matrices of a subject); the Diagnose tab links
+  autocorrelation, covariance and correlation heat maps, difference map, matrices of a subject) and the subject plots (profiles, random-effect QQ and scatter, the matrix G, influence); the Diagnose tab links
   to the page of the plot it shows.
 * `resid_visit` and `q_visit` show every observation next to the boxplot, with a fixed jitter, and
   mark the mean of each visit.

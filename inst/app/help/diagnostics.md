@@ -390,3 +390,177 @@ see: The diagonal of V grows from the first to the last observation, and the cov
 cause: The model has a random slope in time: subjects differ in their slopes, so that they drift apart and the variance between them increases with time.
 try: Nothing, if the data show the same widening (the plot of the residuals by visit). If they do not, a model with a random intercept only may be enough.
 numbers: v_var_ratio
+
+## plot:profiles
+title: Individual profiles with observed and model means
+checks: Whether the mean model follows the average course of the data, and how much subjects differ from each other and from that average.
+reading: Each grey line is one subject, joined over time. The orange line is the mean the model predicts at each time (for each arm, when there are arms), and the points are the observed means at the same times. The comparison that matters is between points and line: if the model has the right mean structure the points scatter around the line without a pattern. Then look at the grey lines. Their vertical spread at a time is the total variation between subjects, and a fan that opens with time means that subjects differ more later (random slopes or a variance that grows). A single line far from the others is a subject to look at.
+cannot: It shows the population mean, not the subject-specific fit, so it cannot show how well each subject is described. With few subjects the observed means move around the line by chance, and with many subjects the grey lines hide each other.
+
+### healthy
+title: Points on the line, lines in a parallel band
+scenario: lin_ok
+see: The observed means lie on the model line or very close to it. The grey lines run roughly parallel, as a band that keeps its width.
+cause: A straight mean trend, subjects who differ in level only (a random intercept) and a constant residual variance.
+try: Nothing.
+numbers: mean_gap, obs_spread
+
+### curve
+title: Points leave the line in an arch
+scenario: curve
+see: The observed means form a curve while the model line is straight. They lie below the line at both ends and above it in the middle, so the gaps have a regular pattern and are far larger than the scatter of the points would explain.
+cause: The mean trend is not a straight line (a plateau, a peak, a saturating response), and the model has only a linear term in time.
+try: Add a quadratic term, use time as a categorical factor (as in an MMRM) or a spline, and draw the plot again. The plot of the residuals against the fitted values shows the same misfit as an arch.
+numbers: mean_gap
+
+### fan
+title: The lines fan out with time
+scenario: slope
+see: The model line and the observed means agree, but the grey lines are close together at the start and far apart at the end. The band between them widens.
+cause: Subjects differ in their rate of change, which a model with a random intercept alone cannot describe: it assumes the same spread at every time.
+try: Add a random slope in time (an intercept-slope structure) or choose a residual structure with a variance that changes between visits; compare the models by the information criteria and look at the plot of residuals by visit.
+numbers: obs_spread
+
+### subject
+title: One line far above the others
+scenario: subj_out
+see: One grey line runs far above all the others for the whole study. The model line and the observed means hardly move, because one subject out of many has little effect on a mean.
+cause: A subject with a much higher level than the rest: a recording or coding error, a protocol violation or a subject who belongs to another population.
+try: Check the subject against the source data. The plot of the random effects shows such a subject as a point far from the others, and the influence plot shows how much it moves the fixed effects.
+numbers: mean_gap
+
+## plot:blup_qq
+title: Normal QQ plot of the predicted random effects
+checks: Whether the random effects, which the model assumes normal, look normal, and whether single subjects stand out.
+reading: A random effect is not observed; the plot uses its prediction for each subject (the BLUP). The points are those predictions sorted against the values a normal distribution would give, one panel for each random term, and the line is the line of equality up to the scale of the predictions. Points on the line mean normal random effects. Predictions are shrunk towards zero, most for subjects with few or noisy observations, so the points are less spread out than the true values. Read the shape, not the exact scale.
+cannot: With fewer than about 30 subjects the shape of the plot is hard to judge. The shrinkage makes predictions look more normal than the true effects, so a clean plot is weaker evidence than a clean residual plot, and a bend that is clear is real.
+
+### healthy
+title: Points on the line
+scenario: lin_ok
+see: The points follow the line from end to end, with small wobbles at the ends.
+cause: Subject levels that are roughly normal.
+try: Nothing.
+numbers: re_shape, re_top
+
+### heavy
+title: Both ends leave the line
+scenario: re_heavy
+see: The points follow the line in the middle, while a few subjects lie far from it. In this example two points are far above the line and one is below it, so the departure is mostly at the upper end.
+cause: The distribution of subject levels has heavy tails: most subjects are close to the average and a few are far from it, on one side or on both.
+try: Find the subjects at the ends and check their data. If they are real, the fixed effects are usually still sound, but their standard errors rest on the normal assumption; compare the results with and without those subjects. A normal random-effect distribution cannot be replaced in lmmlab.
+numbers: re_shape, re_top
+
+### groups
+title: A step in the middle
+scenario: re_mix
+see: The points do not form a straight line but a staircase: a stretch of values bunched together, then a jump, then a second stretch bunched together. In this example the jump comes at about the 55th percentile.
+cause: Two kinds of subjects with different levels, a sex, a site or a disease subtype that the model does not contain. A mixture of two groups is flatter than a normal distribution, so its excess kurtosis is negative.
+try: Look for a variable that separates the subjects and add it to the model as a fixed effect or an interaction; the plot should straighten.
+numbers: re_shape
+
+### subject
+title: One point far from the others
+scenario: subj_out
+see: Almost all points are on the line and one lies far above it. Its distance is much greater than the largest value expected among this many normal values.
+cause: A single subject whose whole record lies well above the others. Because the random intercept absorbs a level difference, the residual plots look healthy and this plot is where the subject shows.
+try: Check the subject's data, then see the influence plot for how much it changes the fixed effects. Refit without it and compare.
+numbers: re_top
+
+## plot:blup_pairs
+title: Scatter of the predicted random effects
+checks: Whether the random effects of one subject, intercept and slope, are related to each other, whether they are spread as the model assumes, and whether single subjects stand out.
+reading: Each point is one subject, with the predicted intercept on the horizontal axis and the predicted slope on the vertical axis. Grey lines mark zero. A round cloud means that the two effects are unrelated and equally spread. A slanted cloud means that they are correlated; a cloud as wide as it is high with a clear centre is what the model assumes. The plot shows the first two terms only. Predictions are shrunk, and shrinkage makes predicted effects look more related than the true ones when one of them has almost no variance.
+cannot: It does not show whether the correlation is real: the estimated correlation in the covariance matrix of the random effects is the number to read. With few subjects any cloud looks slanted by chance.
+
+### healthy
+title: A round cloud
+scenario: slope_ok
+see: The points form a roundish cloud around the crossing of the grey lines, without a slant, and without separate groups.
+cause: Intercepts and slopes that vary independently and are close to normal.
+try: Nothing.
+numbers: re_cor, g_cor
+
+### slanted
+title: A slanted cloud
+scenario: re_corr
+see: The cloud slopes upwards from left to right: subjects with a high predicted intercept have a high predicted slope.
+cause: A real relation between the starting level and the rate of change. The model can describe it, because the covariance matrix of the random effects is unstructured and estimates the correlation.
+try: If the model has independent random effects, switch to an unstructured matrix. Note that the correlation of the predictions is higher than the estimated one, because of shrinkage; the estimated value is the one to report.
+numbers: re_cor, g_cor
+
+### flat
+title: The slopes are squeezed to a line
+scenario: re_flat
+see: The cloud is a flat band: the points spread widely along the horizontal axis and hardly at all along the vertical axis, which uses a scale of a few hundredths.
+cause: Subjects hardly differ in their slopes, so the model has nothing to estimate for the random slope. The predicted slopes are almost zero apart from a small part that follows the intercepts; their correlation with the intercepts looks high but means nothing.
+try: Drop the random slope and keep the intercept, and compare the models by the information criteria. Treat a correlation estimated next to a variance near zero as undefined.
+numbers: re_cor, g_sd, g_cor
+
+### subject
+title: One point far from the cloud
+scenario: subj_out_sl
+see: One subject lies far to the right on the intercept axis, well beyond the rest of the cloud. On the slope axis it is higher than most, but by much less.
+cause: A subject with a much higher level over the whole study (a shift, not a different trend).
+try: Check the data of the subject. Because the model has a random intercept, this subject is described by its intercept without distorting the other estimates much; the influence plot tells how much it changes the fixed effects.
+numbers: re_top
+
+## plot:G_matrix
+title: Covariance matrix of the random effects (G)
+checks: What variation between subjects the model has estimated, and whether the estimated relations between the random effects are sensible.
+reading: The cells of the diagonal are the variances of the random effects (the square root is the standard deviation between subjects in the units of the term), and the cells off the diagonal are the covariances. The colour is the sign and size of the number, and the number is printed in the cell. Covariances are on the scale of the product of the two effects, so compare correlations, which are covariance divided by the two standard deviations, rather than the printed numbers. This is a picture of an estimate and has no uncertainty attached.
+cannot: It does not show whether the estimates are accurate or whether the structure fits the data. A variance close to zero or a correlation near plus or minus one means that the estimate is at the edge of the possible values and the model may be too large for the data.
+
+### healthy
+title: Variances and a small covariance
+scenario: slope_ok
+see: Both diagonal cells are clearly positive and the off-diagonal cells are close to zero.
+cause: Subjects differ in level and slope, and the two are almost unrelated.
+try: Nothing.
+numbers: g_sd, g_cor
+
+### correlated
+title: A large covariance off the diagonal
+scenario: re_corr
+see: The off-diagonal cells are as strongly coloured as the diagonal ones.
+cause: A relation between the effects: subjects who start high also rise faster. Compute the correlation from the matrix to judge its size.
+try: Nothing, if it makes sense. Report the correlation with the variances.
+numbers: g_sd, g_cor
+
+### flat
+title: A variance near zero
+scenario: re_flat
+see: One diagonal cell has the number 0.01 and the cells next to it are almost white, with the covariance near zero too. The variance of the slopes is negligible beside the variance of the intercepts.
+cause: Subjects hardly differ in their slopes. The correlation of intercepts and slopes is undefined when one variance is near zero, and the estimate has no meaning.
+try: Remove the random slope and compare. A boundary warning in the report points to the same.
+numbers: g_sd, g_cor
+
+## plot:influence
+title: Influence of subjects on the fixed effects
+checks: Which subjects change the estimates of the fixed effects most when they are left out.
+reading: The model is refitted once for each subject, and Cook's distance measures how far the fixed-effect estimates move relative to their uncertainty. Each stem is one subject, in the order of the subject list, and the dashed line is the common rule of thumb, 4 divided by the number of subjects. A subject above the line is flagged and named. The rule flags a few subjects even in healthy data, so the sizes matter more than the flags. A subject far above all the others deserves a look.
+cannot: Leaving out one subject at a time misses groups of subjects who act together. A shifted subject moves the intercept mostly and the treatment effect little, so Cook's distance is moderate. A large value shows influence, not that the subject is wrong.
+
+### healthy
+title: Stems below the dashed line
+scenario: infl_ok
+see: All stems are short and none rises above the dashed line.
+cause: No subject has an influence beyond what chance gives.
+try: Nothing.
+numbers: infl_top, infl_n
+
+### subject
+title: One stem towers above the others
+scenario: subj_out
+see: One stem is about twice as high as the next and well above the dashed line, with its name above it. Two other subjects are also flagged, above the line by a smaller margin.
+cause: The subject whose whole record is much higher than the others. The other two flags are what the rule of thumb produces in ordinary data.
+try: Check the subject against the source. Refit without it and compare the fixed effects; if the conclusions do not change, report both.
+numbers: infl_top, infl_n
+
+### group
+title: Several stems, of different heights
+scenario: infl_group
+see: Three stems rise above the dashed line, at clearly different heights, and a fourth subject of the same kind stays below the line. The more subjects share a fault, the less each of them stands out.
+cause: A small group of subjects far above the rest (four of 60 here). Leaving one out changes little, because the other three still pull the estimates in the same direction, so each stem is lower than a single such subject would give.
+try: Do not stop at the flagged subjects. Look at the random-effects plots for subjects that stand out together, and refit without the whole group to see what it does to the fixed effects.
+numbers: infl_top, infl_n
