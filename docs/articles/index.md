@@ -4,6 +4,7 @@
 
 - [Getting started with lmmlab](lmmlab.md):
 - [The application](app.md):
+- [Atlas of diagnostics](diagnostics-atlas.md):
 
 ### Worked analyses
 

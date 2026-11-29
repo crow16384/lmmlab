@@ -257,6 +257,8 @@ covariance, residual autocorrelation and the influence of each subject
 `#> `\
 `#> Model against empirical covariance`\
 `#>   largest difference 6.481 (6.4% of the largest model covariance)`\
+`#>   subjects behind a pair of visits: 83 to 96`\
+`#>   positive definiteness (smallest eigenvalue of the correlation matrix): model 0.7396, empirical 0.5314`\
 `#> `\
 `#> Autocorrelation of decorrelated residuals: lag 1 = 0.019 (bound +/- 0.106); largest |acf| over lags = 0.147`\
 `#> Decorrelated residuals: mean -0.003, variance 0.985 (1 for a well-fitting covariance model)`\

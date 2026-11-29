@@ -1,5 +1,32 @@
 # Changelog
 
+## lmmlab (development version)
+
+### Changes
+
+- The covariance heat maps print the number of subjects behind every
+  pair of visits and shade the pairs seen in fewer than 30% of the
+  largest count. [`lmm_diagnose()`](../reference/lmm_diagnose.md)
+  reports the smallest eigenvalue of the model and of the empirical
+  correlation matrix, and the plots and the printed report say when the
+  empirical matrix, which is estimated pair by pair, is not positive
+  definite.
+- New vignette “Atlas of diagnostics”, generated from the same pages as
+  the application tab (`scripts/make-atlas-vignette.R`).
+- New tab “Atlas of diagnostics” in the application, with a page for
+  each diagnostic plot: what it checks, how to read it, what it cannot
+  tell, and patterns drawn from simulated studies with a known flaw next
+  to a healthy reference, with the numbers behind each example. Pages
+  exist for the residual plots and the covariance plots (semivariogram,
+  autocorrelation, covariance and correlation heat maps, difference map,
+  matrices of a subject) the subject plots (profiles, random-effect QQ
+  and scatter, the matrix G, influence) and the plots of the
+  non-Gaussian models (quantile residuals, calibration, binned
+  residuals, dispersion and zero checks); the Diagnose tab links to the
+  page of the plot it shows.
+- `resid_visit` and `q_visit` show every observation next to the
+  boxplot, with a fixed jitter, and mark the mean of each visit.
+
 ## lmmlab 0.0.2
 
 ### Changes
