@@ -111,6 +111,25 @@ lmm_ranef <- function(fit) {
   do.call(rbind, out)
 }
 
+# Positive definiteness of the visit-by-visit matrices and how many subjects stand behind each pair -----
+# `n` holds, for every pair of visits, the number of observation pairs (subjects with both visits when each
+# subject has one observation per visit). The empirical matrix is built from different subjects in every
+# cell, so with incomplete data it is not guaranteed to be positive definite; the model matrix is an average
+# of implied matrices over the same pairs and is checked in the same way.
+.pd_check <- function(emp, mod, n, frac = 0.3) {
+  one <- function(m) {
+    if (anyNA(m)) return(list(min_eig = NA_real_, pd = NA, note = "a pair of visits is never observed together"))
+    ev <- tryCatch(.min_eig(stats::cov2cor(m)), error = function(e) NA_real_)
+    list(min_eig = ev, pd = is.finite(ev) && ev > .sing_tol, note = NA_character_)
+  }
+  off <- row(n) != col(n)
+  nmax <- if (any(off)) max(n[off]) else max(n)
+  low <- off & n < frac * nmax
+  list(empirical = one(emp), model = one(mod), frac = frac,
+       n_min = if (any(off)) min(n[off]) else NA_integer_, n_max = nmax,
+       low = low, any_low = any(low))
+}
+
 # Model-implied vs empirical covariance of the marginal residuals (visit-indexed models) -----
 .diag_cov_compare <- function(fit) {
   fr <- fit$frame
@@ -132,7 +151,7 @@ lmm_ranef <- function(fit) {
   }
   ok <- cnt > 0L
   emp[ok] <- sums[ok] / cnt[ok]; mod[ok] <- msum[ok] / cnt[ok]; npair[ok] <- cnt[ok]
-  list(empirical = emp, model = mod, n_pairs = npair,
+  list(empirical = emp, model = mod, n_pairs = npair, pd = .pd_check(emp, mod, npair),
        max_abs_diff = max(abs(emp - mod), na.rm = TRUE), rel_diff = max(abs(emp - mod), na.rm = TRUE) / max(abs(mod), na.rm = TRUE))
 }
 

@@ -57,7 +57,10 @@
 #' decorrelated (Cholesky) residuals next to the observation key); `missing` (observations by visit
 #' or time point); `boundary` (variance components and boundary flags); `cov_compare` (model-implied
 #' against empirical covariance of the marginal residuals by visit, when the time is a visit
-#' factor); `variogram` (semivariogram of the marginal residuals, empirical against the model, over
+#' factor), with `n_pairs` (subjects behind every pair of visits) and `pd` (smallest eigenvalue of the
+#' model and the empirical correlation matrix, and the pairs observed in fewer than 30% of the
+#' largest count; the empirical matrix is estimated pair by pair, so with incomplete data it need not be
+#' positive definite); `variogram` (semivariogram of the marginal residuals, empirical against the model, over
 #' the same pairs); `acf` (autocorrelation of the decorrelated residuals by lag); `ranef`
 #' (predicted random effects); `influence`.
 #'
@@ -172,6 +175,11 @@ print.lmm_diagnosis <- function(x, ...) {
       cat("  not available (continuous time without visit factor, or no per-subject matrix); see the variogram\n")
     } else {
       cat(sprintf("  largest difference %.3f (%.1f%% of the largest model covariance)\n", cc$max_abs_diff, 100 * cc$rel_diff))
+      pd <- cc$pd
+      cat(sprintf("  subjects behind a pair of visits: %d to %d%s\n", pd$n_min, pd$n_max,
+                  if (pd$any_low) sprintf("; %d pair(s) below %.0f%% of the largest count", sum(pd$low) / 2, 100 * pd$frac) else ""))
+      cat(sprintf("  positive definiteness (smallest eigenvalue of the correlation matrix): model %s, empirical %s\n",
+                  .fmt_eig(pd$model), .fmt_eig(pd$empirical)))
     }
     a <- x$acf
     if (nrow(a)) cat(sprintf("\nAutocorrelation of decorrelated residuals: lag 1 = %.3f (bound +/- %.3f)%s\n", a$acf[1L], a$bound[1L],
@@ -189,6 +197,11 @@ print.lmm_diagnosis <- function(x, ...) {
                                              paste(utils::head(i$subject[is.na(i$cook_beta)], 6L), collapse = ", ")))
   }
   invisible(x)
+}
+
+.fmt_eig <- function(z) {
+  if (is.na(z$pd)) return("not available (a pair of visits is never observed together)")
+  sprintf("%.4f%s", z$min_eig, if (isTRUE(z$pd)) "" else "  <- NOT positive definite")
 }
 
 .fmt_p <- function(p) ifelse(is.na(p), "     -", ifelse(p < 1e-4, "<1e-04", sprintf("%.4f", p)))

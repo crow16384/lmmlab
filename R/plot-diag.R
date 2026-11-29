@@ -77,8 +77,10 @@ theme_lmmlab <- function(base_size = 11) {
   a <- data.frame(point = k, pearson = r$pearson)
   ggplot2::ggplot(a, ggplot2::aes(.data$point, .data$pearson)) +
     ggplot2::geom_hline(yintercept = 0, colour = "grey40") +
-    ggplot2::geom_boxplot(fill = "grey92", colour = .col_point, outlier.alpha = 0.5) +
-    ggplot2::labs(title = "Standardised residuals by visit", subtitle = .wrap("Marginal residual divided by the model standard deviation of its observation"),
+    ggplot2::geom_boxplot(fill = "grey92", colour = .col_point, outlier.shape = NA) +
+    ggplot2::geom_point(position = ggplot2::position_jitter(width = 0.18, height = 0, seed = 1L), colour = .col_point, alpha = 0.35, size = 0.9) +
+    ggplot2::stat_summary(fun = mean, geom = "point", shape = 23, size = 2.6, fill = .col_model, colour = "white") +
+    ggplot2::labs(title = "Standardised residuals by visit", subtitle = .wrap("Marginal residual divided by the model standard deviation of its observation. Every point is one observation; the diamond is the mean of the visit."),
                   x = .time_name(d), y = "Pearson residual", caption = .cap(d)) +
     theme_lmmlab()
 }
@@ -184,16 +186,23 @@ theme_lmmlab <- function(base_size = 11) {
   m <- cc$model; e <- cc$empirical
   if (cor) { m <- stats::cov2cor(m); e <- stats::cov2cor(ifelse(is.na(e), 0, e)) }
   a <- rbind(.heat(m, "model"), .heat(e, "empirical"))
-  a$label <- ifelse(is.na(a$value), "", formatC(a$value, format = "f", digits = if (cor) 2L else 1L))
+  nn <- .heat(cc$n_pairs, "n"); a$n <- rep(nn$value, 2L)
+  a$low <- rep(.heat(ifelse(cc$pd$low, 1, 0), "low")$value == 1, 2L)
+  a$label <- ifelse(is.na(a$value), "", paste0(formatC(a$value, format = "f", digits = if (cor) 2L else 1L), "\nn=", a$n))
   a$panel <- factor(a$panel, levels = c("model", "empirical"))
-  ggplot2::ggplot(a, ggplot2::aes(.data$col, .data$row, fill = .data$value)) +
+  pd <- cc$pd; ev <- pd$empirical$min_eig
+  note <- c(if (pd$any_low) sprintf("Pale cells: fewer than %.0f%% of the largest pair count (%d subjects).", 100 * pd$frac, pd$n_max),
+            if (isFALSE(pd$empirical$pd)) sprintf("The empirical matrix is not positive definite (smallest eigenvalue of its correlation matrix %.3f): it is estimated pair by pair from incomplete data.", ev),
+            if (is.na(pd$empirical$pd)) "The empirical matrix is incomplete: a pair of visits is never observed together.")
+  ggplot2::ggplot(a, ggplot2::aes(.data$col, .data$row, fill = .data$value, alpha = .data$low)) +
     ggplot2::geom_tile(colour = "white") +
-    {if (nlevels(a$col) <= 8L) ggplot2::geom_text(ggplot2::aes(label = .data$label), size = 3)} +
+    ggplot2::scale_alpha_manual(values = c(`FALSE` = 1, `TRUE` = 0.4), guide = "none") +
+    {if (nlevels(a$col) <= 8L) ggplot2::geom_text(ggplot2::aes(label = .data$label), size = 2.6, lineheight = 0.9, alpha = 1)} +
     ggplot2::scale_fill_gradient2(low = "#2C6E9E", mid = "white", high = .col_model, midpoint = 0, na.value = "grey90",
                                   limits = if (cor) c(-1, 1) else NULL, name = if (cor) "correlation" else "covariance") +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel)) +
     ggplot2::labs(title = if (cor) "Correlation by visit: model and empirical" else "Covariance by visit: model and empirical",
-                  subtitle = .wrap("Model: mean of the implied matrix over the subjects with both visits. Empirical: mean product of the marginal residuals."),
+                  subtitle = .wrap(paste(c("Model: mean of the implied matrix over the subjects with both visits. Empirical: mean product of the marginal residuals. n = subjects with both visits.", note), collapse = " ")),
                   x = NULL, y = NULL, caption = .cap(d)) +
     theme_lmmlab() + ggplot2::theme(panel.grid = ggplot2::element_blank())
 }
@@ -357,9 +366,11 @@ theme_lmmlab <- function(base_size = 11) {
   a <- data.frame(point = k, u = r$quantile)
   ggplot2::ggplot(a, ggplot2::aes(.data$point, .data$u)) +
     ggplot2::geom_hline(yintercept = 0.5, colour = "grey40") +
-    ggplot2::geom_boxplot(fill = "grey92", colour = .col_point, outlier.alpha = 0.5) +
+    ggplot2::geom_boxplot(fill = "grey92", colour = .col_point, outlier.shape = NA) +
+    ggplot2::geom_point(position = ggplot2::position_jitter(width = 0.18, height = 0, seed = 1L), colour = .col_point, alpha = 0.35, size = 0.9) +
+    ggplot2::stat_summary(fun = mean, geom = "point", shape = 23, size = 2.6, fill = .col_model, colour = "white") +
     ggplot2::scale_y_continuous(limits = c(0, 1)) +
-    ggplot2::labs(title = "Quantile residuals by visit", subtitle = "Median 0.5 and quartiles 0.25 / 0.75 at every visit under a correct model",
+    ggplot2::labs(title = "Quantile residuals by visit", subtitle = .wrap("Median 0.5 and quartiles 0.25 / 0.75 at every visit under a correct model. Every point is one observation; the diamond is the mean of the visit."),
                   x = .time_name(d), y = "Quantile residual", caption = .cap(d)) +
     theme_lmmlab()
 }

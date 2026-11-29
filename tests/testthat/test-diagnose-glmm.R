@@ -207,6 +207,10 @@ test_that("shared parts: boundary, observations, random effects, influence", {
 test_that("axis labels name the variables of the model", {
   lab <- function(d, nm) { p <- lmm_plot(d, nm); c(x = p$labels$x, y = p$labels$y) }
   expect_equal(lab(d_pois, "profiles"), c(x = "t", y = "y")); expect_equal(lab(d_pois, "q_visit")[["x"]], "t")
+  qv <- lmm_plot(d_pois, "q_visit"); expect_equal(unname(vapply(qv$layers, function(l) class(l$geom)[1L], "")), c("GeomHline", "GeomBoxplot", "GeomPoint", "GeomPoint"))
+  b1 <- ggplot2::ggplot_build(qv)
+  expect_equal(nrow(b1$data[[3]]), nrow(d_pois$residuals)); expect_equal(b1$data[[3]]$x, ggplot2::ggplot_build(lmm_plot(d_pois, "q_visit"))$data[[3]]$x)
+  expect_equal(b1$data[[4]]$y, as.numeric(tapply(d_pois$residuals$quantile, lmmlab:::.time_key(d_pois$residuals), mean)), tolerance = 1e-12)
   g <- quiet(lmm_diagnose(quiet(lmm_fit(lmm_spec(sleep_study()), sleep_study(), "lme4")), influence = "no"))
   expect_equal(lab(g, "profiles"), c(x = "Days", y = "Reaction")); expect_equal(lab(g, "resid_visit")[["x"]], "Days")
   expect_equal(lab(g, "obs_pred"), c(x = "Fitted Reaction", y = "Observed Reaction"))

@@ -255,3 +255,55 @@ test_that("a model with the visit factor as its only time role is diagnosed (tim
   expect_equal(nrow(d$missing$by_point), 4L)
 })
 
+
+test_that("pairs of visits: counts equal a hand count, positive definiteness is checked, thin pairs are flagged", {
+  cc <- d_fev$cov_compare
+  fd <- mmrm::fev_data; v <- table(fd$USUBJID[!is.na(fd$FEV1)], fd$AVISIT[!is.na(fd$FEV1)])
+  expect_equal(as.numeric(cc$n_pairs), as.numeric(crossprod(v > 0)))         # subjects with both visits
+  expect_equal(cc$pd$n_min, min(cc$n_pairs[row(cc$n_pairs) != col(cc$n_pairs)]))
+  expect_true(cc$pd$empirical$pd); expect_true(cc$pd$model$pd); expect_false(cc$pd$any_low)
+  expect_equal(cc$pd$empirical$min_eig, min(eigen(stats::cov2cor(cc$empirical), symmetric = TRUE)$values))
+  txt <- paste(capture.output(print(d_fev)), collapse = "\n")
+  expect_match(txt, "subjects behind a pair of visits: 83 to 96", fixed = TRUE)
+  expect_match(txt, "positive definiteness (smallest eigenvalue of the correlation matrix): model", fixed = TRUE)
+  # a correlation matrix that cannot exist: eigenvalues 1.9, 1.9, -0.8
+  E <- matrix(c(1, .9, -.9, .9, 1, .9, -.9, .9, 1), 3, dimnames = list(LETTERS[1:3], LETTERS[1:3]))
+  N <- matrix(c(200, 200, 50, 200, 200, 150, 50, 150, 200), 3, dimnames = dimnames(E))
+  pd <- lmmlab:::.pd_check(E * 10, diag(3) * 10 + 2, N)
+  expect_equal(pd$empirical$min_eig, -0.8, tolerance = 1e-12); expect_false(pd$empirical$pd); expect_true(pd$model$pd)
+  expect_equal(which(pd$low), c(3L, 7L)); expect_true(pd$any_low); expect_equal(c(pd$n_min, pd$n_max), c(50, 200))
+  expect_false(lmmlab:::.pd_check(E, E, N, frac = 0.2)$any_low)                              # 50 >= 0.2 * 200
+  E2 <- E; E2[1, 3] <- E2[3, 1] <- NA
+  expect_true(is.na(lmmlab:::.pd_check(E2, E, N)$empirical$pd)); expect_match(lmmlab:::.fmt_eig(lmmlab:::.pd_check(E2, E, N)$empirical), "never observed")
+  expect_match(lmmlab:::.fmt_eig(pd$empirical), "NOT positive definite")
+  # the plots carry the counts, shade the thin pairs and say when the empirical matrix is impossible
+  d2 <- d_fev; d2$cov_compare <- list(empirical = E * 10, model = diag(3) * 10 + 2, n_pairs = N, max_abs_diff = 1, rel_diff = 0.1, pd = pd)
+  dimnames(d2$cov_compare$model) <- dimnames(E)
+  h <- lmmlab:::.p_cor_heatmap(d2)
+  expect_equal(sum(h$data$low), 4L)                                                           # 2 cells in each of the 2 panels
+  expect_true(all(grepl("\nn=[0-9]+$", h$data$label)))
+  expect_match(gsub("\\s+", " ", h$labels$subtitle), "Pale cells: fewer than 30% of the largest pair count (200 subjects)", fixed = TRUE)
+  expect_match(gsub("\\s+", " ", h$labels$subtitle), "not positive definite (smallest eigenvalue of its correlation matrix -0.800)", fixed = TRUE)
+  emp_lab <- h$data$label[h$data$panel == "empirical"]
+  expect_equal(sort(sub("^.*\\nn=", "", emp_lab)), sort(as.character(as.numeric(N))))            # the counts of the cells
+  al <- ggplot2::ggplot_build(h)$data[[1]]$alpha; expect_equal(sort(unique(al)), c(0.4, 1)); expect_equal(sum(al == 0.4), 4L)
+  txt2 <- paste(capture.output(print(d2)), collapse = "\n")
+  expect_match(txt2, "50 to 200; 1 pair(s) below 30% of the largest count", fixed = TRUE)
+  expect_match(txt2, "empirical -0.8000  <- NOT positive definite", fixed = TRUE)
+  ok <- lmmlab:::.p_cov_heatmap(d_fev)
+  expect_false(grepl("Pale|positive definite", ok$labels$subtitle)); expect_equal(sum(ok$data$low), 0L)
+})
+
+test_that("residuals by visit show every observation and the mean, with a fixed jitter", {
+  for (nm in c("resid_visit")) {
+    p <- lmm_plot(d_fev, nm)
+    cls <- unname(vapply(p$layers, function(l) class(l$geom)[1L], ""))
+    expect_equal(cls, c("GeomHline", "GeomBoxplot", "GeomPoint", "GeomPoint"))
+    b1 <- ggplot2::ggplot_build(p); b2 <- ggplot2::ggplot_build(lmm_plot(d_fev, nm))
+    expect_equal(nrow(b1$data[[3]]), nrow(d_fev$residuals))                                    # one point per observation
+    expect_equal(b1$data[[3]]$x, b2$data[[3]]$x)                                               # jitter is deterministic
+    expect_true(all(abs(b1$data[[3]]$x - round(b1$data[[3]]$x)) <= 0.18 + 1e-12))
+    mu <- tapply(d_fev$residuals$pearson, lmmlab:::.time_key(d_fev$residuals), mean)
+    expect_equal(b1$data[[4]]$y, as.numeric(mu), tolerance = 1e-12)                            # the diamond is the visit mean
+  }
+})

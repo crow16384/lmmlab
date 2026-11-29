@@ -1,3 +1,14 @@
+# lmmlab (development version)
+
+## Changes
+
+* The covariance heat maps print the number of subjects behind every pair of visits and shade the pairs
+  seen in fewer than 30% of the largest count. `lmm_diagnose()` reports the smallest eigenvalue of the
+  model and of the empirical correlation matrix, and the plots and the printed report say when the
+  empirical matrix, which is estimated pair by pair, is not positive definite.
+* `resid_visit` and `q_visit` show every observation next to the boxplot, with a fixed jitter, and
+  mark the mean of each visit.
+
 # lmmlab 0.0.2
 
 ## Changes
