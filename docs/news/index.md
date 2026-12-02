@@ -1,6 +1,6 @@
 # Changelog
 
-## lmmlab (development version)
+## lmmlab 0.0.2
 
 ### Changes
 
@@ -39,7 +39,7 @@
 - `update-version.sh` at the package root stamps the version in every
   place it appears.
 
-## lmmlab 0.0.1
+## lmmlab 0.0.2
 
 First complete version of the package.
 

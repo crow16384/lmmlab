@@ -1,0 +1,9 @@
+{
+ "model": "qwen-image-3.0-pro",
+ "parameters": {
+  "n": 2,
+  "watermark": false
+ },
+ "input_note": "source image base64 omitted from saved req",
+ "prompt": "This is a COLOR-ONLY edit. Keep the composition 100% identical: the same floating 3D icon (ascending rounded bars, rising trend line, four node spheres, translucent swept ribbon), the same positions, camera angle, glossy floor, soft shadows, and the same all-lowercase extruded wordmark 'lmmlab' with identical letterforms and spelling. Change ONLY the colors, to this palette: deep amber gold #dba546 with light gold #f5d381 highlights, sea teal #3abba0 with sage #99c79f highlights, on a dark charcoal-navy ground #10141f. Specifically: 1) replace the pale periwinkle background with a dark charcoal-navy gradient studio scene (same lighting falloff); 2) the bars become graduated sea teal #3abba0 (brightest faces toward the trend line) with sage #99c79f rim light and dark teal shadow sides; 3) the rising trend line and all four node spheres become amber gold #dba546 with #f5d381 specular highlights; 4) the ribbon becomes translucent dark navy with a thin teal edge light; 5) the wordmark 'lmm' becomes sea teal #3abba0 and 'lab' becomes amber gold #dba546, both with warm light tops like the original 3D extrusion; 6) the floor becomes dark glossy glass with faint teal-gold reflections. Keep the same saturation and premium 3D gloss as the source. No text changes, no geometry changes, no new objects."
+}

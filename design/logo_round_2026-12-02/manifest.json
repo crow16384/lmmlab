@@ -1,0 +1,74 @@
+[
+  {
+    "tag": "C1_lockup_a_hex",
+    "size": "1024*1536",
+    "req_file": "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C1_lockup_a_hex_req.json",
+    "elapsed_s": 33.3,
+    "urls": [
+      "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/19/20261202/b64e025c/e6e9bdeb-4845-9fd9-85cc-e47ae65162a0_qwen_image3_serving_output_0.png?Expires=1796267347&OSSAccessKeyId=LTAI5tRcsWJEymQaTsKbKqGf&Signature=OyPDExE48DE2sZWL5YkXHrPeAVM%3D"
+    ],
+    "files": [
+      "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C1_lockup_a_hex.png"
+    ]
+  },
+  {
+    "tag": "C2_icon_a_hex",
+    "size": "1024*1024",
+    "req_file": "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C2_icon_a_hex_req.json",
+    "elapsed_s": 42.7,
+    "urls": [
+      "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/b7/20261202/b64e025c/fddfef55-8a53-983e-ae79-82ea05cd2334_qwen_image3_serving_output_0.png?Expires=1796267390&OSSAccessKeyId=LTAI5tRcsWJEymQaTsKbKqGf&Signature=YkJ97rNRPhxXDV7DVJOqX0cFDaM%3D"
+    ],
+    "files": [
+      "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C2_icon_a_hex.png"
+    ]
+  },
+  {
+    "tag": "C3_wordmark_b",
+    "size": "1536*1024",
+    "req_file": "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C3_wordmark_b_req.json",
+    "elapsed_s": 39.2,
+    "urls": [
+      "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/04/20261202/b64e025c/6b8d3125-85dd-9634-92ae-2af349196eda_qwen_image3_serving_output_0.png?Expires=1796267430&OSSAccessKeyId=LTAI5tRcsWJEymQaTsKbKqGf&Signature=KlNuxvLEB6TnrQU3zO6xjJHUMa4%3D"
+    ],
+    "files": [
+      "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C3_wordmark_b.png"
+    ]
+  },
+  {
+    "tag": "C4_lockup_b_bars",
+    "size": "1024*1536",
+    "req_file": "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C4_lockup_b_bars_req.json",
+    "elapsed_s": 38.4,
+    "urls": [
+      "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/6f/20261202/b64e025c/9ecdeded-9c66-9be4-a25a-cac73a2f3da5_qwen_image3_serving_output_0.png?Expires=1796267469&OSSAccessKeyId=LTAI5tRcsWJEymQaTsKbKqGf&Signature=%2BXPglnPnlJ%2BAiYyA06HO1jwZh3w%3D"
+    ],
+    "files": [
+      "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C4_lockup_b_bars.png"
+    ]
+  },
+  {
+    "tag": "C5_icon_b_traj",
+    "size": "1024*1024",
+    "req_file": "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C5_icon_b_traj_req.json",
+    "elapsed_s": 40.8,
+    "urls": [
+      "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/e8/20261202/b64e025c/607475ec-08b8-998d-9b34-0aa3c6321bab_qwen_image3_serving_output_0.png?Expires=1796267511&OSSAccessKeyId=LTAI5tRcsWJEymQaTsKbKqGf&Signature=yj%2FEW1J5%2FynYDSqn4PSnTd%2Fn1%2FE%3D"
+    ],
+    "files": [
+      "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C5_icon_b_traj.png"
+    ]
+  },
+  {
+    "tag": "C6_icon_a_covgrid",
+    "size": "1024*1024",
+    "req_file": "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C6_icon_a_covgrid_req.json",
+    "elapsed_s": 35.6,
+    "urls": [
+      "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/bf/20261202/b64e025c/b43e355a-2f81-911f-91a1-77f4266f63d8_qwen_image3_serving_output_0.png?Expires=1796267547&OSSAccessKeyId=LTAI5tRcsWJEymQaTsKbKqGf&Signature=2tTtdcdgnRuPZqYI8pF%2BSDD2CpU%3D"
+    ],
+    "files": [
+      "/Users/meguty/.hermes/kanban/workspaces/t_424359ee/concepts/C6_icon_a_covgrid.png"
+    ]
+  }
+]
