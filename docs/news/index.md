@@ -1,6 +1,6 @@
 # Changelog
 
-## lmmlab 0.0.2
+## lmmlab 0.0.3
 
 ### Changes
 
@@ -26,6 +26,27 @@
   page of the plot it shows.
 - `resid_visit` and `q_visit` show every observation next to the
   boxplot, with a fixed jitter, and mark the mean of each visit.
+- Marginal (visit covariance) fits through `glmmTMB` on continuous time
+  without a visit factor report per-subject covariance matrices built on
+  the fitted time points, so the covariance diagnostics and the Cholesky
+  residuals carry values there too. Pooling engines for Gaussian models
+  compares across engines and collapses identical models into one entry.
+- The “Model of group” selector of the Diagnose tab, and the matching
+  wizard question, name each comparability group with its mean model and
+  engine, as the Compare tab does.
+- The information-criteria convention for REML fits is documented: the
+  parameter count covers the covariance parameters only and the
+  observation count drops the rank of the model matrix, so `AIC`, `AICc`
+  and `BIC` of an `lmmlab` fit differ from
+  [`stats::AIC`](https://rdrr.io/r/stats/AIC.html) and
+  [`stats::BIC`](https://rdrr.io/r/stats/AIC.html) of the same engine
+  object; ML fits are unaffected.
+- The package documentation is written in roxygen markdown; topics
+  cross-link and the formula in the REML note renders as text, not raw
+  markup.
+- New package emblem: the refA sticker ships as `man/figures/logo.png`
+  (CRAN convention); the application icon and the site favicons derive
+  from the hex icon of the same set.
 
 ## lmmlab 0.0.2
 
@@ -39,7 +60,7 @@
 - `update-version.sh` at the package root stamps the version in every
   place it appears.
 
-## lmmlab 0.0.2
+## lmmlab 0.0.1
 
 First complete version of the package.
 

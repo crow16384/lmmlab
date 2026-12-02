@@ -155,3 +155,26 @@ test_that("a flagged glmmTMB fit keeps usable numbers and says why", {
   expect_equal(tm$logLik, -1715.0411, tolerance = 1e-6)
   expect_equal(tm$npar_cov, 10L)
 })
+
+test_that("glmmTMB marginal on numeric time only: pseudo-visit keeps V and Cholesky finite", {
+  # 2026-12 Loblolly defect: frame$visit stayed NA, .cov_tmb matched all rows to NA block entries
+  lob <- as.data.frame(datasets::Loblolly); lob$Seed <- as.character(lob$Seed)
+  st <- lmm_roles(lmm_data(lob, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+  f <- fit1(lmm_spec(st, resid = "VC"), st, "glmmTMB")
+  expect_equal(f$status, "ok")
+  expect_identical(f$time_levels, as.character(sort(unique(lob$age))))
+  expect_false(any(vapply(lmm_cov_matrices(f), function(m) anyNA(m$V), TRUE)))
+  expect_true(all(is.finite(lmm_residuals(f, "cholesky")$residual)))
+})
+
+test_that("pool_engines=TRUE compares Gaussian fits across engines and dedups duplicates", {
+  lob <- as.data.frame(datasets::Loblolly); lob$Seed <- as.character(lob$Seed)
+  st <- lmm_roles(lmm_data(lob, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
+  plan <- lmm_plan(lmm_candidates(st, space = "marginal", resid = "VC"), engines = c("nlme", "glmmTMB"))
+  cmp <- lmm_compare(lmm_fit_all(plan, st), pool_engines = TRUE)   # crashed: missing value where TRUE/FALSE needed
+  tb <- cmp$table
+  expect_equal(nrow(cmp$groups), 1L)
+  expect_equal(sum(!is.na(tb$equivalent_to)), 1L)
+  expect_equal(unique(tb$equivalent_to[!is.na(tb$equivalent_to)]), tb$job[tb$recommended])
+  expect_equal(sum(!is.na(tb$rank)), 1L)
+})

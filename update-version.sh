@@ -74,7 +74,12 @@ fi
 # --- NEWS.md ------------------------------------------------------------------
 if [[ -f "NEWS.md" ]]; then
     if grep -q "^# lmmlab.*[Dd]evelopment" NEWS.md; then
-        sed -E -i.bak "s/^# lmmlab .*\$/# lmmlab ${VERSION}/" NEWS.md && rm -f NEWS.md.bak
+        # The promotion regex MUST be development-qualified: an unqualified
+        # "^# lmmlab .*$" rewrites EVERY historical section heading to the new
+        # version, pkgdown dedupes the anchors and the changelog history
+        # vanishes while the build still exits 0 (Satis 0.8.16 trap; it bit
+        # this repo too - the 0.0.1 section was flattened in a7b6014).
+        sed -E -i.bak "s/^# lmmlab .*[Dd]evelopment.*\$/# lmmlab ${VERSION}/" NEWS.md && rm -f NEWS.md.bak
         echo -e "${GREEN}OK  NEWS.md development header promoted to ${VERSION}${NC}"
     elif grep -q "^# lmmlab ${VERSION}\$" NEWS.md; then
         echo -e "${GREEN}OK  NEWS.md already has a ${VERSION} section${NC}"

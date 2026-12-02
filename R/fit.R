@@ -207,7 +207,9 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   rec$ic_rule <- if (reml) "REML: k = covariance parameters, n = nobs - rank(X)" else "ML: k = fixed + covariance parameters, n = nobs"
   rec$ic <- c(ic, k = k, n = n)
   rec$coef <- ex$coef; rec$df_method <- ex$df_method; rec$optimizer <- ex$optimizer
-  rec$varcomp <- ex$varcomp; rec$frame <- ex$frame; rec$time_levels <- spec$time$levels
+  rec$varcomp <- ex$varcomp; rec$frame <- ex$frame
+  # an adapter may pin different visit levels (glmmTMB pseudo-visits on numeric time) than the spec
+  rec$time_levels <- if (!is.null(ex$time_levels)) ex$time_levels else spec$time$levels
   rec$native <- native
   rec
 }

@@ -520,9 +520,12 @@
     output$diagnose_gate <- shiny::renderUI({
       if (!have("sel")) return(.alert("Choose a model first.", "secondary"))
       gr <- names(st()$sel$fit); f <- st()$sel$fit[[1L]]
+      # same group labels as the selection panel ("g1: mean [engine]")
+      cg <- st()$cmp$groups; glab <- stats::setNames(gr, ifelse(gr %in% cg$group,
+        paste0(gr, ": ", cg$mean_model[match(gr, cg$group)], " [", cg$engine[match(gr, cg$group)], "]"), gr))
       bslib::layout_columns(col_widths = c(3, 9),
         bslib::card(bslib::card_header("Run the diagnostics"),
-          if (length(gr) > 1L) shiny::selectInput("d_group", "Model of group", gr),
+          if (length(gr) > 1L) shiny::selectInput("d_group", "Model of group", glab),
           shiny::radioButtons("d_inf", "Leave-one-subject-out influence (refits once per subject)", c("Automatic" = "auto", "Yes" = "yes", "No" = "no")),
           if (!identical(f$family, "gaussian")) shiny::numericInput("d_nsim", "Simulated data sets for the residual checks", 250, min = 50),
           shiny::actionButton("apply_diag", "Diagnose", class = "btn-primary")),

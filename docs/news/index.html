@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,20 +43,25 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.2" id="lmmlab-002">lmmlab 0.0.2<a class="anchor" aria-label="anchor" href="#lmmlab-002"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.0.3" id="lmmlab-003">lmmlab 0.0.3<a class="anchor" aria-label="anchor" href="#lmmlab-003"></a></h2>
 <div class="section level3">
-<h3 id="changes-0-0-2">Changes<a class="anchor" aria-label="anchor" href="#changes-0-0-2"></a></h3>
+<h3 id="changes-0-0-3">Changes<a class="anchor" aria-label="anchor" href="#changes-0-0-3"></a></h3>
 <ul><li>The covariance heat maps print the number of subjects behind every pair of visits and shade the pairs seen in fewer than 30% of the largest count. <code><a href="../reference/lmm_diagnose.html">lmm_diagnose()</a></code> reports the smallest eigenvalue of the model and of the empirical correlation matrix, and the plots and the printed report say when the empirical matrix, which is estimated pair by pair, is not positive definite.</li>
 <li>New vignette “Atlas of diagnostics”, generated from the same pages as the application tab (<code>scripts/make-atlas-vignette.R</code>).</li>
 <li>New tab “Atlas of diagnostics” in the application, with a page for each diagnostic plot: what it checks, how to read it, what it cannot tell, and patterns drawn from simulated studies with a known flaw next to a healthy reference, with the numbers behind each example. Pages exist for the residual plots and the covariance plots (semivariogram, autocorrelation, covariance and correlation heat maps, difference map, matrices of a subject) the subject plots (profiles, random-effect QQ and scatter, the matrix G, influence) and the plots of the non-Gaussian models (quantile residuals, calibration, binned residuals, dispersion and zero checks); the Diagnose tab links to the page of the plot it shows.</li>
 <li>
 <code>resid_visit</code> and <code>q_visit</code> show every observation next to the boxplot, with a fixed jitter, and mark the mean of each visit.</li>
+<li>Marginal (visit covariance) fits through <code>glmmTMB</code> on continuous time without a visit factor report per-subject covariance matrices built on the fitted time points, so the covariance diagnostics and the Cholesky residuals carry values there too. Pooling engines for Gaussian models compares across engines and collapses identical models into one entry.</li>
+<li>The “Model of group” selector of the Diagnose tab, and the matching wizard question, name each comparability group with its mean model and engine, as the Compare tab does.</li>
+<li>The information-criteria convention for REML fits is documented: the parameter count covers the covariance parameters only and the observation count drops the rank of the model matrix, so <code>AIC</code>, <code>AICc</code> and <code>BIC</code> of an <code>lmmlab</code> fit differ from <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::AIC</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::BIC</a></code> of the same engine object; ML fits are unaffected.</li>
+<li>The package documentation is written in roxygen markdown; topics cross-link and the formula in the REML note renders as text, not raw markup.</li>
+<li>New package emblem: the refA sticker ships as <code>man/figures/logo.png</code> (CRAN convention); the application icon and the site favicons derive from the hex icon of the same set.</li>
 </ul></div>
 </div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.2" id="lmmlab-002-1">lmmlab 0.0.2<a class="anchor" aria-label="anchor" href="#lmmlab-002-1"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.0.2" id="lmmlab-002">lmmlab 0.0.2<a class="anchor" aria-label="anchor" href="#lmmlab-002"></a></h2>
 <div class="section level3">
-<h3 id="changes-0-0-2-1">Changes<a class="anchor" aria-label="anchor" href="#changes-0-0-2-1"></a></h3>
+<h3 id="changes-0-0-2">Changes<a class="anchor" aria-label="anchor" href="#changes-0-0-2"></a></h3>
 <ul><li>The package is licensed under the MIT license.</li>
 <li>The formulas in the application (the help texts of the covariance structures and the atlas) are typeset with KaTeX, bundled with the package; the TeX source is the fallback text, so the application renders its formulas without network access.</li>
 <li>
@@ -64,10 +69,10 @@
 </ul></div>
 </div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.2" id="lmmlab-002-2">lmmlab 0.0.2<a class="anchor" aria-label="anchor" href="#lmmlab-002-2"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.0.1" id="lmmlab-001">lmmlab 0.0.1<a class="anchor" aria-label="anchor" href="#lmmlab-001"></a></h2>
 <p>First complete version of the package.</p>
 <div class="section level3">
-<h3 id="analysis-path-0-0-2">Analysis path<a class="anchor" aria-label="anchor" href="#analysis-path-0-0-2"></a></h3>
+<h3 id="analysis-path-0-0-1">Analysis path<a class="anchor" aria-label="anchor" href="#analysis-path-0-0-1"></a></h3>
 <ul><li>Data and roles: <code><a href="../reference/lmm_data.html">lmm_data()</a></code>, <code><a href="../reference/lmm_propose_roles.html">lmm_propose_roles()</a></code>, <code><a href="../reference/lmm_roles.html">lmm_roles()</a></code>, <code><a href="../reference/lmm_issues.html">lmm_issues()</a></code>; data issues have a code, a severity and a text, and an error blocks the specification.</li>
 <li>Specification: <code><a href="../reference/lmm_spec.html">lmm_spec()</a></code> with every default listed, <code><a href="../reference/lmm_spec_engines.html">lmm_spec_engines()</a></code>, <code><a href="../reference/lmm_code.html">lmm_code()</a></code> for <code>mmrm</code>, <code>nlme</code>, <code>lme4</code> and <code>glmmTMB</code>; families Gaussian, binomial, Poisson, negative binomial, Gamma and beta.</li>
 <li>Covariance structures: a registry of residual (R-side) and random-effect (G-side) structures with engine support probed against the engines; spatial structures for continuous time.</li>
@@ -77,12 +82,12 @@
 <li>Interface: <code><a href="../reference/lmm_wizard.html">lmm_wizard()</a></code> with three prompt back ends (console, scripted, preset), sessions with a replayable journal (<code><a href="../reference/lmm_session.html">lmm_session()</a></code>, <code><a href="../reference/lmm_session.html">lmm_session_save()</a></code>, <code><a href="../reference/lmm_session.html">lmm_session_load()</a></code>), <code><a href="../reference/lmm_session.html">lmm_session_script()</a></code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="application-0-0-2">Application<a class="anchor" aria-label="anchor" href="#application-0-0-2"></a></h3>
+<h3 id="application-0-0-1">Application<a class="anchor" aria-label="anchor" href="#application-0-0-1"></a></h3>
 <ul><li><p><code><a href="../reference/lmm_app.html">lmm_run()</a></code>, <code><a href="../reference/lmm_app.html">lmm_app()</a></code> and the RStudio addins <em>lmmlab: model builder</em> and <em>lmmlab: atlas of covariance structures</em>: a Shiny application over the whole analysis (data, roles, model, structures, plan and fit, comparison and selection, diagnostics, script). It calls <code><a href="../reference/lmm_session.html">lmm_session_do()</a></code>, so its journal is the one of the wizard and exports as an R script. Every structure has an explanation in the application, and an atlas draws the matrix of a structure for chosen parameters. <code>shiny</code> and <code>bslib</code> are suggested packages.</p></li>
 <li><p>The formulas in the explanations of the application are typeset with KaTeX, bundled with the package (no network, no extra R package).</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="documentation-0-0-2">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-0-2"></a></h3>
+<h3 id="documentation-0-0-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-0-1"></a></h3>
 <ul><li>Vignettes: getting started, a clinical-trial analysis with a residual covariance structure, random intercepts and slopes with a count model, and spatial structures for unequal spacing.</li>
 <li>Examples for the main functions.</li>
 </ul></div>

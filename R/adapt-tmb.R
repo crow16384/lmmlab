@@ -35,6 +35,17 @@
   }
   sm <- summary(fit)$coefficients$cond
   frame <- .build_frame(data, rows, spec, .linkinv(fit, eta, spec$family))
+  # A marginal structure on numeric time only groups by the synthetic factor `.lmm_visit` (see the
+  # code prelude); its block is labelled by that factor. Without the same labels in the frame the
+  # row-to-block matching in .cov_tmb() yields all-NA per-subject V matrices (Loblolly wave 2026-12).
+  time_levels <- NULL
+  if (marginal && (is.null(spec$time$vis_var) || is.na(spec$time$vis_var))) {
+    pv <- fit$frame[[".lmm_visit"]]
+    if (!is.null(pv)) {
+      time_levels <- levels(pv)
+      frame$visit <- as.character(pv)
+    }
+  }
   G <- if (!marginal && length(blocks)) blocks[[1L]] else NULL
   list(logLik = as.numeric(ll), npar_fixed = ncol(X), npar_cov = as.integer(attr(ll, "df")) - ncol(X),
        nobs = length(rows), n_subjects = length(unique(frame$subject)), rank = qr(X)$rank,
@@ -43,7 +54,7 @@
        df_method = "Wald z (no df)",
        optimizer = if (identical(glmmTMB::glmmTMBControl()$optimizer, stats::nlminb)) "nlminb (glmmTMB default)" else "glmmTMB default",
        varcomp = list(G = G, sigma = sig, visit_cov = if (marginal && length(blocks)) blocks[[1L]] else NULL),
-       frame = frame)
+       frame = frame, time_levels = time_levels)
 }
 
 .cov_tmb <- function(rec, subject) {

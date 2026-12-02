@@ -240,8 +240,11 @@
 
 .step_diagnose <- function(ctx) {
   prev <- .prev(ctx, "diagnose"); sel <- .st(ctx)$sel; gr <- names(sel$fit)
+  # same group labels as the selection step ("g1: mean [engine]")
+  cg <- .st(ctx)$cmp$groups
+  glab <- ifelse(gr %in% cg$group, paste0(gr, ": ", cg$mean_model[match(gr, cg$group)], " [", cg$engine[match(gr, cg$group)], "]"), gr)
   a <- list()
-  g <- if (length(gr) > 1L) .ask(ctx, .Q("diagnose.group", "Diagnose the model of which group?", "choice", gr, default = .dflt(prev$group, gr[1L]))) else gr[1L]
+  g <- if (length(gr) > 1L) .ask(ctx, .Q("diagnose.group", "Diagnose the model of which group?", "choice", gr, glab, default = .dflt(prev$group, gr[1L]))) else gr[1L]
   if (length(gr) > 1L) a$group <- g
   f <- sel$fit[[g]]
   inf <- .ask(ctx, .Q("diagnose.influence", "Leave-one-subject-out influence analysis (refits the model once per subject)?", "choice", c("auto", "yes", "no"),
