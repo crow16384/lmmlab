@@ -1,19 +1,19 @@
 # Prompt back ends of the wizard
 
-\`lmm_prompt_console()\` asks on the console (numbered choices, Enter
-takes the default, \`b\` goes back, \`q\` quits); it needs an
-interactive session. \`lmm_prompt_script(answers)\` takes a list of
-answers in the order the wizard asks, named by question id, and stops
-with \`lmmlab_prompt_mismatch\` if the wizard asks something else,
-\`lmmlab_prompt_exhausted\` if the list ends, \`lmmlab_prompt_invalid\`
-for an answer the question does not accept; the elements may be
-\`lmm_back()\`, \`lmm_quit()\` or \`lmm_default()\`.
-\`lmm_prompt_preset(answers, defaults)\` answers by question id from a
-named list and takes the default of any question not in the list
-(\`defaults = TRUE\`), otherwise stops with \`lmmlab_prompt_missing\`;
-it never goes back, which makes it the mode for reruns and CI. Every
-back end is a function of one question, so any function with that
-signature can be used as \`prompt\`.
+`lmm_prompt_console()` asks on the console (numbered choices, Enter
+takes the default, `b` goes back, `q` quits); it needs an interactive
+session. `lmm_prompt_script(answers)` takes a list of answers in the
+order the wizard asks, named by question id, and stops with
+`lmmlab_prompt_mismatch` if the wizard asks something else,
+`lmmlab_prompt_exhausted` if the list ends, `lmmlab_prompt_invalid` for
+an answer the question does not accept; the elements may be
+[`lmm_back()`](lmm_back.md), [`lmm_quit()`](lmm_back.md) or
+[`lmm_default()`](lmm_back.md). `lmm_prompt_preset(answers, defaults)`
+answers by question id from a named list and takes the default of any
+question not in the list (`defaults = TRUE`), otherwise stops with
+`lmmlab_prompt_missing`; it never goes back, which makes it the mode for
+reruns and CI. Every back end is a function of one question, so any
+function with that signature can be used as `prompt`.
 
 ## Usage
 
@@ -41,7 +41,7 @@ lmm_prompt_console(reader = NULL, writer = NULL)
 
 ## Value
 
-A function of class \`lmm_prompt\`.
+A function of class `lmm_prompt`.
 
 ## Examples
 

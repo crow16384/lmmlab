@@ -39,6 +39,36 @@
 #'   [lmm_session_script()] writes a whole analysis as a script of this package's functions; a saved
 #'   session replays from its journal.
 #'
+#' @section Information criteria:
+#' `lmm_fit()` computes AIC, AICc and BIC by one fixed package-wide rule; the rule travels with
+#' every fit as `ic_rule` and is printed with it. With `logLik` the likelihood as reported by the
+#' engine and `k` and `n` as below:
+#'
+#' - REML fits: `k` counts the covariance parameters only (variance components and correlation
+#'   parameters), `n = nobs - rank(X)`, the residual degrees of freedom.
+#' - ML fits: `k` counts fixed and covariance parameters, `n = nobs`.
+#' - `AIC = -2 logLik + 2k`; `AICc = AIC + 2k(k+1)/(n-k-1)` (`NA` when `n - k - 1 <= 0`);
+#'   `BIC = -2 logLik + k log(n)`. A non-finite `logLik` yields `NA` criteria and a
+#'   `nonconverged` status.
+#'
+#' REML is a likelihood for the covariance parameters: the fixed-effect coefficients are profiled
+#' out, so they should not be charged in `k`, and models with different mean models should not be
+#' compared through a REML likelihood at all. Under the rule above the cost of the shared mean
+#' model drops out and the criteria rank covariance and random-effect structures on equal footing.
+#'
+#' This is why the printed criteria differ from `stats::AIC()` and `stats::BIC()` applied to the
+#' raw engine object: the generic counts every free parameter (fixed, variance, correlation) and
+#' uses `n = nobs` even for a REML fit. For the CS fit of `mmrm::fev_data` on
+#' `FEV1 ~ ARMCD * AVISIT + FEV1_BL`, for example, the two fits agree to the last digit
+#' (`logLik = -1776.239981`, identical coefficients, sigma and rho), while `stats::AIC` of the
+#' `nlme::gls` object is 3574.48 (k = 11, n = 537) and `lmm_fit()` reports 3556.48 (k = 2, n = 528).
+#' The difference is convention, not fit.
+#'
+#' Each fit keeps the components (`logLik`, `nobs`, `rank_x`, `npar_fixed`, `npar_cov`, and `k`
+#' and `n` inside `ic`), so a criterion under any other convention can be recomputed from the
+#' record. [lmm_compare()] and [lmm_select()] apply the same rule and compare criteria only within
+#' one family, link, estimation method, mean model and engine (see Principles).
+#'
 #' @section Covariance structures:
 #' Structures are known by their mathematical definition, and the registry says which engine fits which
 #' structure natively, by emulation or not at all: [lmm_cov_list()] for the residual (R-side) structures

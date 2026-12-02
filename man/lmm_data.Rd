@@ -12,7 +12,7 @@ lmm_data(data, name = NULL)
 \item{name}{Optional label; defaults to the deparsed argument.}
 }
 \value{
-An object of class `lmm_data`.
+An object of class \code{lmm_data}.
 }
 \description{
 Performs role-independent checks (empty data, duplicated rows, constant and

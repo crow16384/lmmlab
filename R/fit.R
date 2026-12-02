@@ -97,7 +97,8 @@
 #'   `engine`, `spec` and `spec_hash`; `status` (`ok`, `warning`, `singular`, `nonconverged` or `error`;
 #'   the worst applicable one) with `reasons`, `warnings` and `messages`; `logLik`, `nobs`, `n_subjects`,
 #'   `estimation` and `family`; `npar_fixed`, `npar_cov` and `ic` (AIC, AICc and BIC, computed by the rule
-#'   in `ic_rule`); `coef` (coefficient table, see [lmm_coef()]); `varcomp` (`G`, the covariance matrix of
+#'   in `ic_rule`; full convention and the difference from `stats::AIC()` on the engine object:
+#'   the Information criteria section of `?lmmlab`); `coef` (coefficient table, see [lmm_coef()]); `varcomp` (`G`, the covariance matrix of
 #'   the random effects, and `sigma`, the residual or dispersion scale, where the model has them);
 #'   `frame` (one row per used observation: `.row`, `subject`, `visit`, `time`, `observed`, `fitted`;
 #'   `time` is the visit index when the model has no numeric time); `code` (the code of the fit, see

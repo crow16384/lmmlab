@@ -7,15 +7,15 @@
 lmm_select(cmp, id = NULL)
 }
 \arguments{
-\item{cmp}{An `lmm_compare`.}
+\item{cmp}{An \code{lmm_compare}.}
 
-\item{id}{A job id, or `NULL`.}
+\item{id}{A job id, or \code{NULL}.}
 }
 \value{
-An `lmm_selection` (`$selection`, one row per group, and `$fit` for the chosen fits).
+An \code{lmm_selection} (\verb{$selection}, one row per group, and \verb{$fit} for the chosen fits).
 }
 \description{
-Without `id` the automatic recommendation of every group is returned. With `id` (a job) that
+Without \code{id} the automatic recommendation of every group is returned. With \code{id} (a job) that
 fit is recorded as the choice of its group next to the recommendation, with its difference from
 the best one; a fit that was not ranked can be chosen too and the reason is kept.
 }

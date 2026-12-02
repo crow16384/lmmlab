@@ -7,7 +7,7 @@
 \method{plot}{lmm_compare}(x, ...)
 }
 \arguments{
-\item{x}{An `lmm_compare`.}
+\item{x}{An \code{lmm_compare}.}
 
 \item{...}{unused.}
 }

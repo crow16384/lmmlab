@@ -1,16 +1,17 @@
 # Analysis session, journal and replay
 
 A session holds the data, the journal of actions and the results of
-every step. The wizard (\`lmm_wizard()\`) and a script use the same
-actions, so a session built by hand and one built through the wizard are
-interchangeable. Actions, in order: \`data\`, \`roles\` (arguments of
-\`lmm_roles()\`), \`model\` (arguments of \`lmm_spec()\` that all
-candidates share), \`structures\` (\`space\`, \`resid\`, \`ranef\`,
-\`include\`, \`exclude\` of \`lmm_candidates()\`), \`plan\`
-(\`engines\`, \`max_fits\`), \`fit\`, \`compare\` (arguments of
-\`lmm_compare()\`), \`select\` (\`id\`), \`diagnose\` (\`group\` and the
-arguments of \`lmm_diagnose()\`), \`plots\` (\`which\`) and \`export\`
-(\`dir\`, \`what\`).
+every step. The wizard ([`lmm_wizard()`](lmm_wizard.md)) and a script
+use the same actions, so a session built by hand and one built through
+the wizard are interchangeable. Actions, in order: `data`, `roles`
+(arguments of [`lmm_roles()`](lmm_roles.md)), `model` (arguments of
+[`lmm_spec()`](lmm_spec.md) that all candidates share), `structures`
+(`space`, `resid`, `ranef`, `include`, `exclude` of
+[`lmm_candidates()`](lmm_candidates.md)), `plan` (`engines`,
+`max_fits`), `fit`, `compare` (arguments of
+[`lmm_compare()`](lmm_compare.md)), `select` (`id`), `diagnose` (`group`
+and the arguments of [`lmm_diagnose()`](lmm_diagnose.md)), `plots`
+(`which`) and `export` (`dir`, `what`).
 
 ## Usage
 
@@ -42,7 +43,7 @@ lmm_session_script(session)
 
 - session:
 
-  An \`lmm_session\`.
+  An `lmm_session`.
 
 - action:
 
@@ -54,7 +55,7 @@ lmm_session_script(session)
 
 - x:
 
-  A session or a journal (list of entries \`list(action, args)\`).
+  A session or a journal (list of entries `list(action, args)`).
 
 - upto:
 
@@ -62,11 +63,11 @@ lmm_session_script(session)
 
 - export:
 
-  Replay \`export\` entries too (writes files).
+  Replay `export` entries too (writes files).
 
 - file:
 
-  File path (\`.rds\`).
+  File path (`.rds`).
 
 - include_data:
 
@@ -74,29 +75,28 @@ lmm_session_script(session)
 
 ## Value
 
-\`lmm_session()\`, \`lmm_session_do()\`, \`lmm_session_replay()\` and
-\`lmm_session_load()\` return an \`lmm_session\`;
-\`lmm_session_script()\` a character vector (class \`lmm_code\`);
-\`lmm_session_journal()\` a data frame; \`lmm_session_save()\` the file
-path, invisibly.
+`lmm_session()`, `lmm_session_do()`, `lmm_session_replay()` and
+`lmm_session_load()` return an `lmm_session`; `lmm_session_script()` a
+character vector (class `lmm_code`); `lmm_session_journal()` a data
+frame; `lmm_session_save()` the file path, invisibly.
 
 ## Details
 
-\`lmm_session_do()\` runs one action. Repeating an action with the same
+`lmm_session_do()` runs one action. Repeating an action with the same
 arguments changes nothing (nothing is refitted); an action with new
 arguments replaces its journal entry and discards the results and
 entries of every later step. An action whose prerequisite is missing is
-refused (\`lmmlab_session_order\`).
+refused (`lmmlab_session_order`).
 
-\`lmm_session_replay()\` rebuilds a session from a journal and the data;
-\`lmm_session_save()\` writes the journal, the data hash and the package
+`lmm_session_replay()` rebuilds a session from a journal and the data;
+`lmm_session_save()` writes the journal, the data hash and the package
 versions (the data only on request, no fitted models),
-\`lmm_session_load()\` reads it back and replays it. The data must have
-the saved hash (\`lmmlab_hash_mismatch\`); a different R or package
-version is reported as a warning (\`lmmlab_version_drift\`).
-\`lmm_session_script()\` returns the whole analysis as an R script that
+`lmm_session_load()` reads it back and replays it. The data must have
+the saved hash (`lmmlab_hash_mismatch`); a different R or package
+version is reported as a warning (`lmmlab_version_drift`).
+`lmm_session_script()` returns the whole analysis as an R script that
 calls the scripting API; once a model is selected, its standalone code
-(no lmmlab needed) follows as comments. \`lmm_session_journal()\` lists
+(no lmmlab needed) follows as comments. `lmm_session_journal()` lists
 the journal as a table.
 
 ## Examples

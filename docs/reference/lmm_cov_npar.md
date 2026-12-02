@@ -1,6 +1,6 @@
-# Number of covariance parameters at \`p\` time points
+# Number of covariance parameters at `p` time points
 
-Number of covariance parameters at \`p\` time points
+Number of covariance parameters at `p` time points
 
 ## Usage
 
@@ -12,7 +12,7 @@ lmm_cov_npar(id, p)
 
 - id:
 
-  Registry id, see \[lmm_cov_list()\].
+  Registry id, see [`lmm_cov_list()`](lmm_cov_list.md).
 
 - p:
 

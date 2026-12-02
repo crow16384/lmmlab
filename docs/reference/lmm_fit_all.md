@@ -1,9 +1,10 @@
 # Fit every job of a plan
 
-Runs \[lmm_fit_ladder()\] for each planned job in plan order, one after
-another, each fit independent of the others. The result table is sorted
-by job and contains no timings, so two runs on the same data give an
-identical table; elapsed seconds are kept separately (\`\$seconds\`).
+Runs [`lmm_fit_ladder()`](lmm_fit_ladder.md) for each planned job in
+plan order, one after another, each fit independent of the others. The
+result table is sorted by job and contains no timings, so two runs on
+the same data give an identical table; elapsed seconds are kept
+separately (`$seconds`).
 
 ## Usage
 
@@ -15,16 +16,15 @@ lmm_fit_all(plan, study)
 
 - plan:
 
-  An \`lmm_plan\`.
+  An `lmm_plan`.
 
 - study:
 
-  The \`lmm_study\` the candidates were built from.
+  The `lmm_study` the candidates were built from.
 
 ## Value
 
-An \`lmm_fit_set\`: \`\$table\`, \`\$fits\` (named by job),
-\`\$seconds\`, \`\$plan\`.
+An `lmm_fit_set`: `$table`, `$fits` (named by job), `$seconds`, `$plan`.
 
 ## Examples
 

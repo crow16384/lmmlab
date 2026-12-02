@@ -7,12 +7,12 @@
 lmm_spec_engines(spec, installed = TRUE)
 }
 \arguments{
-\item{spec}{An `lmm_spec`.}
+\item{spec}{An \code{lmm_spec}.}
 
 \item{installed}{Add columns telling whether the engine package is installed (and its version).}
 }
 \value{
-Data frame: engine, status (`native`, `emulated`, `unsupported`), note.
+Data frame: engine, status (\code{native}, \code{emulated}, \code{unsupported}), note.
 }
 \description{
 Engines that can fit a specification

@@ -1,7 +1,7 @@
-# Structures that contain \`id\` as a special case
+# Structures that contain `id` as a special case
 
 Transitive closure of the direct edges in the registry; these are the
-valid targets of a likelihood-ratio test of \`id\` against a larger
+valid targets of a likelihood-ratio test of `id` against a larger
 structure (same mean model, same estimation method).
 
 ## Usage
@@ -14,7 +14,7 @@ lmm_cov_nested_in(id)
 
 - id:
 
-  Registry id, see \[lmm_cov_list()\].
+  Registry id, see [`lmm_cov_list()`](lmm_cov_list.md).
 
 ## Value
 

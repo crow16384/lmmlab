@@ -7,15 +7,15 @@
 lmm_cov_matrix(id, theta, times)
 }
 \arguments{
-\item{id}{Registry id, see [lmm_cov_list()].}
+\item{id}{Registry id, see \code{\link[=lmm_cov_list]{lmm_cov_list()}}.}
 
 \item{theta}{Parameter vector: standard deviation(s) first, then correlation parameters
-(see the `note` of the structure and [lmm_cov_start()]).}
+(see the \code{note} of the structure and \code{\link[=lmm_cov_start]{lmm_cov_start()}}).}
 
 \item{times}{Numeric visit indices (index-based structures) or time coordinates (spatial).}
 }
 \value{
-A `p x p` symmetric positive-definite matrix; classed errors otherwise.
+A \verb{p x p} symmetric positive-definite matrix; classed errors otherwise.
 }
 \description{
 Build a covariance matrix

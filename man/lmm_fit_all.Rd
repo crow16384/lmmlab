@@ -7,17 +7,17 @@
 lmm_fit_all(plan, study)
 }
 \arguments{
-\item{plan}{An `lmm_plan`.}
+\item{plan}{An \code{lmm_plan}.}
 
-\item{study}{The `lmm_study` the candidates were built from.}
+\item{study}{The \code{lmm_study} the candidates were built from.}
 }
 \value{
-An `lmm_fit_set`: `$table`, `$fits` (named by job), `$seconds`, `$plan`.
+An \code{lmm_fit_set}: \verb{$table}, \verb{$fits} (named by job), \verb{$seconds}, \verb{$plan}.
 }
 \description{
-Runs [lmm_fit_ladder()] for each planned job in plan order, one after another, each fit
+Runs \code{\link[=lmm_fit_ladder]{lmm_fit_ladder()}} for each planned job in plan order, one after another, each fit
 independent of the others. The result table is sorted by job and contains no timings, so two runs
-on the same data give an identical table; elapsed seconds are kept separately (`$seconds`).
+on the same data give an identical table; elapsed seconds are kept separately (\verb{$seconds}).
 }
 \examples{
 \donttest{

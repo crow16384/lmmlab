@@ -10,12 +10,12 @@ lmm_fit_table(set)
 lmm_get_fit(set, job)
 }
 \arguments{
-\item{set}{An `lmm_fit_set`.}
+\item{set}{An \code{lmm_fit_set}.}
 
-\item{job}{A job id such as `"j001"`.}
+\item{job}{A job id such as \code{"j001"}.}
 }
 \value{
-`lmm_fit_table()`: the data frame; `lmm_get_fit()`: the `lmm_fit`.
+\code{lmm_fit_table()}: the data frame; \code{lmm_get_fit()}: the \code{lmm_fit}.
 }
 \description{
 Result table and single fits of a fit set

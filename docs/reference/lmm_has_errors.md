@@ -12,7 +12,7 @@ lmm_has_errors(x)
 
 - x:
 
-  An \`lmm_issues\` object or an \`lmm_study\`.
+  An `lmm_issues` object or an `lmm_study`.
 
 ## Value
 

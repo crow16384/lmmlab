@@ -12,7 +12,7 @@ lmm_spec_engines(spec, installed = TRUE)
 
 - spec:
 
-  An \`lmm_spec\`.
+  An `lmm_spec`.
 
 - installed:
 
@@ -21,5 +21,4 @@ lmm_spec_engines(spec, installed = TRUE)
 
 ## Value
 
-Data frame: engine, status (\`native\`, \`emulated\`, \`unsupported\`),
-note.
+Data frame: engine, status (`native`, `emulated`, `unsupported`), note.

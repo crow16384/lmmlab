@@ -12,7 +12,7 @@ lmm_cov_start(id, times, sd = 1)
 
 - id:
 
-  Registry id, see \[lmm_cov_list()\].
+  Registry id, see [`lmm_cov_list()`](lmm_cov_list.md).
 
 - times:
 
@@ -25,4 +25,4 @@ lmm_cov_start(id, times, sd = 1)
 
 ## Value
 
-A parameter vector accepted by \[lmm_cov_matrix()\].
+A parameter vector accepted by [`lmm_cov_matrix()`](lmm_cov_matrix.md).

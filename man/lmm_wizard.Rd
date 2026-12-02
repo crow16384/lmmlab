@@ -16,13 +16,13 @@ lmm_wizard(
 )
 }
 \arguments{
-\item{data}{A data frame (ignored when `session` is given).}
+\item{data}{A data frame (ignored when \code{session} is given).}
 
 \item{name}{Name recorded for the data.}
 
-\item{prompt}{A function of one question; see [lmm_prompt_script()].}
+\item{prompt}{A function of one question; see \code{\link[=lmm_prompt_script]{lmm_prompt_script()}}.}
 
-\item{session}{A session to resume (for example from `lmm_session_load()`); the wizard continues at the
+\item{session}{A session to resume (for example from \code{lmm_session_load()}); the wizard continues at the
 first step whose action is not in its journal.}
 
 \item{start}{Step to start at (default: the first unfinished step).}
@@ -31,24 +31,24 @@ first step whose action is not in its journal.}
 
 \item{show_plots}{Draw the plots chosen in the diagnostics (default: in interactive sessions).}
 
-\item{out}{Function that receives lines of text to display (default: `cli::cat_line`).}
+\item{out}{Function that receives lines of text to display (default: \code{cli::cat_line}).}
 }
 \value{
-The `lmm_session`, invisibly.
+The \code{lmm_session}, invisibly.
 }
 \description{
 Guides through the analysis: data, roles, family and mean model, covariance structures, engines
 and plan, fit, comparison, selection, diagnostics, export. Every step calls the same functions as
-the scripting API (through `lmm_session_do()`), so the wizard adds questions and nothing else.
+the scripting API (through \code{lmm_session_do()}), so the wizard adds questions and nothing else.
 The transition table is data (back-navigation at every step); every question goes through the
-function `prompt`, so the wizard can be driven by the console (`lmm_prompt_console()`), by a script
-of answers in order (`lmm_prompt_script()`) or by a preset by question id for reruns and CI
-(`lmm_prompt_preset()`). The result is the session: `lmm_session_script()` turns it into an R script,
-`lmm_session_save()` stores it for replay.
+function \code{prompt}, so the wizard can be driven by the console (\code{lmm_prompt_console()}), by a script
+of answers in order (\code{lmm_prompt_script()}) or by a preset by question id for reruns and CI
+(\code{lmm_prompt_preset()}). The result is the session: \code{lmm_session_script()} turns it into an R script,
+\code{lmm_session_save()} stores it for replay.
 }
 \details{
-Questions are identified by ids of the form `step.question` (for example `roles.response`,
-`compare.criterion`); the session's `events` hold every answer and navigation in order.
+Questions are identified by ids of the form \code{step.question} (for example \code{roles.response},
+\code{compare.criterion}); the session's \code{events} hold every answer and navigation in order.
 }
 \examples{
 \donttest{

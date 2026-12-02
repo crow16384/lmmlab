@@ -3,15 +3,16 @@
 Guides through the analysis: data, roles, family and mean model,
 covariance structures, engines and plan, fit, comparison, selection,
 diagnostics, export. Every step calls the same functions as the
-scripting API (through \`lmm_session_do()\`), so the wizard adds
-questions and nothing else. The transition table is data
+scripting API (through [`lmm_session_do()`](lmm_session.md)), so the
+wizard adds questions and nothing else. The transition table is data
 (back-navigation at every step); every question goes through the
-function \`prompt\`, so the wizard can be driven by the console
-(\`lmm_prompt_console()\`), by a script of answers in order
-(\`lmm_prompt_script()\`) or by a preset by question id for reruns and
-CI (\`lmm_prompt_preset()\`). The result is the session:
-\`lmm_session_script()\` turns it into an R script,
-\`lmm_session_save()\` stores it for replay.
+function `prompt`, so the wizard can be driven by the console
+([`lmm_prompt_console()`](lmm_prompt_script.md)), by a script of answers
+in order ([`lmm_prompt_script()`](lmm_prompt_script.md)) or by a preset
+by question id for reruns and CI
+([`lmm_prompt_preset()`](lmm_prompt_script.md)). The result is the
+session: [`lmm_session_script()`](lmm_session.md) turns it into an R
+script, [`lmm_session_save()`](lmm_session.md) stores it for replay.
 
 ## Usage
 
@@ -32,7 +33,7 @@ lmm_wizard(
 
 - data:
 
-  A data frame (ignored when \`session\` is given).
+  A data frame (ignored when `session` is given).
 
 - name:
 
@@ -40,12 +41,14 @@ lmm_wizard(
 
 - prompt:
 
-  A function of one question; see \[lmm_prompt_script()\].
+  A function of one question; see
+  [`lmm_prompt_script()`](lmm_prompt_script.md).
 
 - session:
 
-  A session to resume (for example from \`lmm_session_load()\`); the
-  wizard continues at the first step whose action is not in its journal.
+  A session to resume (for example from
+  [`lmm_session_load()`](lmm_session.md)); the wizard continues at the
+  first step whose action is not in its journal.
 
 - start:
 
@@ -63,17 +66,17 @@ lmm_wizard(
 - out:
 
   Function that receives lines of text to display (default:
-  \`cli::cat_line\`).
+  [`cli::cat_line`](https://cli.r-lib.org/reference/cat_line.html)).
 
 ## Value
 
-The \`lmm_session\`, invisibly.
+The `lmm_session`, invisibly.
 
 ## Details
 
-Questions are identified by ids of the form \`step.question\` (for
-example \`roles.response\`, \`compare.criterion\`); the session's
-\`events\` hold every answer and navigation in order.
+Questions are identified by ids of the form `step.question` (for example
+`roles.response`, `compare.criterion`); the session's `events` hold
+every answer and navigation in order.
 
 ## Examples
 
@@ -112,7 +115,7 @@ lmm_session_journal(session)
 #> 8                                                                                                                       
 #> 9                                                                                                       influence = "no"
 #> 10                                                                                                                      
-#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//Rtmpi2GB8r/lmmlab7fe174e1ee28", what = c("script", "tables")
+#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//Rtmp6w2Td1/lmmlab9fbd22d590e8", what = c("script", "tables")
 list.files(dir, recursive = TRUE)
 #> [1] "analysis.R"                              
 #> [2] "tables/candidates.csv"                   

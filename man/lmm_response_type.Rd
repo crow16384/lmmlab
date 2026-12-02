@@ -10,7 +10,7 @@ lmm_response_type(y)
 \item{y}{Response vector.}
 }
 \value{
-A list: `type`, `family_candidates` (first = default), `needs_user_choice`, `detail`.
+A list: \code{type}, \code{family_candidates} (first = default), \code{needs_user_choice}, \code{detail}.
 }
 \description{
 Deterministic, rule-based. The proposal is advisory: the family is a user

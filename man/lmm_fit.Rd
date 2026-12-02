@@ -7,33 +7,34 @@
 lmm_fit(spec, study, engine = NULL, control = NULL)
 }
 \arguments{
-\item{spec}{An `lmm_spec`.}
+\item{spec}{An \code{lmm_spec}.}
 
-\item{study}{The `lmm_study` the spec was built from.}
+\item{study}{The \code{lmm_study} the spec was built from.}
 
 \item{engine}{One of the engines supported by the spec. Default: the first supported engine
-with an implemented adapter (`mmrm`, `nlme`, `lme4`, `glmmTMB`); the choice is recorded and printed.}
+with an implemented adapter (\code{mmrm}, \code{nlme}, \code{lme4}, \code{glmmTMB}); the choice is recorded and printed.}
 
-\item{control}{Optional optimizer-control argument (a string `"control = <call>"`, see
-[lmm_code()]); recorded in the fit and written into its code. One attempt only: the
-deterministic multi-attempt procedure is [lmm_fit_ladder()].}
+\item{control}{Optional optimizer-control argument (a string \code{"control = <call>"}, see
+\code{\link[=lmm_code]{lmm_code()}}); recorded in the fit and written into its code. One attempt only: the
+deterministic multi-attempt procedure is \code{\link[=lmm_fit_ladder]{lmm_fit_ladder()}}.}
 }
 \value{
-An `lmm_fit`, a list with the same fields for every engine:
-  `engine`, `spec` and `spec_hash`; `status` (`ok`, `warning`, `singular`, `nonconverged` or `error`;
-  the worst applicable one) with `reasons`, `warnings` and `messages`; `logLik`, `nobs`, `n_subjects`,
-  `estimation` and `family`; `npar_fixed`, `npar_cov` and `ic` (AIC, AICc and BIC, computed by the rule
-  in `ic_rule`); `coef` (coefficient table, see [lmm_coef()]); `varcomp` (`G`, the covariance matrix of
-  the random effects, and `sigma`, the residual or dispersion scale, where the model has them);
-  `frame` (one row per used observation: `.row`, `subject`, `visit`, `time`, `observed`, `fitted`;
-  `time` is the visit index when the model has no numeric time); `code` (the code of the fit, see
-  [lmm_code()]); `optimizer` and `seconds`; `native` (the fitted object of the engine). `status` is
-  never `ok` merely because no error was raised: convergence codes, the Hessian and singularity are
-  evaluated.
+An \code{lmm_fit}, a list with the same fields for every engine:
+\code{engine}, \code{spec} and \code{spec_hash}; \code{status} (\code{ok}, \code{warning}, \code{singular}, \code{nonconverged} or \code{error};
+the worst applicable one) with \code{reasons}, \code{warnings} and \code{messages}; \code{logLik}, \code{nobs}, \code{n_subjects},
+\code{estimation} and \code{family}; \code{npar_fixed}, \code{npar_cov} and \code{ic} (AIC, AICc and BIC, computed by the rule
+in \code{ic_rule}; full convention and the difference from \code{stats::AIC()} on the engine object:
+the Information criteria section of \code{?lmmlab}); \code{coef} (coefficient table, see \code{\link[=lmm_coef]{lmm_coef()}}); \code{varcomp} (\code{G}, the covariance matrix of
+the random effects, and \code{sigma}, the residual or dispersion scale, where the model has them);
+\code{frame} (one row per used observation: \code{.row}, \code{subject}, \code{visit}, \code{time}, \code{observed}, \code{fitted};
+\code{time} is the visit index when the model has no numeric time); \code{code} (the code of the fit, see
+\code{\link[=lmm_code]{lmm_code()}}); \code{optimizer} and \code{seconds}; \code{native} (the fitted object of the engine). \code{status} is
+never \code{ok} merely because no error was raised: convergence codes, the Hessian and singularity are
+evaluated.
 }
 \description{
-Runs the code of [lmm_code()] on the study data and returns a unified record. Engine errors,
-non-convergence and boundary fits do not raise R errors; they set `status` and `reasons`.
+Runs the code of \code{\link[=lmm_code]{lmm_code()}} on the study data and returns a unified record. Engine errors,
+non-convergence and boundary fits do not raise R errors; they set \code{status} and \code{reasons}.
 Only the study that produced the spec can be used (data hash is checked).
 }
 \examples{

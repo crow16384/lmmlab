@@ -7,10 +7,10 @@
 lmm_issues(x)
 }
 \arguments{
-\item{x}{An `lmm_study`.}
+\item{x}{An \code{lmm_study}.}
 }
 \value{
-An `lmm_issues` table.
+An \code{lmm_issues} table.
 }
 \description{
 Issues of a study

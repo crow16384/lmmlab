@@ -15,7 +15,7 @@ plot(x, ...)
 
 - x:
 
-  An \`lmm_compare\`.
+  An `lmm_compare`.
 
 - ...:
 

@@ -10,13 +10,13 @@ lmm_vcov(fit)
 lmm_ranef(fit)
 }
 \arguments{
-\item{fit}{An `lmm_fit` with a usable record (status other than `error`).}
+\item{fit}{An \code{lmm_fit} with a usable record (status other than \code{error}).}
 }
 \value{
-`lmm_vcov()`: a matrix; `lmm_ranef()`: a data frame with `subject` and the terms.
+\code{lmm_vcov()}: a matrix; \code{lmm_ranef()}: a data frame with \code{subject} and the terms.
 }
 \description{
-`lmm_vcov()` returns the covariance matrix of the fixed-effect estimates, with the term names of
-the coefficient table. `lmm_ranef()` returns the predicted random effects (BLUPs), one row per
+\code{lmm_vcov()} returns the covariance matrix of the fixed-effect estimates, with the term names of
+the coefficient table. \code{lmm_ranef()} returns the predicted random effects (BLUPs), one row per
 subject and one column per random-effect term; models without random effects have none.
 }

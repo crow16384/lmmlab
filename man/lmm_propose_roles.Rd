@@ -7,15 +7,15 @@
 lmm_propose_roles(x)
 }
 \arguments{
-\item{x}{A data frame or `lmm_data`.}
+\item{x}{A data frame or \code{lmm_data}.}
 }
 \value{
-An `lmm_study` whose roles have source `"proposed"`.
+An \code{lmm_study} whose roles have source \code{"proposed"}.
 }
 \description{
 Deterministic rule-based proposal (name patterns by priority, type checks,
-constancy within subject for `group`). Nothing is guessed from data beyond
-that; unmatched roles stay unset. Adjust with [lmm_roles()].
+constancy within subject for \code{group}). Nothing is guessed from data beyond
+that; unmatched roles stay unset. Adjust with \code{\link[=lmm_roles]{lmm_roles()}}.
 }
 \examples{
 trees <- as.data.frame(datasets::Loblolly)

@@ -2,19 +2,19 @@
 % Please edit documentation in R/registry.R
 \name{lmm_cov_nested_in}
 \alias{lmm_cov_nested_in}
-\title{Structures that contain `id` as a special case}
+\title{Structures that contain \code{id} as a special case}
 \usage{
 lmm_cov_nested_in(id)
 }
 \arguments{
-\item{id}{Registry id, see [lmm_cov_list()].}
+\item{id}{Registry id, see \code{\link[=lmm_cov_list]{lmm_cov_list()}}.}
 }
 \value{
 Character vector of ids, in registry order.
 }
 \description{
 Transitive closure of the direct edges in the registry; these are the valid targets of
-a likelihood-ratio test of `id` against a larger structure (same mean model, same
+a likelihood-ratio test of \code{id} against a larger structure (same mean model, same
 estimation method).
 }
 \examples{

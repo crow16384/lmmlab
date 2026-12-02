@@ -7,14 +7,14 @@
 lmm_cov_start(id, times, sd = 1)
 }
 \arguments{
-\item{id}{Registry id, see [lmm_cov_list()].}
+\item{id}{Registry id, see \code{\link[=lmm_cov_list]{lmm_cov_list()}}.}
 
 \item{times}{Numeric visit indices (index-based structures) or time coordinates (spatial).}
 
 \item{sd}{Standard deviation used for the variance part.}
 }
 \value{
-A parameter vector accepted by [lmm_cov_matrix()].
+A parameter vector accepted by \code{\link[=lmm_cov_matrix]{lmm_cov_matrix()}}.
 }
 \description{
 Deterministic admissible start values

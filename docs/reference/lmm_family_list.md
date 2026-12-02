@@ -11,7 +11,7 @@ lmm_family_list()
 ## Value
 
 A data frame: family, allowed links, default link, admissible response
-types and, per engine, the family call fragment (\`-\` = unsupported).
+types and, per engine, the family call fragment (`-` = unsupported).
 
 ## Examples
 

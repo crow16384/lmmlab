@@ -1,12 +1,12 @@
 # Candidate model grid
 
 Builds the grid of covariance structures to compare for one study, with
-the mean model, family and estimation fixed by \`...\` (the arguments of
-\[lmm_spec()\] other than \`design\`, \`resid\`, \`ranef\`). Every grid
-cell is built with \`lmm_spec()\` itself, so a cell the validator
-rejects (for example a structure that needs a visit factor, or more
-visits than the data has) is listed as excluded with the validator's own
-message; nothing is dropped silently.
+the mean model, family and estimation fixed by `...` (the arguments of
+[`lmm_spec()`](lmm_spec.md) other than `design`, `resid`, `ranef`).
+Every grid cell is built with [`lmm_spec()`](lmm_spec.md) itself, so a
+cell the validator rejects (for example a structure that needs a visit
+factor, or more visits than the data has) is listed as excluded with the
+validator's own message; nothing is dropped silently.
 
 ## Usage
 
@@ -26,19 +26,18 @@ lmm_candidates(
 
 - study:
 
-  An \`lmm_study\`.
+  An `lmm_study`.
 
 - ...:
 
-  Further arguments of \[lmm_spec()\] (not \`design\`, \`resid\`,
-  \`ranef\`).
+  Further arguments of [`lmm_spec()`](lmm_spec.md) (not `design`,
+  `resid`, `ranef`).
 
 - space:
 
-  Which designs to build: any of \`"marginal"\` (residual structures),
-  \`"ranef"\` (random-effect structures), \`"mixed"\` (both). Default:
-  \`c("marginal", "ranef")\` for Gaussian responses, \`"ranef"\`
-  otherwise.
+  Which designs to build: any of `"marginal"` (residual structures),
+  `"ranef"` (random-effect structures), `"mixed"` (both). Default:
+  `c("marginal", "ranef")` for Gaussian responses, `"ranef"` otherwise.
 
 - resid, ranef:
 
@@ -50,19 +49,17 @@ lmm_candidates(
 
 - exclude:
 
-  Named character vector, \`c(AR1 = "reason")\`: structures to leave
-  out.
+  Named character vector, `c(AR1 = "reason")`: structures to leave out.
 
 ## Value
 
-An \`lmm_candidates\` (\`\$table\`, \`\$specs\`).
+An `lmm_candidates` (`$table`, `$specs`).
 
 ## Details
 
 Structures that assume equally spaced visits are excluded when the
-observed times are unequally spaced; \`include\` puts them back.
-\`exclude\` removes structures by the user's choice and needs a reason
-for each.
+observed times are unequally spaced; `include` puts them back. `exclude`
+removes structures by the user's choice and needs a reason for each.
 
 ## Examples
 

@@ -13,21 +13,21 @@ lmm_plots(x)
 \method{plot}{lmm_diagnosis}(x, which = NULL, ...)
 }
 \arguments{
-\item{x}{An `lmm_diagnosis`.}
+\item{x}{An \code{lmm_diagnosis}.}
 
 \item{which}{Plot name(s).}
 
-\item{...}{Further arguments of the plot (`matrices`: `subject`).}
+\item{...}{Further arguments of the plot (\code{matrices}: \code{subject}).}
 }
 \value{
-A ggplot object; a named list of them for `lmm_plots()`.
+A ggplot object; a named list of them for \code{lmm_plots()}.
 }
 \description{
-`lmm_plot()` returns one ggplot2 plot of a diagnosis; `lmm_plots()` returns every plot that
-applies to the model as a named list; `plot()` draws them. Nothing is drawn as a side effect of
-building. Available names: `resid_fitted`, `qq`, `hist`, `resid_visit`, `variogram`, `acf`,
-`blup_qq`, `blup_pairs`, `obs_pred`, `profiles`, `cov_heatmap`, `cor_heatmap`, `cov_diff`, `matrices`, `G_matrix`,
-`influence` for Gaussian models; `q_qq`, `q_hist`, `q_fitted`, `q_visit`, `calibration`, `binned`, `dispersion`, `zeros` for
-non-Gaussian models, which share `profiles`, `blup_qq`, `blup_pairs`, `G_matrix` and `influence`. A plot that does not apply (for example `blup_qq` for a marginal model) is refused
+\code{lmm_plot()} returns one ggplot2 plot of a diagnosis; \code{lmm_plots()} returns every plot that
+applies to the model as a named list; \code{plot()} draws them. Nothing is drawn as a side effect of
+building. Available names: \code{resid_fitted}, \code{qq}, \code{hist}, \code{resid_visit}, \code{variogram}, \code{acf},
+\code{blup_qq}, \code{blup_pairs}, \code{obs_pred}, \code{profiles}, \code{cov_heatmap}, \code{cor_heatmap}, \code{cov_diff}, \code{matrices}, \code{G_matrix},
+\code{influence} for Gaussian models; \code{q_qq}, \code{q_hist}, \code{q_fitted}, \code{q_visit}, \code{calibration}, \code{binned}, \code{dispersion}, \code{zeros} for
+non-Gaussian models, which share \code{profiles}, \code{blup_qq}, \code{blup_pairs}, \code{G_matrix} and \code{influence}. A plot that does not apply (for example \code{blup_qq} for a marginal model) is refused
 with the reason.
 }

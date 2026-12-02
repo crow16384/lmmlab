@@ -73,21 +73,21 @@ nothing else is random.</p>
 
 
 <dl><dt id="arg-fit">fit<a class="anchor" aria-label="anchor" href="#arg-fit"></a></dt>
-<dd><p>An `lmm_fit` (status other than `error`).</p></dd>
+<dd><p>An <code>lmm_fit</code> (status other than <code>error</code>).</p></dd>
 
 
 <dt id="arg-study">study<a class="anchor" aria-label="anchor" href="#arg-study"></a></dt>
-<dd><p>The `lmm_study` of the fit; needed for the influence analysis and to count dropped rows.</p></dd>
+<dd><p>The <code>lmm_study</code> of the fit; needed for the influence analysis and to count dropped rows.</p></dd>
 
 
 <dt id="arg-influence">influence<a class="anchor" aria-label="anchor" href="#arg-influence"></a></dt>
-<dd><p>`"auto"` (run when `study` is given and the number of subjects is within
-`max_subjects`), `"yes"` or `"no"`.</p></dd>
+<dd><p><code>"auto"</code> (run when <code>study</code> is given and the number of subjects is within
+<code>max_subjects</code>), <code>"yes"</code> or <code>"no"</code>.</p></dd>
 
 
 <dt id="arg-max-subjects">max_subjects<a class="anchor" aria-label="anchor" href="#arg-max-subjects"></a></dt>
 <dd><p>Largest number of subject refits allowed (default 300 for Gaussian models and 60
-for non-Gaussian ones, whose refits are slow; `influence = "yes"` still refuses above it).</p></dd>
+for non-Gaussian ones, whose refits are slow; <code>influence = "yes"</code> still refuses above it).</p></dd>
 
 
 <dt id="arg-nsim">nsim<a class="anchor" aria-label="anchor" href="#arg-nsim"></a></dt>
@@ -95,49 +95,52 @@ for non-Gaussian ones, whose refits are slow; `influence = "yes"` still refuses 
 
 
 <dt id="arg-re">re<a class="anchor" aria-label="anchor" href="#arg-re"></a></dt>
-<dd><p>`"new"` or `"fitted"` random effects in the simulations (non-Gaussian models). `"fitted"`
-needs a lme4 fit: glmmTMB's `simulate()` cannot condition on the estimated random effects.</p></dd>
+<dd><p><code>"new"</code> or <code>"fitted"</code> random effects in the simulations (non-Gaussian models). <code>"fitted"</code>
+needs a lme4 fit: glmmTMB's <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> cannot condition on the estimated random effects.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An `lmm_diagnosis`.</p>
+    <p>An <code>lmm_diagnosis</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>**Gaussian models** (`kind = "lmm"`): `residuals` (marginal, conditional, Pearson and
-decorrelated (Cholesky) residuals next to the observation key); `missing` (observations by visit
-or time point); `boundary` (variance components and boundary flags); `cov_compare` (model-implied
+    <p><strong>Gaussian models</strong> (<code>kind = "lmm"</code>): <code>residuals</code> (marginal, conditional, Pearson and
+decorrelated (Cholesky) residuals next to the observation key); <code>missing</code> (observations by visit
+or time point); <code>boundary</code> (variance components and boundary flags); <code>cov_compare</code> (model-implied
 against empirical covariance of the marginal residuals by visit, when the time is a visit
-factor); `variogram` (semivariogram of the marginal residuals, empirical against the model, over
-the same pairs); `acf` (autocorrelation of the decorrelated residuals by lag); `ranef`
-(predicted random effects); `influence`.</p>
-<p>**Non-Gaussian models** (`kind = "glmm"`, lme4 and glmmTMB fits): the response is simulated
-`nsim` times from the fitted model with the engine's own `simulate()`; with `re = "new"` (the
+factor), with <code>n_pairs</code> (subjects behind every pair of visits) and <code>pd</code> (smallest eigenvalue of the
+model and the empirical correlation matrix, and the pairs observed in fewer than 30% of the
+largest count; the empirical matrix is estimated pair by pair, so with incomplete data it need not be
+positive definite); <code>variogram</code> (semivariogram of the marginal residuals, empirical against the model, over
+the same pairs); <code>acf</code> (autocorrelation of the decorrelated residuals by lag); <code>ranef</code>
+(predicted random effects); <code>influence</code>.</p>
+<p><strong>Non-Gaussian models</strong> (<code>kind = "glmm"</code>, lme4 and glmmTMB fits): the response is simulated
+<code>nsim</code> times from the fitted model with the engine's own <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>; with <code>re = "new"</code> (the
 default) new random effects are drawn, so the check covers the model as a whole, with
-`re = "fitted"` the estimated ones are kept. `residuals` carries the randomised quantile
-residuals (uniform on (0, 1) under a correct model; `quantile`, and `quantile_z` on the normal
-scale), the simulated population-level mean (`pred_pop`) and the engine's conditional and Pearson
-residuals. `tests` has five rows: `uniformity` (Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution), `outliers` (observations beyond every simulated value;
-binomial test against the rate expected from the number of simulations), `dispersion` (observed
-against simulated sum of squared standardised deviations, two-sided simulation p-value), `zeros`
-(observed against simulated number of zeros, count families only) and `conditional_dispersion`
-(Pearson chi-square over the residual degrees of freedom, `n` minus fixed minus covariance
+<code>re = "fitted"</code> the estimated ones are kept. <code>residuals</code> carries the randomised quantile
+residuals (uniform on (0, 1) under a correct model; <code>quantile</code>, and <code>quantile_z</code> on the normal
+scale), the simulated population-level mean (<code>pred_pop</code>) and the engine's conditional and Pearson
+residuals. <code>tests</code> has five rows: <code>uniformity</code> (Kolmogorov-Smirnov distance of the quantile
+residuals from the uniform distribution), <code>outliers</code> (observations beyond every simulated value;
+binomial test against the rate expected from the number of simulations), <code>dispersion</code> (observed
+against simulated sum of squared standardised deviations, two-sided simulation p-value), <code>zeros</code>
+(observed against simulated number of zeros, count families only) and <code>conditional_dispersion</code>
+(Pearson chi-square over the residual degrees of freedom, <code>n</code> minus fixed minus covariance
 parameters, with the random effects at their predictions; count families only). The simulation check
-`dispersion` draws new random effects, which already spread the simulated data, and detects
-overdispersion weakly; `conditional_dispersion` is sharper. It is one-sided (overdispersion) and
+<code>dispersion</code> draws new random effects, which already spread the simulated data, and detects
+overdispersion weakly; <code>conditional_dispersion</code> is sharper. It is one-sided (overdispersion) and
 conservative: the predicted random effects absorb part of the variation, so for a correct model the
 ratio lies below 1 (0.84 on average in simulated Poisson counts of 40 subjects with six visits and
 a random intercept), and the
-lower tail says nothing about underdispersion. `calibration` compares
-the observed mean with the simulated mean in ten equal-count bins; `binned` holds binned
-residuals with 2-standard-error bounds (binomial); `qbins` holds quartiles of the quantile
-residuals by predicted-mean bin. `missing`, `boundary`, `ranef` and `influence` are shared with
+lower tail says nothing about underdispersion. <code>calibration</code> compares
+the observed mean with the simulated mean in ten equal-count bins; <code>binned</code> holds binned
+residuals with 2-standard-error bounds (binomial); <code>qbins</code> holds quartiles of the quantile
+residuals by predicted-mean bin. <code>missing</code>, <code>boundary</code>, <code>ranef</code> and <code>influence</code> are shared with
 the Gaussian case.</p>
 <p>Influence is the leave-one-subject-out analysis: each refit goes through the optimizer ladder; a
 refit that still does not converge leaves its values empty. Cook's distance of the fixed effects
-above `4 / n_subjects` is flagged; that is a common convention, not a test.</p>
+above <code>4 / n_subjects</code> is flagged; that is a common convention, not a test.</p>
     </div>
 
     <div class="section level2">

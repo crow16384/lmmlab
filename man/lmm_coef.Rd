@@ -7,11 +7,11 @@
 lmm_coef(fit)
 }
 \arguments{
-\item{fit}{An `lmm_fit`.}
+\item{fit}{An \code{lmm_fit}.}
 }
 \value{
 Data frame: term, estimate, se, df, statistic, p.value (df and tests as the engine reports them;
-  the method is in `fit$df_method`).
+the method is in \code{fit$df_method}).
 }
 \description{
 Coefficient table of a fit

@@ -12,10 +12,9 @@ lmm_cov(id)
 
 - id:
 
-  Registry id, see \[lmm_cov_list()\].
+  Registry id, see [`lmm_cov_list()`](lmm_cov_list.md).
 
 ## Value
 
-An \`lmm_cov\` object: metadata, \`\$build(theta, times)\`,
-\`\$npar(p)\`, \`\$start(times, sd)\`, \`\$engine(engine)\`,
-\`\$nested_in\`.
+An `lmm_cov` object: metadata, `$build(theta, times)`, `$npar(p)`,
+`$start(times, sd)`, `$engine(engine)`, `$nested_in`.

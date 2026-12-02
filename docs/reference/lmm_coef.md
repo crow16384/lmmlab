@@ -12,9 +12,9 @@ lmm_coef(fit)
 
 - fit:
 
-  An \`lmm_fit\`.
+  An `lmm_fit`.
 
 ## Value
 
 Data frame: term, estimate, se, df, statistic, p.value (df and tests as
-the engine reports them; the method is in \`fit\$df_method\`).
+the engine reports them; the method is in `fit$df_method`).

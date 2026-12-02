@@ -14,12 +14,12 @@ lmm_get_fit(set, job)
 
 - set:
 
-  An \`lmm_fit_set\`.
+  An `lmm_fit_set`.
 
 - job:
 
-  A job id such as \`"j001"\`.
+  A job id such as `"j001"`.
 
 ## Value
 
-\`lmm_fit_table()\`: the data frame; \`lmm_get_fit()\`: the \`lmm_fit\`.
+`lmm_fit_table()`: the data frame; `lmm_get_fit()`: the `lmm_fit`.

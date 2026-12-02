@@ -1,11 +1,11 @@
 # Assign variable roles
 
-Roles: \`response\`, \`subject\`, \`time_cont\` (continuous time),
-\`time_cat\` (visit factor), \`group\` (treatment/exposure),
-\`baseline\`, \`covariates\`, \`cluster_outer\` (higher-level cluster),
-\`weights\`, \`ignore\`. \`time_cont\` and \`time_cat\` may name the
-same column (two forms of one variable) or two different columns. Pass
-\`NULL\` to clear a role of an existing \`lmm_study\`.
+Roles: `response`, `subject`, `time_cont` (continuous time), `time_cat`
+(visit factor), `group` (treatment/exposure), `baseline`, `covariates`,
+`cluster_outer` (higher-level cluster), `weights`, `ignore`. `time_cont`
+and `time_cat` may name the same column (two forms of one variable) or
+two different columns. Pass `NULL` to clear a role of an existing
+`lmm_study`.
 
 ## Usage
 
@@ -17,7 +17,7 @@ lmm_roles(x, ...)
 
 - x:
 
-  A data frame, an \`lmm_data\`, or an \`lmm_study\` (roles are then
+  A data frame, an `lmm_data`, or an `lmm_study` (roles are then
   updated).
 
 - ...:
@@ -26,7 +26,7 @@ lmm_roles(x, ...)
 
 ## Value
 
-An \`lmm_study\`: data, roles, profile, issues.
+An `lmm_study`: data, roles, profile, issues.
 
 ## Examples
 

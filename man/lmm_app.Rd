@@ -19,23 +19,23 @@ lmm_addin_atlas()
 \item{data}{Optional data frame to start with. Without it the first tab offers the data frames
 of the R session, a file or an example.}
 
-\item{name}{Name recorded for `data`.}
+\item{name}{Name recorded for \code{data}.}
 
-\item{start}{The tab to open: `"data"` (default) or `"atlas"`.}
+\item{start}{The tab to open: \code{"data"} (default) or \code{"atlas"}.}
 
-\item{...}{Passed to [lmm_app()].}
+\item{...}{Passed to \code{\link[=lmm_app]{lmm_app()}}.}
 
-\item{viewer}{`"pane"` (the
-Viewer pane of RStudio) or `"window"` (default; the RStudio viewer window or the browser).}
+\item{viewer}{\code{"pane"} (the
+Viewer pane of RStudio) or \code{"window"} (default; the RStudio viewer window or the browser).}
 }
 \value{
-`lmm_app()` returns a Shiny app object. `lmm_run()` runs it. `lmm_addin()` and
-  `lmm_addin_atlas()` are the RStudio addins (menu Addins).
+\code{lmm_app()} returns a Shiny app object. \code{lmm_run()} runs it. \code{lmm_addin()} and
+\code{lmm_addin_atlas()} are the RStudio addins (menu Addins).
 }
 \description{
 A Shiny application for the whole analysis: data, roles, model, covariance structures, plan and
 fit, comparison and selection, diagnostics, and the script of the analysis. It calls the same
-functions as the scripting API through [lmm_session_do()], so the analysis built in the app is a
+functions as the scripting API through \code{\link[=lmm_session_do]{lmm_session_do()}}, so the analysis built in the app is a
 session journal: the last tab shows it as an R script and offers it for download. Every
 covariance structure has an explanation (formula, number of parameters, when to use it, what to
 watch for), and the atlas tab draws the matrix a structure implies for parameters you choose.

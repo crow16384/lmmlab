@@ -267,7 +267,11 @@ Information criteria are only comparable between models with the same
 data, family, estimation method, mean model and engine, so
 [`lmm_compare()`](../reference/lmm_compare.md) forms groups by these and
 ranks within a group. The criterion defaults to BIC; `AICc` and `AIC`
-are available.
+are available. Under REML, lmmlab penalizes covariance parameters only
+and uses residual degrees of freedom as `n`, so the printed criteria
+differ from [`stats::AIC()`](https://rdrr.io/r/stats/AIC.html) of the
+raw engine object — the convention is documented in the Information
+criteria section of [`?lmmlab`](../reference/lmmlab-package.md).
 
 \
 `cmp`` ``<-`` `[`lmm_compare`](../reference/lmm_compare.md)`(``set``, criterion ``=`` ``"BIC"``, corridor ``=`` ``2``)`\

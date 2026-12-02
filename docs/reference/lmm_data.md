@@ -22,7 +22,7 @@ lmm_data(data, name = NULL)
 
 ## Value
 
-An object of class \`lmm_data\`.
+An object of class `lmm_data`.
 
 ## Examples
 

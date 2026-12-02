@@ -7,24 +7,24 @@
 lmm_fit_ladder(spec, study, engine = NULL)
 }
 \arguments{
-\item{spec}{An `lmm_spec`.}
+\item{spec}{An \code{lmm_spec}.}
 
-\item{study}{The `lmm_study` the spec was built from.}
+\item{study}{The \code{lmm_study} the spec was built from.}
 
 \item{engine}{One of the engines supported by the spec. Default: the first supported engine
-with an implemented adapter (`mmrm`, `nlme`, `lme4`, `glmmTMB`); the choice is recorded and printed.}
+with an implemented adapter (\code{mmrm}, \code{nlme}, \code{lme4}, \code{glmmTMB}); the choice is recorded and printed.}
 }
 \value{
-An `lmm_fit` with the extra fields `rung`, `attempts` (data frame: rung, label, control,
-  status, logLik, reason) and `ladder_note`.
+An \code{lmm_fit} with the extra fields \code{rung}, \code{attempts} (data frame: rung, label, control,
+status, logLik, reason) and \code{ladder_note}.
 }
 \description{
-Fits one specification with one engine, then, only while the result is `nonconverged` or
-`error`, repeats the fit with the next optimizer setting of the engine's ladder
-(`inst/registry/ladder.csv`). The sequence is fixed, there are no random starts and no automatic
-simplification of the model. The first attempt that ends `ok`, `warning` or `singular` is
+Fits one specification with one engine, then, only while the result is \code{nonconverged} or
+\code{error}, repeats the fit with the next optimizer setting of the engine's ladder
+(\code{inst/registry/ladder.csv}). The sequence is fixed, there are no random starts and no automatic
+simplification of the model. The first attempt that ends \code{ok}, \code{warning} or \code{singular} is
 returned; if none does, the attempt with the best status (ties: the earliest) is returned. The
-record lists every attempt (`attempts`) and which one was used (`rung`).
+record lists every attempt (\code{attempts}) and which one was used (\code{rung}).
 }
 \details{
 When all attempts fail but the finite log-likelihoods of the attempts agree (relative 1e-6),

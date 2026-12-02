@@ -8,7 +8,7 @@ lmm_family_list()
 }
 \value{
 A data frame: family, allowed links, default link, admissible response types and,
-  per engine, the family call fragment (`-` = unsupported).
+per engine, the family call fragment (\code{-} = unsupported).
 }
 \description{
 Registered response families

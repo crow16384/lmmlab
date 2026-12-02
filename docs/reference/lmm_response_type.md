@@ -17,8 +17,8 @@ lmm_response_type(y)
 
 ## Value
 
-A list: \`type\`, \`family_candidates\` (first = default),
-\`needs_user_choice\`, \`detail\`.
+A list: `type`, `family_candidates` (first = default),
+`needs_user_choice`, `detail`.
 
 ## Examples
 

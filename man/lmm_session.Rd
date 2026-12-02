@@ -29,49 +29,49 @@ lmm_session_script(session)
 
 \item{name}{Name recorded for the data (default: the expression passed).}
 
-\item{session}{An `lmm_session`.}
+\item{session}{An \code{lmm_session}.}
 
 \item{action}{One of the action names above.}
 
 \item{...}{Arguments of the action, as in the corresponding API function.}
 
-\item{x}{A session or a journal (list of entries `list(action, args)`).}
+\item{x}{A session or a journal (list of entries \code{list(action, args)}).}
 
 \item{upto}{Replay only up to and including this action.}
 
-\item{export}{Replay `export` entries too (writes files).}
+\item{export}{Replay \code{export} entries too (writes files).}
 
-\item{file}{File path (`.rds`).}
+\item{file}{File path (\code{.rds}).}
 
 \item{include_data}{Store the data frame in the file.}
 }
 \value{
-`lmm_session()`, `lmm_session_do()`, `lmm_session_replay()` and `lmm_session_load()`
-  return an `lmm_session`; `lmm_session_script()` a character vector (class `lmm_code`);
-  `lmm_session_journal()` a data frame; `lmm_session_save()` the file path, invisibly.
+\code{lmm_session()}, \code{lmm_session_do()}, \code{lmm_session_replay()} and \code{lmm_session_load()}
+return an \code{lmm_session}; \code{lmm_session_script()} a character vector (class \code{lmm_code});
+\code{lmm_session_journal()} a data frame; \code{lmm_session_save()} the file path, invisibly.
 }
 \description{
 A session holds the data, the journal of actions and the results of every step. The wizard
-(`lmm_wizard()`) and a script use the same actions, so a session built by hand and one built
-through the wizard are interchangeable. Actions, in order: `data`, `roles` (arguments of
-`lmm_roles()`), `model` (arguments of `lmm_spec()` that all candidates share), `structures`
-(`space`, `resid`, `ranef`, `include`, `exclude` of `lmm_candidates()`), `plan` (`engines`,
-`max_fits`), `fit`, `compare` (arguments of `lmm_compare()`), `select` (`id`), `diagnose`
-(`group` and the arguments of `lmm_diagnose()`), `plots` (`which`) and `export` (`dir`, `what`).
+(\code{lmm_wizard()}) and a script use the same actions, so a session built by hand and one built
+through the wizard are interchangeable. Actions, in order: \code{data}, \code{roles} (arguments of
+\code{lmm_roles()}), \code{model} (arguments of \code{lmm_spec()} that all candidates share), \code{structures}
+(\code{space}, \code{resid}, \code{ranef}, \code{include}, \code{exclude} of \code{lmm_candidates()}), \code{plan} (\code{engines},
+\code{max_fits}), \code{fit}, \code{compare} (arguments of \code{lmm_compare()}), \code{select} (\code{id}), \code{diagnose}
+(\code{group} and the arguments of \code{lmm_diagnose()}), \code{plots} (\code{which}) and \code{export} (\code{dir}, \code{what}).
 }
 \details{
-`lmm_session_do()` runs one action. Repeating an action with the same arguments changes nothing
+\code{lmm_session_do()} runs one action. Repeating an action with the same arguments changes nothing
 (nothing is refitted); an action with new arguments replaces its journal entry and discards the
 results and entries of every later step. An action whose prerequisite is missing is refused
-(`lmmlab_session_order`).
+(\code{lmmlab_session_order}).
 
-`lmm_session_replay()` rebuilds a session from a journal and the data; `lmm_session_save()` writes
+\code{lmm_session_replay()} rebuilds a session from a journal and the data; \code{lmm_session_save()} writes
 the journal, the data hash and the package versions (the data only on request, no fitted models),
-`lmm_session_load()` reads it back and replays it. The data must have the saved hash
-(`lmmlab_hash_mismatch`); a different R or package version is reported as a warning
-(`lmmlab_version_drift`). `lmm_session_script()` returns the whole analysis as an R script that
+\code{lmm_session_load()} reads it back and replays it. The data must have the saved hash
+(\code{lmmlab_hash_mismatch}); a different R or package version is reported as a warning
+(\code{lmmlab_version_drift}). \code{lmm_session_script()} returns the whole analysis as an R script that
 calls the scripting API; once a model is selected, its standalone code (no lmmlab needed)
-follows as comments. `lmm_session_journal()` lists the journal as a table.
+follows as comments. \code{lmm_session_journal()} lists the journal as a table.
 }
 \examples{
 trees <- as.data.frame(datasets::Loblolly)

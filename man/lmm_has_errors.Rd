@@ -7,7 +7,7 @@
 lmm_has_errors(x)
 }
 \arguments{
-\item{x}{An `lmm_issues` object or an `lmm_study`.}
+\item{x}{An \code{lmm_issues} object or an \code{lmm_study}.}
 }
 \value{
 Logical scalar.

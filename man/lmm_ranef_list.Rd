@@ -8,7 +8,7 @@ lmm_ranef_list()
 }
 \value{
 A data frame: id, name, whether a numeric time variable is needed, the structures
-  that contain it as a special case, references.
+that contain it as a special case, references.
 }
 \description{
 Registered random-effect (G-side) structures

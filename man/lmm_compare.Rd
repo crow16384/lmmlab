@@ -14,9 +14,9 @@ lmm_compare(
 )
 }
 \arguments{
-\item{set}{An `lmm_fit_set`.}
+\item{set}{An \code{lmm_fit_set}.}
 
-\item{criterion}{`"BIC"` (default), `"AICc"` or `"AIC"`.}
+\item{criterion}{\code{"BIC"} (default), \code{"AICc"} or \code{"AIC"}.}
 
 \item{corridor}{Width of the near-equivalence corridor, in criterion units.}
 
@@ -27,7 +27,7 @@ lmm_compare(
 \item{equiv_tol}{Tolerance for equivalent candidates.}
 }
 \value{
-An `lmm_compare` (`$table`, `$groups`, `$lrt`).
+An \code{lmm_compare} (\verb{$table}, \verb{$groups}, \verb{$lrt}).
 }
 \description{
 Builds, for each comparable group of fits, a table with the information criteria, differences,
@@ -36,16 +36,16 @@ weights and a recommendation, and the likelihood-ratio tests between nested cand
 \details{
 Fits are comparable when they share the family, link, estimation method, quadrature, mean model
 (fixed part and time term) and the engine. Information criteria are never compared across
-engines unless `pool_engines = TRUE`, which is allowed for Gaussian models only (their
+engines unless \code{pool_engines = TRUE}, which is allowed for Gaussian models only (their
 likelihoods were verified to agree between engines); every other group stays within one engine.
 
-Only fits with status `ok` or `warning` and finite criteria are ranked. `nonconverged`,
-`singular` and `error` fits are listed with the reason; `force` puts a fit with finite criteria
+Only fits with status \code{ok} or \code{warning} and finite criteria are ranked. \code{nonconverged},
+\code{singular} and \code{error} fits are listed with the reason; \code{force} puts a fit with finite criteria
 back. A fit that duplicates an earlier candidate (equal likelihood, fixed effects and
-covariance within `equiv_tol`) is marked `equivalent_to` and neither ranked nor given weight.
+covariance within \code{equiv_tol}) is marked \code{equivalent_to} and neither ranked nor given weight.
 
-`delta` is the criterion minus its minimum in the group; `weight` is `exp(-delta / 2)`
-normalised in the group (for BIC an approximate posterior model probability). The `corridor`
+\code{delta} is the criterion minus its minimum in the group; \code{weight} is \code{exp(-delta / 2)}
+normalised in the group (for BIC an approximate posterior model probability). The \code{corridor}
 marks models within that many units of the best one; it is a convention for "near-equivalent",
 not a test. Ties are broken by fewer covariance parameters, then by job order.
 

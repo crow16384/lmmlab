@@ -1,9 +1,9 @@
 # Propose roles from column names and types
 
 Deterministic rule-based proposal (name patterns by priority, type
-checks, constancy within subject for \`group\`). Nothing is guessed from
+checks, constancy within subject for `group`). Nothing is guessed from
 data beyond that; unmatched roles stay unset. Adjust with
-\[lmm_roles()\].
+[`lmm_roles()`](lmm_roles.md).
 
 ## Usage
 
@@ -15,11 +15,11 @@ lmm_propose_roles(x)
 
 - x:
 
-  A data frame or \`lmm_data\`.
+  A data frame or `lmm_data`.
 
 ## Value
 
-An \`lmm_study\` whose roles have source \`"proposed"\`.
+An `lmm_study` whose roles have source `"proposed"`.
 
 ## Examples
 

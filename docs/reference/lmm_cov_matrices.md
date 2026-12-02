@@ -1,9 +1,8 @@
 # Per-subject covariance matrices of a fit
 
-Returns, for each subject, the marginal covariance \`V = Z G Z' + R\`
-and its parts, extracted from the engine in the row order of
-\`fit\$frame\`. Marginal (R-side only) models have \`G = NULL\` and \`V
-= R\`.
+Returns, for each subject, the marginal covariance `V = Z G Z' + R` and
+its parts, extracted from the engine in the row order of `fit$frame`.
+Marginal (R-side only) models have `G = NULL` and `V = R`.
 
 ## Usage
 
@@ -15,7 +14,7 @@ lmm_cov_matrices(fit, subjects = NULL)
 
 - fit:
 
-  An \`lmm_fit\` (status other than \`error\`).
+  An `lmm_fit` (status other than `error`).
 
 - subjects:
 
@@ -23,5 +22,4 @@ lmm_cov_matrices(fit, subjects = NULL)
 
 ## Value
 
-A named list; each element has \`subject\`, \`rows\`, \`V\`, \`R\`,
-\`G\`, \`Z\`.
+A named list; each element has `subject`, `rows`, `V`, `R`, `G`, `Z`.

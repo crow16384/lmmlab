@@ -1,7 +1,7 @@
 # Navigation answers for scripted prompts
 
-\`lmm_back()\` goes one step back, \`lmm_quit()\` stops the wizard (the
-session is returned), \`lmm_default()\` accepts the default of the
+`lmm_back()` goes one step back, `lmm_quit()` stops the wizard (the
+session is returned), `lmm_default()` accepts the default of the
 question.
 
 ## Usage
@@ -16,4 +16,4 @@ lmm_default()
 
 ## Value
 
-An object of class \`lmm_nav\`.
+An object of class `lmm_nav`.

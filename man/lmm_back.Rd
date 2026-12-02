@@ -13,9 +13,9 @@ lmm_quit()
 lmm_default()
 }
 \value{
-An object of class `lmm_nav`.
+An object of class \code{lmm_nav}.
 }
 \description{
-`lmm_back()` goes one step back, `lmm_quit()` stops the wizard (the session is returned),
-`lmm_default()` accepts the default of the question.
+\code{lmm_back()} goes one step back, \code{lmm_quit()} stops the wizard (the session is returned),
+\code{lmm_default()} accepts the default of the question.
 }

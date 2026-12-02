@@ -2,7 +2,7 @@
 
 Builds one explicit, hashable description of a model from a study
 (data + roles). Nothing is guessed silently: every default that was
-applied is recorded in \`\$defaults\` and printed.
+applied is recorded in `$defaults` and printed.
 
 ## Usage
 
@@ -28,32 +28,35 @@ lmm_spec(
 
 - study:
 
-  An \`lmm_study\` without blocking errors (see \[lmm_roles()\]).
+  An `lmm_study` without blocking errors (see
+  [`lmm_roles()`](lmm_roles.md)).
 
 - family:
 
-  Response family, see \[lmm_family_list()\]. Default: the first
-  candidate of the response type; an error when the type needs a user
-  choice (counts).
+  Response family, see [`lmm_family_list()`](lmm_family_list.md).
+  Default: the first candidate of the response type; an error when the
+  type needs a user choice (counts).
 
 - design:
 
-  \`"marginal"\`, \`"ranef"\` or \`"mixed"\`. Default from
-  \`resid\`/\`ranef\`; if both are \`NULL\`: Gaussian with a visit
-  factor -\> marginal + \`UN\`, otherwise \`ranef\` + \`RI\`.
+  `"marginal"`, `"ranef"` or `"mixed"`. Default from `resid`/`ranef`; if
+  both are `NULL`: Gaussian with a visit factor -\> marginal + `UN`,
+  otherwise `ranef` + `RI`.
 
 - resid:
 
-  Residual (R-side) structure id, see \[lmm_cov_list()\].
+  Residual (R-side) structure id, see
+  [`lmm_cov_list()`](lmm_cov_list.md).
 
 - ranef:
 
-  Random-effect (G-side) structure id, see \[lmm_ranef_list()\].
+  Random-effect (G-side) structure id, see
+  [`lmm_ranef_list()`](lmm_ranef_list.md).
 
 - time:
 
-  Time term in the mean model: \`"cat"\` (visit factor) or \`"cont"\`
-  (numeric). Default: \`"cat"\` for marginal, else \`"cont"\` when a
+  Time term in the mean model: `"cat"` (visit factor) or `"cont"`
+  (numeric). Default: `"cat"` for marginal, else `"cont"` when a
   continuous time exists.
 
 - interaction:
@@ -71,18 +74,19 @@ lmm_spec(
 
 - estimation:
 
-  \`"REML"\` (default for Gaussian) or \`"ML"\`; non-Gaussian is always
-  \`"ML"\`.
+  `"REML"` (default for Gaussian) or `"ML"`; non-Gaussian is always
+  `"ML"`.
 
 - df_method:
 
-  Degrees of freedom for tests, used by mmrm: \`"Satterthwaite"\`
-  (default), \`"Kenward-Roger"\`, \`"Residual"\`, \`"Between-Within"\`;
-  other engines use their own default.
+  Degrees of freedom for tests, used by mmrm: `"Satterthwaite"`
+  (default), `"Kenward-Roger"`, `"Residual"`, `"Between-Within"`; other
+  engines use their own default.
 
 - link:
 
-  Link function; default per family, see \[lmm_family_list()\].
+  Link function; default per family, see
+  [`lmm_family_list()`](lmm_family_list.md).
 
 - nagq:
 
@@ -91,13 +95,13 @@ lmm_spec(
 
 ## Value
 
-An \`lmm_spec\`.
+An `lmm_spec`.
 
 ## Details
 
-Designs: \`"marginal"\` (no random effects; residual structure over
-visits; Gaussian), \`"ranef"\` (random effects, independent residuals;
-Gaussian or GLMM), \`"mixed"\` (random effects plus residual structure;
+Designs: `"marginal"` (no random effects; residual structure over
+visits; Gaussian), `"ranef"` (random effects, independent residuals;
+Gaussian or GLMM), `"mixed"` (random effects plus residual structure;
 Gaussian, nlme).
 
 ## Examples

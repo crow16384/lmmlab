@@ -7,15 +7,15 @@
 lmm_cov_matrices(fit, subjects = NULL)
 }
 \arguments{
-\item{fit}{An `lmm_fit` (status other than `error`).}
+\item{fit}{An \code{lmm_fit} (status other than \code{error}).}
 
 \item{subjects}{Subject labels (character); default all subjects in sorted order.}
 }
 \value{
-A named list; each element has `subject`, `rows`, `V`, `R`, `G`, `Z`.
+A named list; each element has \code{subject}, \code{rows}, \code{V}, \code{R}, \code{G}, \code{Z}.
 }
 \description{
-Returns, for each subject, the marginal covariance `V = Z G Z' + R` and its parts, extracted
-from the engine in the row order of `fit$frame`. Marginal (R-side only) models have `G = NULL`
-and `V = R`.
+Returns, for each subject, the marginal covariance \verb{V = Z G Z' + R} and its parts, extracted
+from the engine in the row order of \code{fit$frame}. Marginal (R-side only) models have \code{G = NULL}
+and \code{V = R}.
 }

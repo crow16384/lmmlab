@@ -392,7 +392,11 @@ converge or sit on a boundary are reported, not hidden.</p>
 data, family, estimation method, mean model and engine, so
 <code><a href="../reference/lmm_compare.html">lmm_compare()</a></code> forms groups by these and ranks within a
 group. The criterion defaults to BIC; <code>AICc</code> and
-<code>AIC</code> are available.</p>
+<code>AIC</code> are available. Under REML, lmmlab penalizes covariance
+parameters only and uses residual degrees of freedom as <code>n</code>,
+so the printed criteria differ from <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::AIC()</a></code> of the raw
+engine object — the convention is documented in the Information criteria
+section of <code><a href="../reference/lmmlab-package.html">?lmmlab</a></code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_compare.html">lmm_compare</a></span><span class="op">(</span><span class="va">set</span>, criterion <span class="op">=</span> <span class="st">"BIC"</span>, corridor <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">cmp</span><span class="op">$</span><span class="va">groups</span></span>

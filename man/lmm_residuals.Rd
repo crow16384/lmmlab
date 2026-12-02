@@ -7,7 +7,7 @@
 lmm_residuals(fit, type = c("marginal", "conditional", "pearson", "cholesky"))
 }
 \arguments{
-\item{fit}{An `lmm_fit`.}
+\item{fit}{An \code{lmm_fit}.}
 
 \item{type}{See above.}
 }
@@ -15,10 +15,10 @@ lmm_residuals(fit, type = c("marginal", "conditional", "pearson", "cholesky"))
 Data frame: row key, subject, visit, time, observed, fitted (marginal), residual.
 }
 \description{
-Types (Gaussian): `marginal` (y - X beta); `conditional` (y - X beta - Z b for random-effect models;
-equal to marginal for marginal models); `pearson` (marginal residual / sqrt(diag V_i)); `cholesky`
+Types (Gaussian): \code{marginal} (y - X beta); \code{conditional} (y - X beta - Z b for random-effect models;
+equal to marginal for marginal models); \code{pearson} (marginal residual / sqrt(diag V_i)); \code{cholesky}
 (L^-1 r_i with V_i = L L', the decorrelated residuals used for diagnostics).
-Non-Gaussian: `marginal` is the population-level response residual y - g^-1(X beta) (random
-effects at zero), `conditional` the engine's response residual, `pearson` the engine's conditional
-Pearson residual; `cholesky` is not defined.
+Non-Gaussian: \code{marginal} is the population-level response residual y - g^-1(X beta) (random
+effects at zero), \code{conditional} the engine's response residual, \code{pearson} the engine's conditional
+Pearson residual; \code{cholesky} is not defined.
 }

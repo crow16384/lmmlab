@@ -2,12 +2,12 @@
 % Please edit documentation in R/registry.R
 \name{lmm_cov_npar}
 \alias{lmm_cov_npar}
-\title{Number of covariance parameters at `p` time points}
+\title{Number of covariance parameters at \code{p} time points}
 \usage{
 lmm_cov_npar(id, p)
 }
 \arguments{
-\item{id}{Registry id, see [lmm_cov_list()].}
+\item{id}{Registry id, see \code{\link[=lmm_cov_list]{lmm_cov_list()}}.}
 
 \item{p}{Number of time points.}
 }
@@ -15,7 +15,7 @@ lmm_cov_npar(id, p)
 Integer scalar.
 }
 \description{
-Number of covariance parameters at `p` time points
+Number of covariance parameters at \code{p} time points
 }
 \examples{
 lmm_cov_npar("UN", p = 4)

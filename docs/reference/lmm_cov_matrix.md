@@ -12,13 +12,13 @@ lmm_cov_matrix(id, theta, times)
 
 - id:
 
-  Registry id, see \[lmm_cov_list()\].
+  Registry id, see [`lmm_cov_list()`](lmm_cov_list.md).
 
 - theta:
 
   Parameter vector: standard deviation(s) first, then correlation
-  parameters (see the \`note\` of the structure and
-  \[lmm_cov_start()\]).
+  parameters (see the `note` of the structure and
+  [`lmm_cov_start()`](lmm_cov_start.md)).
 
 - times:
 
@@ -27,8 +27,7 @@ lmm_cov_matrix(id, theta, times)
 
 ## Value
 
-A \`p x p\` symmetric positive-definite matrix; classed errors
-otherwise.
+A `p x p` symmetric positive-definite matrix; classed errors otherwise.
 
 ## Examples
 

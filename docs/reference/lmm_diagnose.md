@@ -23,23 +23,23 @@ lmm_diagnose(
 
 - fit:
 
-  An \`lmm_fit\` (status other than \`error\`).
+  An `lmm_fit` (status other than `error`).
 
 - study:
 
-  The \`lmm_study\` of the fit; needed for the influence analysis and to
+  The `lmm_study` of the fit; needed for the influence analysis and to
   count dropped rows.
 
 - influence:
 
-  \`"auto"\` (run when \`study\` is given and the number of subjects is
-  within \`max_subjects\`), \`"yes"\` or \`"no"\`.
+  `"auto"` (run when `study` is given and the number of subjects is
+  within `max_subjects`), `"yes"` or `"no"`.
 
 - max_subjects:
 
   Largest number of subject refits allowed (default 300 for Gaussian
   models and 60 for non-Gaussian ones, whose refits are slow;
-  \`influence = "yes"\` still refuses above it).
+  `influence = "yes"` still refuses above it).
 
 - nsim:
 
@@ -47,62 +47,66 @@ lmm_diagnose(
 
 - re:
 
-  \`"new"\` or \`"fitted"\` random effects in the simulations
-  (non-Gaussian models). \`"fitted"\` needs a lme4 fit: glmmTMB's
-  \`simulate()\` cannot condition on the estimated random effects.
+  `"new"` or `"fitted"` random effects in the simulations (non-Gaussian
+  models). `"fitted"` needs a lme4 fit: glmmTMB's
+  [`simulate()`](https://rdrr.io/r/stats/simulate.html) cannot condition
+  on the estimated random effects.
 
 ## Value
 
-An \`lmm_diagnosis\`.
+An `lmm_diagnosis`.
 
 ## Details
 
-\*\*Gaussian models\*\* (\`kind = "lmm"\`): \`residuals\` (marginal,
+**Gaussian models** (`kind = "lmm"`): `residuals` (marginal,
 conditional, Pearson and decorrelated (Cholesky) residuals next to the
-observation key); \`missing\` (observations by visit or time point);
-\`boundary\` (variance components and boundary flags); \`cov_compare\`
+observation key); `missing` (observations by visit or time point);
+`boundary` (variance components and boundary flags); `cov_compare`
 (model-implied against empirical covariance of the marginal residuals by
-visit, when the time is a visit factor); \`variogram\` (semivariogram of
-the marginal residuals, empirical against the model, over the same
-pairs); \`acf\` (autocorrelation of the decorrelated residuals by lag);
-\`ranef\` (predicted random effects); \`influence\`.
+visit, when the time is a visit factor), with `n_pairs` (subjects behind
+every pair of visits) and `pd` (smallest eigenvalue of the model and the
+empirical correlation matrix, and the pairs observed in fewer than 30%
+of the largest count; the empirical matrix is estimated pair by pair, so
+with incomplete data it need not be positive definite); `variogram`
+(semivariogram of the marginal residuals, empirical against the model,
+over the same pairs); `acf` (autocorrelation of the decorrelated
+residuals by lag); `ranef` (predicted random effects); `influence`.
 
-\*\*Non-Gaussian models\*\* (\`kind = "glmm"\`, lme4 and glmmTMB fits):
-the response is simulated \`nsim\` times from the fitted model with the
-engine's own \`simulate()\`; with \`re = "new"\` (the default) new
-random effects are drawn, so the check covers the model as a whole, with
-\`re = "fitted"\` the estimated ones are kept. \`residuals\` carries the
-randomised quantile residuals (uniform on (0, 1) under a correct model;
-\`quantile\`, and \`quantile_z\` on the normal scale), the simulated
-population-level mean (\`pred_pop\`) and the engine's conditional and
-Pearson residuals. \`tests\` has five rows: \`uniformity\`
-(Kolmogorov-Smirnov distance of the quantile residuals from the uniform
-distribution), \`outliers\` (observations beyond every simulated value;
-binomial test against the rate expected from the number of simulations),
-\`dispersion\` (observed against simulated sum of squared standardised
-deviations, two-sided simulation p-value), \`zeros\` (observed against
-simulated number of zeros, count families only) and
-\`conditional_dispersion\` (Pearson chi-square over the residual degrees
-of freedom, \`n\` minus fixed minus covariance parameters, with the
-random effects at their predictions; count families only). The
-simulation check \`dispersion\` draws new random effects, which already
-spread the simulated data, and detects overdispersion weakly;
-\`conditional_dispersion\` is sharper. It is one-sided (overdispersion)
+**Non-Gaussian models** (`kind = "glmm"`, lme4 and glmmTMB fits): the
+response is simulated `nsim` times from the fitted model with the
+engine's own [`simulate()`](https://rdrr.io/r/stats/simulate.html); with
+`re = "new"` (the default) new random effects are drawn, so the check
+covers the model as a whole, with `re = "fitted"` the estimated ones are
+kept. `residuals` carries the randomised quantile residuals (uniform on
+(0, 1) under a correct model; `quantile`, and `quantile_z` on the normal
+scale), the simulated population-level mean (`pred_pop`) and the
+engine's conditional and Pearson residuals. `tests` has five rows:
+`uniformity` (Kolmogorov-Smirnov distance of the quantile residuals from
+the uniform distribution), `outliers` (observations beyond every
+simulated value; binomial test against the rate expected from the number
+of simulations), `dispersion` (observed against simulated sum of squared
+standardised deviations, two-sided simulation p-value), `zeros`
+(observed against simulated number of zeros, count families only) and
+`conditional_dispersion` (Pearson chi-square over the residual degrees
+of freedom, `n` minus fixed minus covariance parameters, with the random
+effects at their predictions; count families only). The simulation check
+`dispersion` draws new random effects, which already spread the
+simulated data, and detects overdispersion weakly;
+`conditional_dispersion` is sharper. It is one-sided (overdispersion)
 and conservative: the predicted random effects absorb part of the
 variation, so for a correct model the ratio lies below 1 (0.84 on
 average in simulated Poisson counts of 40 subjects with six visits and a
 random intercept), and the lower tail says nothing about
-underdispersion. \`calibration\` compares the observed mean with the
-simulated mean in ten equal-count bins; \`binned\` holds binned
-residuals with 2-standard-error bounds (binomial); \`qbins\` holds
-quartiles of the quantile residuals by predicted-mean bin. \`missing\`,
-\`boundary\`, \`ranef\` and \`influence\` are shared with the Gaussian
-case.
+underdispersion. `calibration` compares the observed mean with the
+simulated mean in ten equal-count bins; `binned` holds binned residuals
+with 2-standard-error bounds (binomial); `qbins` holds quartiles of the
+quantile residuals by predicted-mean bin. `missing`, `boundary`, `ranef`
+and `influence` are shared with the Gaussian case.
 
 Influence is the leave-one-subject-out analysis: each refit goes through
 the optimizer ladder; a refit that still does not converge leaves its
-values empty. Cook's distance of the fixed effects above \`4 /
-n_subjects\` is flagged; that is a common convention, not a test.
+values empty. Cook's distance of the fixed effects above
+`4 / n_subjects` is flagged; that is a common convention, not a test.
 
 ## Examples
 

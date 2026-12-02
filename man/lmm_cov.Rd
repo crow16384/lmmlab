@@ -7,11 +7,11 @@
 lmm_cov(id)
 }
 \arguments{
-\item{id}{Registry id, see [lmm_cov_list()].}
+\item{id}{Registry id, see \code{\link[=lmm_cov_list]{lmm_cov_list()}}.}
 }
 \value{
-An `lmm_cov` object: metadata, `$build(theta, times)`, `$npar(p)`,
-  `$start(times, sd)`, `$engine(engine)`, `$nested_in`.
+An \code{lmm_cov} object: metadata, \verb{$build(theta, times)}, \verb{$npar(p)},
+\verb{$start(times, sd)}, \verb{$engine(engine)}, \verb{$nested_in}.
 }
 \description{
 Covariance structure specification

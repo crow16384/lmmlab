@@ -21,20 +21,20 @@ lmm_spec(
 )
 }
 \arguments{
-\item{study}{An `lmm_study` without blocking errors (see [lmm_roles()]).}
+\item{study}{An \code{lmm_study} without blocking errors (see \code{\link[=lmm_roles]{lmm_roles()}}).}
 
-\item{family}{Response family, see [lmm_family_list()]. Default: the first candidate of the
+\item{family}{Response family, see \code{\link[=lmm_family_list]{lmm_family_list()}}. Default: the first candidate of the
 response type; an error when the type needs a user choice (counts).}
 
-\item{design}{`"marginal"`, `"ranef"` or `"mixed"`. Default from `resid`/`ranef`; if both
-are `NULL`: Gaussian with a visit factor -> marginal + `UN`, otherwise `ranef` + `RI`.}
+\item{design}{\code{"marginal"}, \code{"ranef"} or \code{"mixed"}. Default from \code{resid}/\code{ranef}; if both
+are \code{NULL}: Gaussian with a visit factor -> marginal + \code{UN}, otherwise \code{ranef} + \code{RI}.}
 
-\item{resid}{Residual (R-side) structure id, see [lmm_cov_list()].}
+\item{resid}{Residual (R-side) structure id, see \code{\link[=lmm_cov_list]{lmm_cov_list()}}.}
 
-\item{ranef}{Random-effect (G-side) structure id, see [lmm_ranef_list()].}
+\item{ranef}{Random-effect (G-side) structure id, see \code{\link[=lmm_ranef_list]{lmm_ranef_list()}}.}
 
-\item{time}{Time term in the mean model: `"cat"` (visit factor) or `"cont"` (numeric).
-Default: `"cat"` for marginal, else `"cont"` when a continuous time exists.}
+\item{time}{Time term in the mean model: \code{"cat"} (visit factor) or \code{"cont"} (numeric).
+Default: \code{"cat"} for marginal, else \code{"cont"} when a continuous time exists.}
 
 \item{interaction}{Include group x time (default) or only the additive terms.}
 
@@ -43,25 +43,25 @@ Default: `"cat"` for marginal, else `"cont"` when a continuous time exists.}
 \item{fixed}{Optional formula overriding the built mean model (response on the left or
 one-sided; no random-effect terms).}
 
-\item{estimation}{`"REML"` (default for Gaussian) or `"ML"`; non-Gaussian is always `"ML"`.}
+\item{estimation}{\code{"REML"} (default for Gaussian) or \code{"ML"}; non-Gaussian is always \code{"ML"}.}
 
-\item{df_method}{Degrees of freedom for tests, used by mmrm: `"Satterthwaite"` (default),
-`"Kenward-Roger"`, `"Residual"`, `"Between-Within"`; other engines use their own default.}
+\item{df_method}{Degrees of freedom for tests, used by mmrm: \code{"Satterthwaite"} (default),
+\code{"Kenward-Roger"}, \code{"Residual"}, \code{"Between-Within"}; other engines use their own default.}
 
-\item{link}{Link function; default per family, see [lmm_family_list()].}
+\item{link}{Link function; default per family, see \code{\link[=lmm_family_list]{lmm_family_list()}}.}
 
 \item{nagq}{Adaptive Gauss-Hermite points for lme4 GLMM with a single random intercept.}
 }
 \value{
-An `lmm_spec`.
+An \code{lmm_spec}.
 }
 \description{
 Builds one explicit, hashable description of a model from a study (data + roles). Nothing
-is guessed silently: every default that was applied is recorded in `$defaults` and printed.
+is guessed silently: every default that was applied is recorded in \verb{$defaults} and printed.
 }
 \details{
-Designs: `"marginal"` (no random effects; residual structure over visits; Gaussian),
-`"ranef"` (random effects, independent residuals; Gaussian or GLMM), `"mixed"` (random
+Designs: \code{"marginal"} (no random effects; residual structure over visits; Gaussian),
+\code{"ranef"} (random effects, independent residuals; Gaussian or GLMM), \code{"mixed"} (random
 effects plus residual structure; Gaussian, nlme).
 }
 \examples{

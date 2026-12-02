@@ -174,19 +174,28 @@ The registry of residual and random-effect structures, and their
 matrices.
 
 - [`lmm_cov()`](lmm_cov.md) : Covariance structure specification
+
 - [`lmm_cov_list()`](lmm_cov_list.md) : List registered covariance
   structures
+
 - [`lmm_ranef_list()`](lmm_ranef_list.md) : Registered random-effect
   (G-side) structures
-- [`lmm_cov_npar()`](lmm_cov_npar.md) : Number of covariance parameters
-  at \`p\` time points
+
+- [`lmm_cov_npar()`](lmm_cov_npar.md) :
+
+  Number of covariance parameters at `p` time points
+
 - [`lmm_cov_start()`](lmm_cov_start.md) : Deterministic admissible start
   values
+
 - [`lmm_cov_matrix()`](lmm_cov_matrix.md) : Build a covariance matrix
+
 - [`lmm_cov_matrices()`](lmm_cov_matrices.md) : Per-subject covariance
   matrices of a fit
-- [`lmm_cov_nested_in()`](lmm_cov_nested_in.md) : Structures that
-  contain \`id\` as a special case
+
+- [`lmm_cov_nested_in()`](lmm_cov_nested_in.md) :
+
+  Structures that contain `id` as a special case
 
 ## Candidates and fits
 

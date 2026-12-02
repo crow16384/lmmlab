@@ -12,8 +12,8 @@ lmm_issues(x)
 
 - x:
 
-  An \`lmm_study\`.
+  An `lmm_study`.
 
 ## Value
 
-An \`lmm_issues\` table.
+An `lmm_issues` table.

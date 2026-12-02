@@ -7,19 +7,19 @@
 lmm_roles(x, ...)
 }
 \arguments{
-\item{x}{A data frame, an `lmm_data`, or an `lmm_study` (roles are then updated).}
+\item{x}{A data frame, an \code{lmm_data}, or an \code{lmm_study} (roles are then updated).}
 
 \item{...}{Role assignments by name.}
 }
 \value{
-An `lmm_study`: data, roles, profile, issues.
+An \code{lmm_study}: data, roles, profile, issues.
 }
 \description{
-Roles: `response`, `subject`, `time_cont` (continuous time), `time_cat`
-(visit factor), `group` (treatment/exposure), `baseline`, `covariates`,
-`cluster_outer` (higher-level cluster), `weights`, `ignore`. `time_cont` and
-`time_cat` may name the same column (two forms of one variable) or two
-different columns. Pass `NULL` to clear a role of an existing `lmm_study`.
+Roles: \code{response}, \code{subject}, \code{time_cont} (continuous time), \code{time_cat}
+(visit factor), \code{group} (treatment/exposure), \code{baseline}, \code{covariates},
+\code{cluster_outer} (higher-level cluster), \code{weights}, \code{ignore}. \code{time_cont} and
+\code{time_cat} may name the same column (two forms of one variable) or two
+different columns. Pass \code{NULL} to clear a role of an existing \code{lmm_study}.
 }
 \examples{
 trees <- as.data.frame(datasets::Loblolly)

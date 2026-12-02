@@ -8,7 +8,7 @@ lmm_cov_list()
 }
 \value{
 A data frame, one row per structure: id, name, kind, heterogeneity, requirements,
-  minimum number of time points, parameter count at p = 4, references.
+minimum number of time points, parameter count at p = 4, references.
 }
 \description{
 List registered covariance structures

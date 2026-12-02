@@ -15,33 +15,33 @@ lmm_candidates(
 )
 }
 \arguments{
-\item{study}{An `lmm_study`.}
+\item{study}{An \code{lmm_study}.}
 
-\item{...}{Further arguments of [lmm_spec()] (not `design`, `resid`, `ranef`).}
+\item{...}{Further arguments of \code{\link[=lmm_spec]{lmm_spec()}} (not \code{design}, \code{resid}, \code{ranef}).}
 
-\item{space}{Which designs to build: any of `"marginal"` (residual structures), `"ranef"`
-(random-effect structures), `"mixed"` (both). Default: `c("marginal", "ranef")` for Gaussian
-responses, `"ranef"` otherwise.}
+\item{space}{Which designs to build: any of \code{"marginal"} (residual structures), \code{"ranef"}
+(random-effect structures), \code{"mixed"} (both). Default: \code{c("marginal", "ranef")} for Gaussian
+responses, \code{"ranef"} otherwise.}
 
 \item{resid, ranef}{Structure ids to use (default: every id of the registry).}
 
 \item{include}{Structure ids to keep although the data is unequally spaced.}
 
-\item{exclude}{Named character vector, `c(AR1 = "reason")`: structures to leave out.}
+\item{exclude}{Named character vector, \code{c(AR1 = "reason")}: structures to leave out.}
 }
 \value{
-An `lmm_candidates` (`$table`, `$specs`).
+An \code{lmm_candidates} (\verb{$table}, \verb{$specs}).
 }
 \description{
 Builds the grid of covariance structures to compare for one study, with the mean model, family
-and estimation fixed by `...` (the arguments of [lmm_spec()] other than `design`, `resid`,
-`ranef`). Every grid cell is built with `lmm_spec()` itself, so a cell the validator rejects
+and estimation fixed by \code{...} (the arguments of \code{\link[=lmm_spec]{lmm_spec()}} other than \code{design}, \code{resid},
+\code{ranef}). Every grid cell is built with \code{lmm_spec()} itself, so a cell the validator rejects
 (for example a structure that needs a visit factor, or more visits than the data has) is
 listed as excluded with the validator's own message; nothing is dropped silently.
 }
 \details{
 Structures that assume equally spaced visits are excluded when the observed times are unequally
-spaced; `include` puts them back. `exclude` removes structures by the user's choice and needs a
+spaced; \code{include} puts them back. \code{exclude} removes structures by the user's choice and needs a
 reason for each.
 }
 \examples{
