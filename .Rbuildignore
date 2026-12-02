@@ -13,3 +13,4 @@
 ^build-docs\.R$
 ^update-version\.sh$
 ^Icon[\r\n]*$
+^design$
