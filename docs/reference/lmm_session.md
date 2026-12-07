@@ -18,7 +18,7 @@ and the arguments of [`lmm_diagnose()`](lmm_diagnose.md)), `plots`
 ``` r
 lmm_session(data, name = NULL)
 
-lmm_session_do(session, action, ...)
+lmm_session_do(session, action, ..., .progress = NULL)
 
 lmm_session_journal(session)
 
@@ -52,6 +52,12 @@ lmm_session_script(session)
 - ...:
 
   Arguments of the action, as in the corresponding API function.
+
+- .progress:
+
+  Optional callback for the `fit` action, passed to
+  [`lmm_fit_all()`](lmm_fit_all.md). It is transient and is never stored
+  in the session journal.
 
 - x:
 

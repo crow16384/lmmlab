@@ -305,3 +305,20 @@ test_that("the transition table is data and consistent", {
 })
 
 options(old_opts)
+
+test_that("fit progress is transient session state", {
+  s <- lmm_session(fev, "fev_data")
+  s <- lmm_session_do(s, "roles", response = "FEV1", subject = "USUBJID", time_cat = "AVISIT")
+  s <- lmm_session_do(s, "model", family = "gaussian")
+  s <- lmm_session_do(s, "structures", space = "marginal", resid = "VC")
+  s <- lmm_session_do(s, "plan", engines = "nlme")
+  observed <- list()
+  s <- quiet(lmm_session_do(s, "fit", .progress = function(job, fit, completed, total) {
+    observed[[completed]] <<- c(job = job$job, status = fit$status, completed = completed, total = total)
+  }))
+  expect_length(observed, 1L)
+  expect_equal(observed[[1L]][["job"]], s$state$set$table$job[[1L]])
+  expect_equal(s$journal[[length(s$journal)]]$args, list())
+  expect_false(grepl("progress", paste(lmm_session_script(s), collapse = "\n"), fixed = TRUE))
+  expect_error(lmm_session_do(s, "compare", .progress = identity), class = "lmmlab_bad_arg")
+})

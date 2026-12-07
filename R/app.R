@@ -445,10 +445,15 @@
       if (!have("plan")) return(NULL)
       pl <- st()$plan
       shiny::tags$div(class = "mt-3", shiny::actionButton("run_fit", sprintf("Run %d fits", pl$n_fits), class = "btn-warning"),
-                      shiny::tags$div(class = "small text-muted mt-1", sprintf("Up to %d optimizer attempts; the app waits until all fits are done.", pl$n_attempts_max)))
+                      shiny::tags$div(class = "small text-muted mt-1", sprintf("Up to %d optimizer attempts; progress updates after each completed fit.", pl$n_attempts_max)))
     })
     shiny::observeEvent(input$run_fit, {
-      shiny::withProgress(message = "Fitting the candidates", detail = "this can take a few minutes", value = 0.5, { ok <- do("fit") })
+      shiny::withProgress(message = "Fitting the candidates", value = 0, {
+        ok <- do("fit", .progress = function(job, fit, completed, total) {
+          shiny::setProgress(value = completed / total,
+            detail = sprintf("%d/%d: %s (%s, %s)", completed, total, job$job, job$engine, fit$status))
+        })
+      })
       if (ok) bslib::nav_select("nav", "compare")
     })
     output$fit_out <- shiny::renderUI({

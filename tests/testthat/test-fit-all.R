@@ -3,6 +3,24 @@ skip_if_not_installed("lme4"); skip_if_not_installed("glmmTMB"); skip_if_not_ins
 sl <- sleep_study(); fev <- fev_study(); bs <- binary_study()
 quiet <- function(x) suppressWarnings(suppressMessages(x))
 
+test_that("fit progress reports completed jobs without changing the result", {
+  plan <- lmm_plan(lmm_candidates(fev, space = "marginal", resid = c("VC", "CS")), engines = "nlme")
+  events <- list()
+  callback <- function(job, fit, completed, total) {
+    events[[completed]] <<- list(job = job$job, engine = job$engine,
+                                 status = fit$status, completed = completed, total = total)
+  }
+  with_progress <- quiet(lmm_fit_all(plan, fev, progress = callback))
+  without <- quiet(lmm_fit_all(plan, fev))
+  expect_identical(with_progress$table, without$table)
+  expect_equal(length(events), plan$n_fits)
+  expect_equal(vapply(events, `[[`, 0L, "completed"), seq_len(plan$n_fits))
+  expect_equal(vapply(events, `[[`, 0L, "total"), rep(plan$n_fits, plan$n_fits))
+  expect_equal(vapply(events, `[[`, "", "job"), with_progress$table$job)
+  expect_equal(vapply(events, `[[`, "", "status"), with_progress$table$status)
+  expect_error(lmm_fit_all(plan, fev, progress = 1), class = "lmmlab_bad_arg")
+})
+
 test_that("control argument: written into the generated code, validated, not part of the hash", {
   sp <- lmm_spec(sl, ranef = "RI_SLOPE_UN")
   ctl <- "control = lme4::lmerControl(optimizer = \"bobyqa\")"

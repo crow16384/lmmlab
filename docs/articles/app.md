@@ -30,7 +30,8 @@ addins to the menu after RStudio is restarted.
     use it, what to watch for. The candidate list shows what was kept
     and why anything was dropped.
 5.  **Plan and fit.** The engines and the number of fits are shown
-    before anything is fitted.
+    before anything is fitted. The progress bar reports each completed
+    fit, its engine and status.
 6.  **Compare and select.** The criterion and the corridor, a plot of
     the candidates, the table, and the chosen model with its standalone
     code.

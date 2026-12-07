@@ -12,7 +12,7 @@
 \usage{
 lmm_session(data, name = NULL)
 
-lmm_session_do(session, action, ...)
+lmm_session_do(session, action, ..., .progress = NULL)
 
 lmm_session_journal(session)
 
@@ -34,6 +34,9 @@ lmm_session_script(session)
 \item{action}{One of the action names above.}
 
 \item{...}{Arguments of the action, as in the corresponding API function.}
+
+\item{.progress}{Optional callback for the \code{fit} action, passed to \code{lmm_fit_all()}.
+It is transient and is never stored in the session journal.}
 
 \item{x}{A session or a journal (list of entries \code{list(action, args)}).}
 

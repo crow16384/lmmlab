@@ -4,6 +4,13 @@
 
 ### Changes
 
+- The application reports completed fits and their statuses as a plan
+  runs. [`lmm_fit_all()`](../reference/lmm_fit_all.md) accepts an
+  optional progress callback; session journals and generated scripts do
+  not store it.
+- The pkgdown site includes Russian translations of the diagnostics
+  atlas and spatial-structures vignette, with an English/Russian link on
+  each translated pair.
 - The covariance heat maps print the number of subjects behind every
   pair of visits and shade the pairs seen in fewer than 30% of the
   largest count. [`lmm_diagnose()`](../reference/lmm_diagnose.md)

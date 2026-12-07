@@ -18,6 +18,30 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Page not found (404)">
 <meta property="og:image" content="/logo.png">
 <meta name="theme-color" content="#070b14">
+<style>.lmm-lang { margin: .5rem 0 1.2rem; font-size: .9rem; } .lmm-lang a, .lmm-lang strong { margin-right: .55rem; }</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const pairs = {
+    'diagnostics-atlas': 'diagnostics-atlas-ru',
+    'spatial-structures': 'spatial-structures-ru'
+  };
+  const name = location.pathname.split('/').pop().replace('.html', '');
+  const base = Object.keys(pairs).find(key => key === name || pairs[key] === name);
+  if (!base) return;
+  const header = document.querySelector('main#main .page-header');
+  if (!header) return;
+  const nav = document.createElement('nav');
+  nav.className = 'lmm-lang'; nav.setAttribute('aria-label', 'Article language');
+  [['English', base], ['Русский', pairs[base]]].forEach(([label, slug]) => {
+    const item = document.createElement(slug === name ? 'strong' : 'a');
+    item.textContent = label;
+    if (slug !== name) item.href = slug + '.html';
+    else item.setAttribute('aria-current', 'page');
+    nav.appendChild(item);
+  });
+  header.appendChild(nav);
+});
+</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -45,11 +69,13 @@
     <li><a class="dropdown-item" href="articles/lmmlab.html">Getting started</a></li>
     <li><a class="dropdown-item" href="articles/app.html">The application</a></li>
     <li><a class="dropdown-item" href="articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
+    <li><a class="dropdown-item" href="articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked analyses</h6></li>
     <li><a class="dropdown-item" href="articles/mmrm-trial.html">A clinical-trial analysis</a></li>
     <li><a class="dropdown-item" href="articles/random-slopes.html">Random intercepts and slopes, and a count model</a></li>
     <li><a class="dropdown-item" href="articles/spatial-structures.html">Continuous time and spatial covariance</a></li>
+    <li><a class="dropdown-item" href="articles/spatial-structures-ru.html">Пространственные структуры (RU)</a></li>
   </ul>
 </li>
       </ul>

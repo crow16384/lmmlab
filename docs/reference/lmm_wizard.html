@@ -13,7 +13,29 @@ The transition table is data (back-navigation at every step); every question goe
 function prompt, so the wizard can be driven by the console (lmm_prompt_console()), by a script
 of answers in order (lmm_prompt_script()) or by a preset by question id for reruns and CI
 (lmm_prompt_preset()). The result is the session: lmm_session_script() turns it into an R script,
-lmm_session_save() stores it for replay."><meta property="og:image" content="/logo.png"><meta name="theme-color" content="#070b14"></head><body>
+lmm_session_save() stores it for replay."><meta property="og:image" content="/logo.png"><meta name="theme-color" content="#070b14"><style>.lmm-lang { margin: .5rem 0 1.2rem; font-size: .9rem; } .lmm-lang a, .lmm-lang strong { margin-right: .55rem; }</style><script>
+document.addEventListener('DOMContentLoaded', function () {
+  const pairs = {
+    'diagnostics-atlas': 'diagnostics-atlas-ru',
+    'spatial-structures': 'spatial-structures-ru'
+  };
+  const name = location.pathname.split('/').pop().replace('.html', '');
+  const base = Object.keys(pairs).find(key => key === name || pairs[key] === name);
+  if (!base) return;
+  const header = document.querySelector('main#main .page-header');
+  if (!header) return;
+  const nav = document.createElement('nav');
+  nav.className = 'lmm-lang'; nav.setAttribute('aria-label', 'Article language');
+  [['English', base], ['Русский', pairs[base]]].forEach(([label, slug]) => {
+    const item = document.createElement(slug === name ? 'strong' : 'a');
+    item.textContent = label;
+    if (slug !== name) item.href = slug + '.html';
+    else item.setAttribute('aria-current', 'page');
+    nav.appendChild(item);
+  });
+  header.appendChild(nav);
+});
+</script></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -37,11 +59,13 @@ lmm_session_save() stores it for replay."><meta property="og:image" content="/lo
     <li><a class="dropdown-item" href="../articles/lmmlab.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked analyses</h6></li>
     <li><a class="dropdown-item" href="../articles/mmrm-trial.html">A clinical-trial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/random-slopes.html">Random intercepts and slopes, and a count model</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures.html">Continuous time and spatial covariance</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-structures-ru.html">Пространственные структуры (RU)</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -116,7 +140,7 @@ first step whose action is not in its journal.</p></dd>
 
 
 <dt id="arg-out">out<a class="anchor" aria-label="anchor" href="#arg-out"></a></dt>
-<dd><p>Function that receives lines of text to display (default: <code><a href="https://cli.r-lib.org/reference/cat_line.html" class="external-link">cli::cat_line</a></code>).</p></dd>
+<dd><p>Function that receives lines of text to display (default: <code><a href="https://rdrr.io/pkg/cli/man/cat_line.html" class="external-link">cli::cat_line</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -165,7 +189,7 @@ first step whose action is not in its journal.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                                        influence = "no"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                                                                       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpRVe7FW/lmmlab116ea59ff0488", what = c("script", "tables")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmplrYMAt/lmmlab16a2c601cb5a7", what = c("script", "tables")</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "analysis.R"                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2] "tables/candidates.csv"                   </span>

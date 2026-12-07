@@ -24,7 +24,7 @@ scheduled visits (`AVISIT`), a baseline value and a continuous response
 `FEV1` with missing visits.
 
 \
-`data`` ``<-`` ``mmrm``::`[`fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)\
+`data`` ``<-`` ``mmrm``::`[`fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html)\
 `study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``data``, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
 `study`\
 `#> <lmm_study> fev_data: 800 rows x 10 columns`\

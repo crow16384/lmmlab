@@ -76,8 +76,8 @@ This is why the printed criteria differ from
 [`stats::BIC()`](https://rdrr.io/r/stats/AIC.html) applied to the raw
 engine object: the generic counts every free parameter (fixed, variance,
 correlation) and uses `n = nobs` even for a REML fit. For the CS fit of
-[`mmrm::fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)
-on `FEV1 ~ ARMCD * AVISIT + FEV1_BL`, for example, the two fits agree to
+[`mmrm::fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html) on
+`FEV1 ~ ARMCD * AVISIT + FEV1_BL`, for example, the two fits agree to
 the last digit (`logLik = -1776.239981`, identical coefficients, sigma
 and rho), while [`stats::AIC`](https://rdrr.io/r/stats/AIC.html) of the
 [`nlme::gls`](https://rdrr.io/pkg/nlme/man/gls.html) object is 3574.48

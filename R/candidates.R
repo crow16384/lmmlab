@@ -195,6 +195,9 @@ print.lmm_plan <- function(x, ...) {
 #'
 #' @param plan An `lmm_plan`.
 #' @param study The `lmm_study` the candidates were built from.
+#' @param progress Optional function called after each fit with the completed job row,
+#'   its fit, the number completed and the total number of planned fits. It does not
+#'   affect the result table or the saved analysis.
 #' @return An `lmm_fit_set`: `$table`, `$fits` (named by job), `$seconds`, `$plan`.
 #' @examples
 #' \donttest{
@@ -210,9 +213,10 @@ print.lmm_plan <- function(x, ...) {
 #' sel
 #' }
 #' @export
-lmm_fit_all <- function(plan, study) {
+lmm_fit_all <- function(plan, study, progress = NULL) {
   if (!inherits(plan, "lmm_plan")) .abort("`plan` must be an lmm_plan.", "lmmlab_bad_arg")
   if (!inherits(study, "lmm_study")) .spec_abort("`study` must be an lmm_study.", "study")
+  if (!is.null(progress) && !is.function(progress)) .abort("`progress` must be a function or NULL.", "lmmlab_bad_arg")
   if (!identical(plan$cands$study_hash, study$data_obj$hash)) {
     .abort("The candidates were built from different data than `study` (hash mismatch).", c("lmmlab_hash_mismatch", "lmmlab_bad_spec"))
   }
@@ -225,6 +229,7 @@ lmm_fit_all <- function(plan, study) {
     secs[j$job] <- proc.time()[["elapsed"]] - t0
     fits[[j$job]] <- f
     rows[[i]] <- .fit_row(j, f, sp)
+    if (!is.null(progress)) progress(j, f, i, nrow(jobs))
   }
   tab <- if (length(rows)) do.call(rbind, rows) else NULL
   if (!is.null(tab)) rownames(tab) <- NULL

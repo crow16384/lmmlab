@@ -1,5 +1,6 @@
 ^docs$
 ^\.git$
+^\.codex$
 ^\.Rproj\.user$
 ^.*\.Rproj$
 ^\.Rhistory$

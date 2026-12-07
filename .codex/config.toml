@@ -1,0 +1,8 @@
+default_permissions = "llmlab-git"
+
+[permissions.llmlab-git]
+extends = ":workspace"
+
+[permissions.llmlab-git.filesystem.":workspace_roots"]
+".git"     = "write"
+".git/**"  = "write"

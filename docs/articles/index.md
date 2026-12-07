@@ -5,6 +5,7 @@
 - [Getting started with lmmlab](lmmlab.md):
 - [The application](app.md):
 - [Atlas of diagnostics](diagnostics-atlas.md):
+- [Атлас диагностик](diagnostics-atlas-ru.md):
 
 ### Worked analyses
 
@@ -13,3 +14,5 @@
 - [Random intercepts and slopes, and a count model](random-slopes.md):
 - [Continuous time, unequal spacing and spatial
   covariance](spatial-structures.md):
+- [Непрерывное время, неравные интервалы и пространственная
+  ковариация](spatial-structures-ru.md):

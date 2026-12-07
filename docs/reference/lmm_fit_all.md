@@ -9,7 +9,7 @@ separately (`$seconds`).
 ## Usage
 
 ``` r
-lmm_fit_all(plan, study)
+lmm_fit_all(plan, study, progress = NULL)
 ```
 
 ## Arguments
@@ -21,6 +21,12 @@ lmm_fit_all(plan, study)
 - study:
 
   The `lmm_study` the candidates were built from.
+
+- progress:
+
+  Optional function called after each fit with the completed job row,
+  its fit, the number completed and the total number of planned fits. It
+  does not affect the result table or the saved analysis.
 
 ## Value
 

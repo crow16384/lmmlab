@@ -53,7 +53,7 @@
     script = function(s, a) .call_text("plan", "lmm_plan", "cands", a)),
   fit = list(
     needs = "plan", sets = "set",
-    run = function(s, a) list(set = lmm_fit_all(s$state$plan, s$state$study)),
+    run = function(s, a, progress = NULL) list(set = lmm_fit_all(s$state$plan, s$state$study, progress = progress)),
     script = function(s, a) .call_text("set", "lmm_fit_all", c("plan", "study"))),
   compare = list(
     needs = "set", sets = "cmp",
@@ -127,6 +127,8 @@
 #' @param session An `lmm_session`.
 #' @param action One of the action names above.
 #' @param ... Arguments of the action, as in the corresponding API function.
+#' @param .progress Optional callback for the `fit` action, passed to `lmm_fit_all()`.
+#'   It is transient and is never stored in the session journal.
 #' @param x A session or a journal (list of entries `list(action, args)`).
 #' @param upto Replay only up to and including this action.
 #' @param export Replay `export` entries too (writes files).
@@ -162,12 +164,13 @@ lmm_session <- function(data, name = NULL) {
 
 #' @rdname lmm_session
 #' @export
-lmm_session_do <- function(session, action, ...) {
+lmm_session_do <- function(session, action, ..., .progress = NULL) {
   .check_session(session)
   if (!is.character(action) || length(action) != 1L || !action %in% .action_order) {
     .abort(paste0("`action` must be one of: ", paste(.action_order, collapse = ", "), "."), "lmmlab_bad_arg")
   }
   def <- .actions[[action]]; args <- .clean_args(list(...)); k <- match(action, .action_order)
+  if (!is.null(.progress) && action != "fit") .abort("`.progress` is only available for the `fit` action.", "lmmlab_bad_arg")
   miss <- setdiff(def$needs, names(session$state))
   if (length(miss)) .abort(paste0("Action '", action, "' needs the result of an earlier step (", paste(miss, collapse = ", "), "); run the earlier actions first."), "lmmlab_session_order")
   at <- vapply(session$journal, function(e) match(e$action, .action_order), 0L)
@@ -179,7 +182,7 @@ lmm_session_do <- function(session, action, ...) {
     drop <- names(.action_owner)[match(.action_owner, .action_order) >= k]
     nxt$state[drop] <- NULL
   }
-  upd <- def$run(nxt, args)
+  upd <- if (action == "fit") def$run(nxt, args, progress = .progress) else def$run(nxt, args)
   for (n in names(upd)) nxt$state[[n]] <- upd[[n]]
   nxt$step <- action
   nxt

@@ -24,6 +24,30 @@ template:
   includes:
     in_header: |
       <meta name="theme-color" content="#070b14">
+      <style>.lmm-lang { margin: .5rem 0 1.2rem; font-size: .9rem; } .lmm-lang a, .lmm-lang strong { margin-right: .55rem; }</style>
+      <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const pairs = {
+          'diagnostics-atlas': 'diagnostics-atlas-ru',
+          'spatial-structures': 'spatial-structures-ru'
+        };
+        const name = location.pathname.split('/').pop().replace('.html', '');
+        const base = Object.keys(pairs).find(key => key === name || pairs[key] === name);
+        if (!base) return;
+        const header = document.querySelector('main#main .page-header');
+        if (!header) return;
+        const nav = document.createElement('nav');
+        nav.className = 'lmm-lang'; nav.setAttribute('aria-label', 'Article language');
+        [['English', base], ['Русский', pairs[base]]].forEach(([label, slug]) => {
+          const item = document.createElement(slug === name ? 'strong' : 'a');
+          item.textContent = label;
+          if (slug !== name) item.href = slug + '.html';
+          else item.setAttribute('aria-current', 'page');
+          nav.appendChild(item);
+        });
+        header.appendChild(nav);
+      });
+      </script>
 development:
   mode: release
 home:
@@ -46,6 +70,8 @@ navbar:
           href: articles/app.html
         - text: Atlas of diagnostics
           href: articles/diagnostics-atlas.html
+        - text: Атлас диагностик (RU)
+          href: articles/diagnostics-atlas-ru.html
         - text: "-------"
         - text: "Worked analyses"
         - text: A clinical-trial analysis
@@ -54,11 +80,13 @@ navbar:
           href: articles/random-slopes.html
         - text: Continuous time and spatial covariance
           href: articles/spatial-structures.html
+        - text: Пространственные структуры (RU)
+          href: articles/spatial-structures-ru.html
 articles:
   - title: Start here
-    contents: [lmmlab, app, diagnostics-atlas]
+    contents: [lmmlab, app, diagnostics-atlas, diagnostics-atlas-ru]
   - title: Worked analyses
-    contents: [mmrm-trial, random-slopes, spatial-structures]
+    contents: [mmrm-trial, random-slopes, spatial-structures, spatial-structures-ru]
 news:
   releases:
   - text: "Version 0.0.3"

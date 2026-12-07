@@ -4,12 +4,16 @@
 \alias{lmm_fit_all}
 \title{Fit every job of a plan}
 \usage{
-lmm_fit_all(plan, study)
+lmm_fit_all(plan, study, progress = NULL)
 }
 \arguments{
 \item{plan}{An \code{lmm_plan}.}
 
 \item{study}{The \code{lmm_study} the candidates were built from.}
+
+\item{progress}{Optional function called after each fit with the completed job row,
+its fit, the number completed and the total number of planned fits. It does not
+affect the result table or the saved analysis.}
 }
 \value{
 An \code{lmm_fit_set}: \verb{$table}, \verb{$fits} (named by job), \verb{$seconds}, \verb{$plan}.
