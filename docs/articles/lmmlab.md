@@ -24,7 +24,7 @@ scheduled visits (`AVISIT`), a baseline value and a continuous response
 `FEV1` with missing visits.
 
 \
-`data`` ``<-`` ``mmrm``::`[`fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html)\
+`data`` ``<-`` ``mmrm``::`[`fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)\
 `study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``data``, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
 `study`\
 `#> <lmm_study> fev_data: 800 rows x 10 columns`\
@@ -162,6 +162,7 @@ structures that are the same model under another name.
 `#> <lmm_compare> criterion BIC, corridor 2; 1 group(s)`\
 `#> `\
 `#> [g1] gaussian, identity link, REML, engine mmrm: 5 fits, 5 ranked`\
+`#>   fitted observations: 537`\
 `#>   *  1 j003  CSH                    mmrm     5   3468.753      0.00   1.000 corridor`\
 `#>      2 j001  UN                     mmrm    10   3492.773     24.02   0.000 `\
 `#>      3 j002  CS                     mmrm     2   3565.018     96.26   0.000 `\
@@ -331,7 +332,7 @@ results of the later steps.
 `#> 11 11     export`\
 [`head`](https://rdrr.io/r/utils/head.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``session``)``, ``22``)`\
 `#>  [1] "# lmmlab analysis script. Data: fev_data (hash 399b62e8)."                                   `\
-`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.3, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
+`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.4, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
 `` #>  [3] "# `data` must be that data frame."                                                            ``\
 `#>  [4] "library(lmmlab)"                                                                             `\
 `#>  [5] ""                                                                                            `\

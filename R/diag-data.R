@@ -47,13 +47,13 @@ lmm_ranef <- function(fit) {
 }
 
 # Residual table: every residual type next to the observation key ------------------------------
-.diag_residuals <- function(fit) {
+.diag_residuals <- function(fit, covariance_available = TRUE) {
   fr <- fit$frame
   out <- fr
   out$marginal <- lmm_residuals(fit, "marginal")$residual
   out$conditional <- lmm_residuals(fit, "conditional")$residual
-  out$pearson <- lmm_residuals(fit, "pearson")$residual
-  out$cholesky <- lmm_residuals(fit, "cholesky")$residual
+  out$pearson <- if (covariance_available) lmm_residuals(fit, "pearson")$residual else NA_real_
+  out$cholesky <- if (covariance_available) lmm_residuals(fit, "cholesky")$residual else NA_real_
   out$fitted_cond <- fr$observed - out$conditional
   out
 }
@@ -137,7 +137,7 @@ lmm_ranef <- function(fit) {
   lv <- levels(.time_key(fr)); p <- length(lv)
   mats <- lmm_cov_matrices(fit)
   r <- lmm_residuals(fit, "marginal")$residual
-  emp <- matrix(NA_real_, p, p, dimnames = list(lv, lv)); mod <- emp; npair <- emp
+  emp <- matrix(NA_real_, p, p, dimnames = list(lv, lv)); mod <- emp
   sums <- matrix(0, p, p); msum <- matrix(0, p, p); cnt <- matrix(0L, p, p)
   for (s in names(mats)) {
     ix <- which(fr$subject == s); v <- match(fr$visit[ix], lv); rr <- r[ix]
@@ -150,7 +150,8 @@ lmm_ranef <- function(fit) {
     }
   }
   ok <- cnt > 0L
-  emp[ok] <- sums[ok] / cnt[ok]; mod[ok] <- msum[ok] / cnt[ok]; npair[ok] <- cnt[ok]
+  emp[ok] <- sums[ok] / cnt[ok]; mod[ok] <- msum[ok] / cnt[ok]
+  npair <- cnt; dimnames(npair) <- dimnames(emp)
   list(empirical = emp, model = mod, n_pairs = npair, pd = .pd_check(emp, mod, npair),
        max_abs_diff = max(abs(emp - mod), na.rm = TRUE), rel_diff = max(abs(emp - mod), na.rm = TRUE) / max(abs(mod), na.rm = TRUE))
 }

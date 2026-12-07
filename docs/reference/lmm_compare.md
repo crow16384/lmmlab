@@ -50,11 +50,12 @@ An `lmm_compare` (`$table`, `$groups`, `$lrt`).
 ## Details
 
 Fits are comparable when they share the family, link, estimation method,
-quadrature, mean model (fixed part and time term) and the engine.
-Information criteria are never compared across engines unless
-`pool_engines = TRUE`, which is allowed for Gaussian models only (their
-likelihoods were verified to agree between engines); every other group
-stays within one engine.
+quadrature, mean model (fixed part and time term), the same observation
+IDs and the engine. Information criteria are never compared across
+engines unless `pool_engines = TRUE`, which is allowed for Gaussian
+models only (their likelihoods were verified to agree between engines).
+Models fitted on a compressed visit lag grid are kept within their
+engine; every non-Gaussian group also stays within one engine.
 
 Only fits with status `ok` or `warning` and finite criteria are ranked.
 `nonconverged`, `singular` and `error` fits are listed with the reason;

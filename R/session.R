@@ -67,7 +67,7 @@
     needs = "sel", sets = c("diag", "diag_group"),
     run = function(s, a) {
       g <- .dflt(a$group, names(s$state$sel$fit)[1L])
-      if (!g %in% names(s$state$sel$fit)) .abort(paste0("`group` must be one of: ", paste(names(s$state$sel$fit), collapse = ", "), "."), "lmmlab_bad_arg")
+      if (!length(g) || !g %in% names(s$state$sel$fit)) .abort(paste0("`group` must be one of: ", paste(names(s$state$sel$fit), collapse = ", "), "."), "lmmlab_bad_arg")
       a$group <- NULL
       list(diag = do.call(lmm_diagnose, c(list(s$state$sel$fit[[g]], s$state$study), a)), diag_group = g)
     },
@@ -262,10 +262,10 @@ lmm_session_script <- function(session) {
     if (identical(e$action, "export")) next
     out <- c(out, .actions[[e$action]]$script(session, e$args))
   }
-  if (!is.null(session$state$sel)) {
+  if (length(session$state$sel$fit)) {
     g <- .dflt(session$state$diag_group, names(session$state$sel$fit)[1L]); f <- session$state$sel$fit[[g]]
     out <- c(out, "", "# Standalone code of the selected model (needs the modelling packages, not lmmlab):",
-             { cl <- unclass(lmm_code(f$spec, f$engine)); ifelse(startsWith(cl, "#"), paste0("#", cl), paste0("# ", cl)) })
+             { cl <- unclass(f$code); ifelse(startsWith(cl, "#"), paste0("#", cl), paste0("# ", cl)) })
   }
   structure(out, class = "lmm_code")
 }

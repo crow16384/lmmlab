@@ -48,7 +48,7 @@
 .code_prelude <- function(spec, engine) {
   r <- spec$roles; tm <- spec$time; out <- character()
   out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]])", .q(r$subject), .q(r$subject)))
-  if (.needs_visit(spec)) {
+  if (.needs_visit(spec) || (engine == "glmmTMB" && identical(spec$resid, "VC") && !is.na(tm$vis_var))) {
     out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]], levels = %s)", .q(tm$vis_var), .q(tm$cat_var), .q(tm$levels)))
   }
   rq <- if (!is.null(spec$resid)) lmm_cov(spec$resid)$requires else "none"
@@ -61,7 +61,7 @@
   if (rq == "time_coordinate" && engine == "glmmTMB") {
     out <- c(out, sprintf("data$.lmm_times <- glmmTMB::numFactor(data[[%s]])", .q(tm$cont_var)))
   }
-  if (!is.null(spec$resid) && engine == "nlme") {   # nlme correlation classes are row-order dependent
+  if (rq != "none" && engine == "nlme") {   # nlme correlation classes are row-order dependent
     ord <- if (rq == "visit_index") "data$.lmm_index" else sprintf("data[[%s]]", .q(tm$cont_var))
     out <- c(out, sprintf("data <- data[order(data[[%s]], %s), , drop = FALSE]", .q(r$subject), ord))
   }

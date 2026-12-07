@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -195,6 +195,7 @@ correlation, the plain chi-square.</p>
 <span><span class="co">#&gt; &lt;lmm_compare&gt; criterion BIC, corridor 2; 2 group(s)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [g1] gaussian, identity link, REML, engine lme4: 3 fits, 3 ranked</span></span>
+<span><span class="co">#&gt;   fitted observations: 180</span></span>
 <span><span class="co">#&gt;   *  1 j003  RI_SLOPE_DIAG          lme4     3   1759.215      0.00   0.929 corridor</span></span>
 <span><span class="co">#&gt;      2 j005  RI_SLOPE_UN            lme4     4   1764.355      5.14   0.071 </span></span>
 <span><span class="co">#&gt;      3 j001  RI                     lme4     2   1796.829     37.61   0.000 </span></span>
@@ -203,6 +204,7 @@ correlation, the plain chi-square.</p>
 <span><span class="co">#&gt;   (LRT between non-adjacent nested models are in $lrt)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [g2] gaussian, identity link, REML, engine nlme: 3 fits, 3 ranked</span></span>
+<span><span class="co">#&gt;   fitted observations: 180</span></span>
 <span><span class="co">#&gt;   *  1 j004  RI_SLOPE_DIAG          nlme     3   1759.215      0.00   0.929 corridor</span></span>
 <span><span class="co">#&gt;      2 j006  RI_SLOPE_UN            nlme     4   1764.355      5.14   0.071 </span></span>
 <span><span class="co">#&gt;      3 j002  RI                     nlme     2   1796.829     37.61   0.000 </span></span>
@@ -426,15 +428,15 @@ random-number state of your session is left untouched.</p>
 <span><span class="va">dg_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_diagnose.html">lmm_diagnose</a></span><span class="op">(</span><span class="va">f_n</span>, <span class="va">st</span>, influence <span class="op">=</span> <span class="st">"no"</span>, nsim <span class="op">=</span> <span class="fl">250</span><span class="op">)</span></span>
 <span><span class="va">dg_p</span><span class="op">$</span><span class="va">tests</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"test"</span>, <span class="st">"statistic"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                     test  statistic      p.value</span></span>
-<span><span class="co">#&gt; 1             uniformity 0.06259767 3.134174e-01</span></span>
-<span><span class="co">#&gt; 2               outliers 0.02118644 4.183975e-02</span></span>
+<span><span class="co">#&gt; 1             uniformity 0.06259767 5.737052e-01</span></span>
+<span><span class="co">#&gt; 2               outliers 0.02118644 3.585657e-02</span></span>
 <span><span class="co">#&gt; 3             dispersion 1.46442580 1.035857e-01</span></span>
 <span><span class="co">#&gt; 4                  zeros 1.57060912 8.764940e-02</span></span>
 <span><span class="co">#&gt; 5 conditional_dispersion 1.58269202 4.141969e-08</span></span>
 <span><span class="va">dg_n</span><span class="op">$</span><span class="va">tests</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"test"</span>, <span class="st">"statistic"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                     test  statistic   p.value</span></span>
-<span><span class="co">#&gt; 1             uniformity 0.06270733 0.3114154</span></span>
-<span><span class="co">#&gt; 2               outliers 0.01271186 0.4422542</span></span>
+<span><span class="co">#&gt; 1             uniformity 0.06270733 0.4900398</span></span>
+<span><span class="co">#&gt; 2               outliers 0.01271186 0.1314741</span></span>
 <span><span class="co">#&gt; 3             dispersion 1.04194620 0.6693227</span></span>
 <span><span class="co">#&gt; 4                  zeros 1.32794457 0.2071713</span></span>
 <span><span class="co">#&gt; 5 conditional_dispersion 0.77319617 0.9954397</span></span></code></pre></div>

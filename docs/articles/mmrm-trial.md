@@ -9,12 +9,12 @@ the engines that can fit it, and checks the choice.
 
 ## The data and the roles
 
-[`mmrm::fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html) has 200
-subjects, four visits, a treatment arm, the baseline value and the
-response `FEV1`, with a third of the visits missing.
+[`mmrm::fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)
+has 200 subjects, four visits, a treatment arm, the baseline value and
+the response `FEV1`, with a third of the visits missing.
 
 \
-`study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``mmrm``::`[`fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html)`, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
+`study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``mmrm``::`[`fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)`, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
 `study``$``profile``$``n_subjects`\
 `#> [1] 200`\
 `study``$``profile``$``subject_classes`\
@@ -280,10 +280,14 @@ criteria section of [`?lmmlab`](../reference/lmmlab-package.md).
 `#> 1    g1 gaussian identity       REML    1    nlme`\
 `#> 2    g2 gaussian identity       REML    1 glmmTMB`\
 `#> 3    g3 gaussian identity       REML    1    mmrm`\
-`#>                        mean_model n_fits n_ranked best`\
-`#> 1 FEV1 ~ ARMCD * AVISIT + FEV1_BL     12       10 j011`\
-`#> 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL     11       10 j012`\
-`#> 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL     11       10 j010`\
+`#>                        mean_model nobs compressed_visit_grid n_fits n_ranked`\
+`#> 1 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     12       10`\
+`#> 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10`\
+`#> 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10`\
+`#>   best`\
+`#> 1 j011`\
+`#> 2 j012`\
+`#> 3 j010`\
 `best`` ``<-`` ``cmp``$``table``[``cmp``$``table``$``recommended``, `[`c`](https://rdrr.io/r/base/c.html)`(``"group"``, ``"job"``, ``"structure"``, ``"engine"``, ``"BIC"``)``]`\
 `best`\
 `#>    group  job structure  engine      BIC`\

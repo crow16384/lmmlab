@@ -234,7 +234,7 @@
   do.call(.apply, c(list(ctx, "select"), a))
   .print_lines(ctx, .st(ctx)$sel)
   f <- .st(ctx)$sel$fit[[g]]
-  .say(ctx, "", "Standalone code of the chosen model:"); .print_lines(ctx, lmm_code(f$spec, f$engine))
+  .say(ctx, "", "Standalone code of the chosen model:"); .say(ctx, f$code)
   "ok"
 }
 

@@ -53,6 +53,7 @@ cmp
 #> <lmm_compare> criterion BIC, corridor 2; 1 group(s)
 #> 
 #> [g1] gaussian, identity link, REML, engine nlme: 5 fits, 5 ranked
+#>   fitted observations: 84
 #>   *  1 j003  SP_GAU                 nlme     2    366.677      0.00   0.941 corridor
 #>      2 j005  SP_LIN                 nlme     2    372.236      5.56   0.058 
 #>      3 j004  SP_SPH                 nlme     2    384.822     18.14   0.000 

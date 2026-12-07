@@ -57,12 +57,13 @@ default) new random effects are drawn, so the check covers the model as a whole,
 residuals (uniform on (0, 1) under a correct model; \code{quantile}, and \code{quantile_z} on the normal
 scale), the simulated population-level mean (\code{pred_pop}) and the engine's conditional and Pearson
 residuals. \code{tests} has five rows: \code{uniformity} (Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution), \code{outliers} (observations beyond every simulated value;
-binomial test against the rate expected from the number of simulations), \code{dispersion} (observed
-against simulated sum of squared standardised deviations, two-sided simulation p-value), \code{zeros}
-(observed against simulated number of zeros, count families only) and \code{conditional_dispersion}
-(Pearson chi-square over the residual degrees of freedom, \code{n} minus fixed minus covariance
-parameters, with the random effects at their predictions; count families only). The simulation check
+residuals from the uniform distribution), \code{outliers} (observations beyond every simulated value).
+Both upper-tail p-values use whole simulated data sets from the fitted model and leave-one-data-set-out
+ranks, preserving within-subject dependence. \code{dispersion} compares the observed statistic
+against simulated sums of squared standardised deviations (two-sided simulation p-value). \code{zeros}
+compares the observed and simulated number of zeros (count families only). \code{conditional_dispersion} uses
+the Pearson chi-square over the residual degrees of freedom, \code{n} minus fixed minus covariance
+parameters, with the random effects at their predictions (count families only). The simulation check
 \code{dispersion} draws new random effects, which already spread the simulated data, and detects
 overdispersion weakly; \code{conditional_dispersion} is sharper. It is one-sided (overdispersion) and
 conservative: the predicted random effects absorb part of the variation, so for a correct model the

@@ -67,9 +67,10 @@
 #' weights and a recommendation, and the likelihood-ratio tests between nested candidates.
 #'
 #' Fits are comparable when they share the family, link, estimation method, quadrature, mean model
-#' (fixed part and time term) and the engine. Information criteria are never compared across
+#' (fixed part and time term), the same observation IDs and the engine. Information criteria are never compared across
 #' engines unless `pool_engines = TRUE`, which is allowed for Gaussian models only (their
-#' likelihoods were verified to agree between engines); every other group stays within one engine.
+#' likelihoods were verified to agree between engines). Models fitted on a compressed visit lag
+#' grid are kept within their engine; every non-Gaussian group also stays within one engine.
 #'
 #' Only fits with status `ok` or `warning` and finite criteria are ranked. `nonconverged`,
 #' `singular` and `error` fits are listed with the reason; `force` puts a fit with finite criteria
@@ -109,10 +110,21 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
     if (length(bad)) .abort(paste0("Cannot force ", paste(bad, collapse = ", "), ": no finite ", criterion, " (the fit has no usable likelihood)."), "lmmlab_bad_arg")
   }
   specs <- lapply(t$cand, function(cd) set$plan$cands$specs[[cd]])
+  compressed_grid <- vapply(set$fits[t$job], function(f) {
+    if (!is.null(f$compressed_visit_grid)) return(f$compressed_visit_grid)
+    if (is.null(f$native)) return(FALSE)
+    .has_compressed_visit_grid(f$spec, f$engine, .fitted_visit_levels(f))
+  }, logical(1))
   gkey <- vapply(seq_len(nrow(t)), function(i) {
     s <- specs[[i]]
-    eng <- if (isTRUE(pool_engines) && s$family == "gaussian") "pooled" else t$engine[i]
-    paste(s$family, s$link, s$estimation, s$nagq, s$time$term, s$fixed$formula, eng, sep = "|")
+    f <- set$fits[[t$job[i]]]
+    compressed <- compressed_grid[[i]]
+    eng <- if (isTRUE(pool_engines) && s$family == "gaussian" && !compressed) "pooled" else t$engine[i]
+    rows <- sort(as.character(f$frame$.row), method = "radix")
+    sample_key <- if (length(rows) && length(rows) == f$nobs && !anyNA(rows)) {
+      .hash_object(list(f$spec$study_hash, rows))
+    } else paste0("unknown:", t$job[i])
+    .hash_object(list(s$family, s$link, s$estimation, s$nagq, s$time$term, s$fixed$formula, eng, sample_key, compressed))
   }, "")
   gid <- match(gkey, unique(gkey))
   t$group <- sprintf("g%d", gid)
@@ -180,7 +192,10 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
     i <- which(t$group == g)[1L]; s <- specs[[i]]
     data.frame(group = g, family = s$family, link = s$link, estimation = s$estimation, nagq = s$nagq,
                engine = if (isTRUE(pool_engines) && s$family == "gaussian") paste(sort(unique(t$engine[t$group == g])), collapse = "+") else t$engine[i],
-               mean_model = as.character(s$fixed$formula), n_fits = sum(t$group == g), n_ranked = sum(t$group == g & t$ranked),
+               mean_model = as.character(s$fixed$formula),
+               nobs = set$fits[[t$job[i]]]$nobs,
+               compressed_visit_grid = unname(compressed_grid[i]),
+               n_fits = sum(t$group == g), n_ranked = sum(t$group == g & t$ranked),
                best = t$job[t$group == g & t$recommended][1L], stringsAsFactors = FALSE)
   }))
   rownames(t) <- NULL
@@ -196,6 +211,8 @@ print.lmm_compare <- function(x, ...) {
   for (g in x$groups$group) {
     gi <- x$groups[x$groups$group == g, ]; t <- x$table[x$table$group == g, ]
     cat(sprintf("\n[%s] %s, %s link, %s, engine %s: %d fits, %d ranked\n", g, gi$family, gi$link, gi$estimation, gi$engine, gi$n_fits, gi$n_ranked))
+    if (length(gi$nobs) && !is.na(gi$nobs)) cat(sprintf("  fitted observations: %d\n", gi$nobs))
+    if (isTRUE(gi$compressed_visit_grid)) cat("  a fitted lag grid omitted an interior visit; cross-engine pooling is disabled\n")
     r <- t[!is.na(t$rank), ]; r <- r[order(r$rank), ]
     if (nrow(r)) cat(sprintf("  %-1s %2d %-5s %-22s %-6s %3d %10.3f %9.2f %7.3f %s\n", ifelse(r$recommended, "*", " "), r$rank, r$job,
                              r$structure, r$engine, r$npar_cov, r[[x$criterion]], r$delta, r$weight, ifelse(r$in_corridor, "corridor", "")), sep = "")
@@ -231,6 +248,11 @@ lmm_select <- function(cmp, id = NULL) {
   rows <- lapply(cmp$groups$group, function(g) {
     best <- t$job[t$group == g & t$recommended]
     pick <- if (!is.null(id) && t$group[t$job == id] == g) id else best
+    if (!length(pick)) {
+      return(data.frame(group = g, recommended = NA_character_, chosen = NA_character_, manual = FALSE,
+                        criterion = cmp$criterion, value = NA_real_, delta_to_best = NA_real_,
+                        note = "no eligible model in this group", stringsAsFactors = FALSE))
+    }
     manual <- !identical(pick, best)
     r <- t[t$job == pick, ]
     note <- if (!manual) "automatic recommendation" else if (!is.na(r$reason)) paste0("manual choice; ", r$reason)
@@ -242,7 +264,8 @@ lmm_select <- function(cmp, id = NULL) {
                note = note, stringsAsFactors = FALSE)
   })
   sel <- do.call(rbind, rows); rownames(sel) <- NULL
-  structure(list(selection = sel, fit = stats::setNames(lapply(sel$chosen, function(j) cmp$set$fits[[j]]), sel$group)),
+  chosen <- !is.na(sel$chosen)
+  structure(list(selection = sel, fit = stats::setNames(cmp$set$fits[sel$chosen[chosen]], sel$group[chosen])),
             class = "lmm_selection")
 }
 

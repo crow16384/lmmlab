@@ -97,6 +97,7 @@ correlation, the plain chi-square.
 `#> <lmm_compare> criterion BIC, corridor 2; 2 group(s)`\
 `#> `\
 `#> [g1] gaussian, identity link, REML, engine lme4: 3 fits, 3 ranked`\
+`#>   fitted observations: 180`\
 `#>   *  1 j003  RI_SLOPE_DIAG          lme4     3   1759.215      0.00   0.929 corridor`\
 `#>      2 j005  RI_SLOPE_UN            lme4     4   1764.355      5.14   0.071 `\
 `#>      3 j001  RI                     lme4     2   1796.829     37.61   0.000 `\
@@ -105,6 +106,7 @@ correlation, the plain chi-square.
 `#>   (LRT between non-adjacent nested models are in $lrt)`\
 `#> `\
 `#> [g2] gaussian, identity link, REML, engine nlme: 3 fits, 3 ranked`\
+`#>   fitted observations: 180`\
 `#>   *  1 j004  RI_SLOPE_DIAG          nlme     3   1759.215      0.00   0.929 corridor`\
 `#>      2 j006  RI_SLOPE_UN            nlme     4   1764.355      5.14   0.071 `\
 `#>      3 j002  RI                     nlme     2   1796.829     37.61   0.000 `\
@@ -328,15 +330,15 @@ random-number state of your session is left untouched.
 `dg_n`` ``<-`` `[`lmm_diagnose`](../reference/lmm_diagnose.md)`(``f_n``, ``st``, influence ``=`` ``"no"``, nsim ``=`` ``250``)`\
 `dg_p``$``tests``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"test"``, ``"statistic"``, ``"p.value"``)``]`\
 `#>                     test  statistic      p.value`\
-`#> 1             uniformity 0.06259767 3.134174e-01`\
-`#> 2               outliers 0.02118644 4.183975e-02`\
+`#> 1             uniformity 0.06259767 5.737052e-01`\
+`#> 2               outliers 0.02118644 3.585657e-02`\
 `#> 3             dispersion 1.46442580 1.035857e-01`\
 `#> 4                  zeros 1.57060912 8.764940e-02`\
 `#> 5 conditional_dispersion 1.58269202 4.141969e-08`\
 `dg_n``$``tests``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"test"``, ``"statistic"``, ``"p.value"``)``]`\
 `#>                     test  statistic   p.value`\
-`#> 1             uniformity 0.06270733 0.3114154`\
-`#> 2               outliers 0.01271186 0.4422542`\
+`#> 1             uniformity 0.06270733 0.4900398`\
+`#> 2               outliers 0.01271186 0.1314741`\
 `#> 3             dispersion 1.04194620 0.6693227`\
 `#> 4                  zeros 1.32794457 0.2071713`\
 `#> 5 conditional_dispersion 0.77319617 0.9954397`

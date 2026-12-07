@@ -5,7 +5,9 @@
 .with_seed <- function(seed, expr) {
   had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old <- if (had) get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
+  old_kind <- RNGkind()
   on.exit({
+    suppressWarnings(do.call(RNGkind, as.list(old_kind)))
     if (had) assign(".Random.seed", old, envir = globalenv())
     else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv())
   }, add = TRUE)
@@ -46,6 +48,29 @@
   s
 }
 
+# Treat the observed and simulated data sets symmetrically. Within each observation,
+# ranks against the other columns give leave-one-data-set-out PIT values. A column
+# retains all observations of a simulated study, including dependence within subjects.
+.glmm_rank_checks <- function(y, S, seed) {
+  draws <- cbind(y, S)
+  n <- nrow(draws); B <- ncol(S)
+  lo <- hi <- matrix(0, n, B + 1L)
+  for (i in seq_len(n)) {
+    lo[i, ] <- rank(draws[i, ], ties.method = "min") - 1L
+    hi[i, ] <- rank(draws[i, ], ties.method = "max") - 1L
+  }
+  U <- .with_seed(seed, matrix(stats::runif(n * (B + 1L)), n))
+  u <- lo / B + U * ((hi - lo) / B)
+  ks <- apply(u, 2L, function(z) {
+    z <- sort(z)
+    max(seq_len(n) / n - z, z - (seq_len(n) - 1L) / n)
+  })
+  out <- colSums(hi == 0L | lo == B)
+  result <- function(z) list(observed = z[1L], simulated = z[-1L],
+                             p = mean(z >= z[1L]))
+  list(quantile = u[, 1L], uniformity = result(ks), outliers = result(out))
+}
+
 .two_sided <- function(obs, sim) {
   n <- length(sim)
   min(1, 2 * min((1 + sum(sim >= obs)) / (n + 1), (1 + sum(sim <= obs)) / (n + 1)))
@@ -68,9 +93,8 @@
   y <- fit$frame$observed; n <- length(y)
   S <- .simulate_matrix(fit, nsim, re)
   seed <- .sim_seed(fit)
-  lo <- rowMeans(S < y); hi <- rowMeans(S <= y)
-  U <- .with_seed(seed + 1L, stats::runif(n))
-  u <- lo + U * (hi - lo)                                  # randomised probability integral transform
+  checks <- .glmm_rank_checks(y, S, seed + 1L)
+  u <- checks$quantile
   m <- rowMeans(S); v <- rowSums((S - m)^2) / (nsim - 1L)
   keep <- v > 0
   T_obs <- sum((y[keep] - m[keep])^2 / v[keep]); T_sim <- colSums((S[keep, , drop = FALSE] - m[keep])^2 / v[keep])
@@ -81,15 +105,14 @@
   # residual degrees of freedom, with the random effects at their predictions; one-sided, overdispersion only
   pr <- lmm_residuals(fit, "pearson")$residual
   pe <- .pearson_dispersion(pr, n - fit$npar_fixed - fit$npar_cov, counts)
-  ks <- suppressWarnings(stats::ks.test(u, "punif", exact = FALSE))
-  n_out <- sum(hi == 0 | lo == 1)
-  ot <- stats::binom.test(n_out, n, p = 2 / (nsim + 1))
+  ks <- checks$uniformity; ot <- checks$outliers
+  n_out <- ot$observed
   tests <- data.frame(
     test = c("uniformity", "outliers", "dispersion", "zeros", "conditional_dispersion"),
-    statistic = c(unname(ks$statistic), n_out / n, T_obs / mean(T_sim), if (counts) z_obs / max(mean(z_sim), 1e-12) else NA_real_, pe$ratio),
-    p.value = c(ks$p.value, ot$p.value, .two_sided(T_obs, T_sim), if (counts) .two_sided(z_obs, z_sim) else NA_real_, pe$p),
-    note = c("Kolmogorov-Smirnov distance of the quantile residuals from the uniform distribution",
-             sprintf("%d of %d observations outside every simulated value (about %.2f expected)", n_out, n, n * 2 / (nsim + 1)),
+    statistic = c(ks$observed, n_out / n, T_obs / mean(T_sim), if (counts) z_obs / max(mean(z_sim), 1e-12) else NA_real_, pe$ratio),
+    p.value = c(ks$p, ot$p, .two_sided(T_obs, T_sim), if (counts) .two_sided(z_obs, z_sim) else NA_real_, pe$p),
+    note = c("Kolmogorov-Smirnov distance; p-value calibrated against whole simulated data sets",
+             sprintf("%d of %d observations outside every simulated value (simulated mean %.2f)", n_out, n, mean(ot$simulated)),
              "observed / mean simulated sum of squared standardised deviations; above 1 = overdispersed",
              if (counts) sprintf("observed %d zeros; simulated mean %.1f", z_obs, mean(z_sim)) else "only for count families",
              if (!is.na(pe$ratio)) sprintf("Pearson chi-square %.1f on %.0f residual df; one-sided (overdispersion)", pe$chisq, pe$rdf) else "only for count families"),
@@ -126,7 +149,7 @@
     data.frame(bin = j, n = sum(i), predicted = mean(m[i]), q25 = q[1L], q50 = q[2L], q75 = q[3L])
   }))
   list(residuals = res, tests = tests, calibration = cal, binned = binned, qbins = qbins,
-       sim = list(nsim = nsim, seed = seed, re = re, dispersion = list(observed = T_obs, simulated = T_sim), pearson = pe,
+       sim = list(nsim = nsim, seed = seed, re = re, uniformity = ks, outliers = ot, dispersion = list(observed = T_obs, simulated = T_sim), pearson = pe,
                   zeros = if (counts) list(observed = z_obs, simulated = z_sim) else NULL))
 }
 

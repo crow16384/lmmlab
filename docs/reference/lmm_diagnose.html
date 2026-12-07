@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -146,12 +146,13 @@ default) new random effects are drawn, so the check covers the model as a whole,
 residuals (uniform on (0, 1) under a correct model; <code>quantile</code>, and <code>quantile_z</code> on the normal
 scale), the simulated population-level mean (<code>pred_pop</code>) and the engine's conditional and Pearson
 residuals. <code>tests</code> has five rows: <code>uniformity</code> (Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution), <code>outliers</code> (observations beyond every simulated value;
-binomial test against the rate expected from the number of simulations), <code>dispersion</code> (observed
-against simulated sum of squared standardised deviations, two-sided simulation p-value), <code>zeros</code>
-(observed against simulated number of zeros, count families only) and <code>conditional_dispersion</code>
-(Pearson chi-square over the residual degrees of freedom, <code>n</code> minus fixed minus covariance
-parameters, with the random effects at their predictions; count families only). The simulation check
+residuals from the uniform distribution), <code>outliers</code> (observations beyond every simulated value).
+Both upper-tail p-values use whole simulated data sets from the fitted model and leave-one-data-set-out
+ranks, preserving within-subject dependence. <code>dispersion</code> compares the observed statistic
+against simulated sums of squared standardised deviations (two-sided simulation p-value). <code>zeros</code>
+compares the observed and simulated number of zeros (count families only). <code>conditional_dispersion</code> uses
+the Pearson chi-square over the residual degrees of freedom, <code>n</code> minus fixed minus covariance
+parameters, with the random effects at their predictions (count families only). The simulation check
 <code>dispersion</code> draws new random effects, which already spread the simulated data, and detects
 overdispersion weakly; <code>conditional_dispersion</code> is sharper. It is one-sided (overdispersion) and
 conservative: the predicted random effects absorb part of the variation, so for a correct model the

@@ -1877,7 +1877,7 @@ dashed line.
 random intercept; fitted with a Poisson model.
 
 *В этом примере.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.025 (p = 0.980).
+from the uniform distribution: 0.025 (p = 0.988).
 
 **Что видно.** Точки следуют диагонали от нижнего левого угла к верхнему
 правому, слегка колеблясь вокруг неё.
@@ -1899,9 +1899,9 @@ from the uniform distribution: 0.025 (p = 0.980).
 binomial); fitted with a Poisson model.
 
 *В этом примере.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.216 (p below 0.0001). Share of the
-quantile residuals below 0.1: 27%; above 0.9: 14% (10% each under a
-correct model).
+from the uniform distribution: 0.216 (p = 0.004). Share of the quantile
+residuals below 0.1: 27%; above 0.9: 14% (10% each under a correct
+model).
 
 **Что видно.** Слева кривая проходит ниже диагонали, справа — выше, а в
 середине резко поднимается. Слева изгиб выражен сильнее.
@@ -1926,9 +1926,9 @@ correct model).
 zeros; fitted with a Poisson model.
 
 *В этом примере.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.221 (p below 0.0001). Share of the
-quantile residuals below 0.1: 30%; above 0.9: 17% (10% each under a
-correct model).
+from the uniform distribution: 0.221 (p = 0.004). Share of the quantile
+residuals below 0.1: 30%; above 0.9: 17% (10% each under a correct
+model).
 
 **Что видно.** Та же S-образная форма, что и при сверхдисперсии, но с
 сильным изгибом слева: примерно треть точек попадает в нижнюю десятую
@@ -1954,8 +1954,8 @@ correct model).
 model allows (binomial with 5 trials); fitted with a Poisson model.
 
 *В этом примере.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.095 (p below 0.0001). Share of the
-quantile residuals between 0.4 and 0.6: 27% (20% under a correct model).
+from the uniform distribution: 0.095 (p = 0.004). Share of the quantile
+residuals between 0.4 and 0.6: 27% (20% under a correct model).
 
 **Что видно.** Слева кривая проходит выше диагонали, справа — ниже, а в
 середине почти горизонтальна. Отклонение меньше, чем в примере со
@@ -1982,7 +1982,7 @@ quantile residuals between 0.4 and 0.6: 27% (20% under a correct model).
 falls in time; fitted with a straight line in time.
 
 *В этом примере.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.086 (p = 0.009). The mean quantile
+from the uniform distribution: 0.086 (p = 0.096). The mean quantile
 residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2); 0.5 under
 a correct model.
 
@@ -2030,7 +2030,7 @@ a correct model.
 random intercept; fitted with a Poisson model.
 
 *В этом примере.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.025 (p = 0.980). Share of the quantile
+from the uniform distribution: 0.025 (p = 0.988). Share of the quantile
 residuals below 0.1: 10%; above 0.9: 8% (10% each under a correct
 model).
 

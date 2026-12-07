@@ -180,6 +180,22 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   rec
 }
 
+# An interior visit dropped by these engines compresses distances between retained visits.
+.has_compressed_visit_grid <- function(spec, engine, levels) {
+  lag_structures <- c("AR1", "ARH1", "TOEP", "TOEPH", "ARMA11", "ANTE1", "ANTE1H")
+  positions <- match(levels, spec$time$levels)
+  engine %in% c("mmrm", "glmmTMB") && any(spec$resid %in% lag_structures) &&
+    any(diff(positions) > 1L, na.rm = TRUE)
+}
+
+# Recover the fitted labels from native objects in records saved by earlier versions.
+.fitted_visit_levels <- function(fit) {
+  levels <- switch(fit$engine,
+    mmrm = rownames(fit$native$cov),
+    glmmTMB = levels(.tmb_visit_factor(fit$native, fit$spec)))
+  if (is.null(levels)) fit$time_levels else levels
+}
+
 .finish_ok <- function(rec, native, ex, warns, msgs, secs, spec) {
   reasons <- ex$reasons
   if (length(warns)) {
@@ -192,6 +208,11 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   if (!is.na(expected) && expected != ex$npar_cov) {
     reasons <- rbind(reasons, data.frame(level = "warning", stringsAsFactors = FALSE,
       text = sprintf("covariance parameters: engine %d, registry %d", ex$npar_cov, expected)))
+  }
+  rec$compressed_visit_grid <- .has_compressed_visit_grid(spec, rec$engine, ex$time_levels)
+  if (rec$compressed_visit_grid) {
+    reasons <- rbind(reasons, data.frame(level = "warning",
+      text = "An interior visit was omitted from the fitted lag grid. Cross-engine pooling is disabled for this fit."))
   }
   reml <- spec$estimation == "REML"
   k <- if (reml) ex$npar_cov else ex$npar_fixed + ex$npar_cov

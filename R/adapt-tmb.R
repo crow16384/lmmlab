@@ -6,6 +6,11 @@
   lapply(vc, function(x) matrix(as.numeric(x), nrow(x), dimnames = dimnames(x)))
 }
 
+.tmb_visit_factor <- function(fit, spec) {
+  v <- spec$time$vis_var
+  fit$frame[[if (is.na(v)) ".lmm_visit" else v]]
+}
+
 .ext_tmb <- function(fit, data, spec) {
   rows <- rownames(fit$frame)
   X <- glmmTMB::getME(fit, "X"); beta <- glmmTMB::fixef(fit)$cond
@@ -13,6 +18,8 @@
   # eta = X beta from fixef(): predict() uses a different parameter vector after a false-convergence
   # stop (stage-4 audit: 0.46 off on fev_data) and cannot be trusted for flagged fits.
   eta <- as.numeric(X %*% beta)
+  offset <- stats::model.offset(fit$frame)
+  if (!is.null(offset)) eta <- eta + offset
   y_model <- as.numeric(fit$frame[[1L]]); y_data <- as.numeric(data[rows, spec$roles$response])
   if (length(y_model) != length(rows) || any(is.na(y_data)) || max(abs(y_model - y_data)) > 1e-8) {
     stop("row alignment failed (model-frame response differs from the data in the same rows)")
@@ -35,16 +42,14 @@
   }
   sm <- summary(fit)$coefficients$cond
   frame <- .build_frame(data, rows, spec, .linkinv(fit, eta, spec$family))
-  # A marginal structure on numeric time only groups by the synthetic factor `.lmm_visit` (see the
-  # code prelude); its block is labelled by that factor. Without the same labels in the frame the
-  # row-to-block matching in .cov_tmb() yields all-NA per-subject V matrices (Loblolly wave 2026-12).
+  # Use levels from the fitted factor, including synthetic visits for numeric time.
+  # The engine may have dropped a whole visit while removing incomplete rows.
   time_levels <- NULL
-  if (marginal && (is.null(spec$time$vis_var) || is.na(spec$time$vis_var))) {
-    pv <- fit$frame[[".lmm_visit"]]
-    if (!is.null(pv)) {
-      time_levels <- levels(pv)
-      frame$visit <- as.character(pv)
-    }
+  if (marginal && lmm_cov(spec$resid)$requires != "time_coordinate") {
+    pv <- .tmb_visit_factor(fit, spec)
+    time_levels <- levels(pv)
+    frame$visit <- as.character(pv)
+    if (length(time_levels) != nrow(blocks[[1L]])) stop("visit levels do not match fitted covariance")
   }
   G <- if (!marginal && length(blocks)) blocks[[1L]] else NULL
   list(logLik = as.numeric(ll), npar_fixed = ncol(X), npar_cov = as.integer(attr(ll, "df")) - ncol(X),
@@ -65,7 +70,7 @@
       .abort("Per-subject covariance is not available for glmmTMB spatial structures; fit the spec with engine = \"nlme\".", "lmmlab_not_available")
     }
     vc <- rec$varcomp$visit_cov
-    idx <- match(fr$visit, rec$time_levels)
+    idx <- match(fr$visit, .fitted_visit_levels(rec))
     V <- vc[idx, idx, drop = FALSE]
     dimnames(V) <- list(fr$visit, fr$visit)
     return(list(subject = subject, rows = fr$.row, V = V, R = V, G = NULL, Z = NULL))

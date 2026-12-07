@@ -273,22 +273,26 @@ theme_lmmlab <- function(base_size = 11) {
 
 # kinds: "lmm" = Gaussian models, "glmm" = non-Gaussian models
 .P <- function(title, build, kinds, need = function(d) NULL) list(title = title, build = build, kinds = kinds, need = need)
-.no_visit <- function(d) if (is.null(d$cov_compare)) "needs a visit factor and per-subject matrices" else NULL
+.need_cov <- function(d) d$covariance_note
+.no_visit <- function(d) {
+  if (!is.null(d$covariance_note)) return(d$covariance_note)
+  if (is.null(d$cov_compare)) "needs a visit factor and per-subject matrices" else NULL
+}
 
 .diag_plots <- function() {
   both <- c("lmm", "glmm"); lmm <- "lmm"; glmm <- "glmm"
   list(
     resid_fitted = .P("Residuals against fitted values", .p_resid_fitted, lmm),
-    qq = .P("QQ plot of decorrelated residuals", .p_qq, lmm),
-    hist = .P("Histogram of decorrelated residuals", .p_hist, lmm),
-    resid_visit = .P("Standardised residuals by visit", .p_resid_visit, lmm),
-    variogram = .P("Semivariogram", .p_variogram, lmm, function(d) if (!nrow(d$variogram)) "no within-subject pairs" else NULL),
-    acf = .P("Autocorrelation of decorrelated residuals", .p_acf, lmm, function(d) if (!nrow(d$acf)) "no subject has two observations" else NULL),
+    qq = .P("QQ plot of decorrelated residuals", .p_qq, lmm, .need_cov),
+    hist = .P("Histogram of decorrelated residuals", .p_hist, lmm, .need_cov),
+    resid_visit = .P("Standardised residuals by visit", .p_resid_visit, lmm, .need_cov),
+    variogram = .P("Semivariogram", .p_variogram, lmm, function(d) if (!is.null(d$covariance_note)) d$covariance_note else if (!nrow(d$variogram)) "no within-subject pairs" else NULL),
+    acf = .P("Autocorrelation of decorrelated residuals", .p_acf, lmm, function(d) if (!is.null(d$covariance_note)) d$covariance_note else if (is.null(d$acf) || !nrow(d$acf)) "no subject has two observations" else NULL),
     obs_pred = .P("Observed against fitted", .p_obs_pred, lmm),
     cov_heatmap = .P("Covariance by visit, model and empirical", .p_cov_heatmap, lmm, .no_visit),
     cor_heatmap = .P("Correlation by visit, model and empirical", .p_cor_heatmap, lmm, .no_visit),
     cov_diff = .P("Empirical minus model covariance", .p_cov_diff, lmm, .no_visit),
-    matrices = .P("R and V of one subject", .p_matrices, lmm),
+    matrices = .P("R and V of one subject", .p_matrices, lmm, .need_cov),
     q_qq = .P("QQ plot of quantile residuals", .p_q_qq, glmm),
     q_hist = .P("Histogram of quantile residuals", .p_q_hist, glmm),
     q_fitted = .P("Quantile residuals against predicted mean", .p_q_fitted, glmm),

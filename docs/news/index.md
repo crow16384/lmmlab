@@ -1,5 +1,24 @@
 # Changelog
 
+## lmmlab 0.0.4
+
+### Fixes
+
+- Model comparison groups now require identical fitted observation IDs.
+  Fits on compressed visit lag grids are flagged and kept out of
+  cross-engine pooling. Covariance extraction uses the visit levels
+  retained by the fitted engine.
+- Population-level predictions and residuals account for formula offsets
+  in `lme4` and `glmmTMB`.
+- GLMM uniformity and outlier tests use whole simulated data sets to
+  calibrate their p-values, preserving within-subject dependence.
+- Selection reports groups with no eligible model. Spatial fits retain
+  diagnostics that do not require subject covariance matrices, and visit
+  pairs with no shared subjects are reported with a count of zero.
+- Independent Gaussian models in `nlme` work with a visit factor alone.
+  Standalone code for the selected model retains the optimizer settings
+  used by the fit.
+
 ## lmmlab 0.0.3
 
 ### Changes

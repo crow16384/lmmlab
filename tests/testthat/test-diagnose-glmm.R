@@ -68,11 +68,20 @@ test_that("tests: hand recomputation from the simulations", {
   expect_equal(d_nb_p$sim$dispersion$observed, Tobs); expect_equal(d_nb_p$sim$dispersion$simulated, Tsim, ignore_attr = TRUE)
   nout <- sum(y < apply(S, 1L, min) | y > apply(S, 1L, max))
   o <- tv(d_nb_p, "outliers"); expect_equal(o$statistic * f_nb_p$nobs, nout)
-  expect_equal(o$p.value, stats::binom.test(nout, f_nb_p$nobs, 2 / 251)$p.value)
+  draws <- cbind(y, S)
+  j <- 2L; x <- draws[, j]; ref <- draws[, -j]
+  ref_out <- sum(x < apply(ref, 1L, min) | x > apply(ref, 1L, max))
+  expect_equal(d_nb_p$sim$outliers$simulated[j - 1L], ref_out)
+  expect_equal(o$p.value, (1 + sum(d_nb_p$sim$outliers$simulated >= nout)) / 251)
   expect_gte(nout, 0L)
   u <- d_nb_p$residuals$quantile
   ks <- suppressWarnings(stats::ks.test(u, "punif", exact = FALSE)); ut <- tv(d_nb_p, "uniformity")
-  expect_equal(ut$statistic, unname(ks$statistic)); expect_equal(ut$p.value, ks$p.value)
+  expect_equal(ut$statistic, unname(ks$statistic)); expect_equal(ut$p.value, (1 + sum(d_nb_p$sim$uniformity$simulated >= ut$statistic)) / 251)
+  uniforms <- lmmlab:::.with_seed(d_nb_p$sim$seed + 1L, matrix(runif(length(draws)), nrow(draws)))
+  lo <- rowMeans(ref < x); hi <- rowMeans(ref <= x)
+  ref_u <- lo + uniforms[, j] * (hi - lo)
+  ref_ks <- suppressWarnings(ks.test(ref_u, "punif", exact = FALSE))
+  expect_equal(d_nb_p$sim$uniformity$simulated[j - 1L], unname(ref_ks$statistic))
   z <- tv(d_nb_p, "zeros"); expect_equal(z$statistic, sum(y == 0) / mean(colSums(S == 0)), tolerance = 1e-10)
   expect_equal(d_nb_p$sim$zeros$observed, sum(y == 0))
   expect_true(is.na(tv(d_bin, "zeros")$p.value)); expect_null(d_bin$sim$zeros)         # not defined for binary responses
@@ -123,7 +132,7 @@ test_that("a correct model passes, a misspecified one is flagged", {
   expect_gt(tv(d_bin, "uniformity")$p.value, 0.01)
   # overdispersed counts fitted as Poisson: dispersion and outliers flagged; the right family passes
   expect_gt(tv(d_nb_p, "dispersion")$statistic, 1.5); expect_lt(tv(d_nb_p, "dispersion")$p.value, 0.05)
-  expect_lt(tv(d_nb_p, "uniformity")$p.value, 1e-6); expect_lt(tv(d_nb_p, "zeros")$p.value, 0.01)
+  expect_lte(tv(d_nb_p, "uniformity")$p.value, 1 / 251); expect_lt(tv(d_nb_p, "zeros")$p.value, 0.01)
   expect_gt(tv(d_nb_n, "dispersion")$p.value, 0.01); expect_gt(tv(d_nb_n, "uniformity")$p.value, 0.01)
   expect_lt(abs(log(tv(d_nb_n, "dispersion")$statistic)), abs(log(tv(d_nb_p, "dispersion")$statistic)))
   # zero-inflated counts fitted as Poisson: too many zeros

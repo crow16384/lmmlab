@@ -204,7 +204,9 @@ test_that("the quantile-residual scenarios contain the flaw their texts describe
   expect_identical(c(sc("q_visit", "arch"), sc("q_visit", "over"), sc("q_visit", "under")), c("q_arch", "q_over", "q_under"))
   expect_true(all(vapply(c("q_qq", "q_hist", "q_fitted", "q_visit"), function(pl) identical(sc(pl, "healthy"), "q_ok"), NA)))
   # the numbers of the text
-  expect_match(lmmlab:::.metric_text("q_tails", ov), "27%", fixed = TRUE); expect_match(lmmlab:::.metric_text("q_ks", ov), "p below 0.0001", fixed = TRUE)
+  expect_match(lmmlab:::.metric_text("q_tails", ov), "27%", fixed = TRUE)
+  expect_lte(ov$q_ks_p, 0.01)
+  expect_match(lmmlab:::.metric_text("q_ks", ov), sprintf("p = %.3f", ov$q_ks_p), fixed = TRUE)
   expect_match(lmmlab:::.metric_text("q_visit", ar), "visit 5", fixed = TRUE)
 })
 

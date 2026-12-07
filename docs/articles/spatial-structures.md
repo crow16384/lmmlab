@@ -128,6 +128,7 @@ the linear one.
 `#> <lmm_compare> criterion BIC, corridor 2; 2 group(s)`\
 `#> `\
 `#> [g1] gaussian, identity link, REML, engine nlme: 5 fits, 5 ranked`\
+`#>   fitted observations: 84`\
 `#>   *  1 j009  SP_LIN                 nlme     2    283.355      0.00   0.387 corridor`\
 `#>      2 j003  SP_EXP                 nlme     2    283.363      0.01   0.385 corridor`\
 `#>      3 j007  SP_SPH                 nlme     2    284.414      1.06   0.228 corridor`\
@@ -135,6 +136,7 @@ the linear one.
 `#>      5 j001  VC                     nlme     1    345.605     62.25   0.000 `\
 `#> `\
 `#> [g2] gaussian, identity link, REML, engine glmmTMB: 3 fits, 3 ranked`\
+`#>   fitted observations: 84`\
 `#>   *  1 j004  SP_EXP                 glmmTMB   2    283.363      0.00   1.000 corridor`\
 `#>      2 j006  SP_GAU                 glmmTMB   2    315.915     32.55   0.000 `\
 `#>      3 j002  VC                     glmmTMB   1    345.605     62.24   0.000 `\
@@ -271,6 +273,7 @@ the spacing, and `include =` takes the decision out of the default.
 `#> <lmm_compare> criterion BIC, corridor 2; 1 group(s)`\
 `#> `\
 `#> [g1] gaussian, identity link, REML, engine nlme: 2 fits, 2 ranked`\
+`#>   fitted observations: 84`\
 `#>   *  1 j001  AR1                    nlme     2    274.770      0.00   0.987 corridor`\
 `#>      2 j002  SP_EXP                 nlme     2    283.363      8.59   0.013`
 

@@ -28,7 +28,10 @@
   X <- lme4::getME(fit, "X"); beta <- lme4::fixef(fit)
   eta <- stats::predict(fit, re.form = NA, type = "link")
   if (!identical(names(eta), rows)) stop("row alignment failed (lme4 prediction names differ from model frame rows)")
-  if (max(abs(as.numeric(eta) - as.numeric(X %*% beta))) > 1e-6 * max(1, max(abs(eta)))) stop("row alignment failed (predict differs from X beta)")
+  expected <- as.numeric(X %*% beta)
+  offset <- stats::model.offset(fit@frame)
+  if (!is.null(offset)) expected <- expected + offset
+  if (max(abs(as.numeric(eta) - expected)) > 1e-6 * max(1, max(abs(eta)))) stop("row alignment failed (predict differs from X beta plus offset)")
   reasons <- .no_reasons()
   add <- function(level, text) reasons <<- rbind(reasons, data.frame(level = level, text = text, stringsAsFactors = FALSE))
   for (m in fit@optinfo$conv$lme4$messages) add(.classify_text(m), m)   # boundary notes live in this list too

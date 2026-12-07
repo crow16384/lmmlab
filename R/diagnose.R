@@ -71,12 +71,13 @@
 #' residuals (uniform on (0, 1) under a correct model; `quantile`, and `quantile_z` on the normal
 #' scale), the simulated population-level mean (`pred_pop`) and the engine's conditional and Pearson
 #' residuals. `tests` has five rows: `uniformity` (Kolmogorov-Smirnov distance of the quantile
-#' residuals from the uniform distribution), `outliers` (observations beyond every simulated value;
-#' binomial test against the rate expected from the number of simulations), `dispersion` (observed
-#' against simulated sum of squared standardised deviations, two-sided simulation p-value), `zeros`
-#' (observed against simulated number of zeros, count families only) and `conditional_dispersion`
-#' (Pearson chi-square over the residual degrees of freedom, `n` minus fixed minus covariance
-#' parameters, with the random effects at their predictions; count families only). The simulation check
+#' residuals from the uniform distribution), `outliers` (observations beyond every simulated value).
+#' Both upper-tail p-values use whole simulated data sets from the fitted model and leave-one-data-set-out
+#' ranks, preserving within-subject dependence. `dispersion` compares the observed statistic
+#' against simulated sums of squared standardised deviations (two-sided simulation p-value). `zeros`
+#' compares the observed and simulated number of zeros (count families only). `conditional_dispersion` uses
+#' the Pearson chi-square over the residual degrees of freedom, `n` minus fixed minus covariance
+#' parameters, with the random effects at their predictions (count families only). The simulation check
 #' `dispersion` draws new random effects, which already spread the simulated data, and detects
 #' overdispersion weakly; `conditional_dispersion` is sharper. It is one-sided (overdispersion) and
 #' conservative: the predicted random effects absorb part of the variation, so for a correct model the
@@ -135,7 +136,12 @@ lmm_diagnose <- function(fit, study = NULL, influence = c("auto", "yes", "no"), 
   run_inf <- influence == "yes" || (influence == "auto" && !is.null(study) && fit$n_subjects <= max_subjects)
   has_g <- !is.null(fit$spec$ranef)
   g <- if (gauss) NULL else .glmm_diag(fit, nsim, re)
-  res <- if (gauss) .diag_residuals(fit) else g$residuals
+  covariance_note <- if (gauss && fit$engine %in% c("mmrm", "glmmTMB") &&
+                          !is.null(fit$spec$resid) && lmm_cov(fit$spec$resid)$requires == "time_coordinate") {
+    "Per-subject covariance is unavailable for this spatial fit. Use nlme for covariance diagnostics."
+  } else NULL
+  with_cov <- is.null(covariance_note)
+  res <- if (gauss) .diag_residuals(fit, covariance_available = with_cov) else g$residuals
   gv <- fit$spec$roles$group
   if (!is.null(study) && !is.null(gv) && !is.na(gv)) {            # treatment / group column for profile plots
     dd <- study$data_obj$data
@@ -147,7 +153,9 @@ lmm_diagnose <- function(fit, study = NULL, influence = c("auto", "yes", "no"), 
     influence = if (run_inf) .diag_influence(fit, study, max_subjects) else NULL,
     influence_note = if (run_inf) NA_character_ else if (influence == "no") "not requested"
                      else if (is.null(study)) "needs `study`" else "number of subjects above max_subjects")
-  parts <- if (gauss) list(kind = "lmm", cov_compare = .diag_cov_compare(fit), variogram = .diag_variogram(fit), acf = .diag_acf(fit))
+  parts <- if (gauss) list(kind = "lmm", covariance_note = covariance_note,
+                           cov_compare = if (with_cov) .diag_cov_compare(fit),
+                           variogram = if (with_cov) .diag_variogram(fit), acf = if (with_cov) .diag_acf(fit))
            else list(kind = "glmm", tests = g$tests, calibration = g$calibration, binned = g$binned, qbins = g$qbins, sim = g$sim)
   structure(c(parts[1L], common, parts[-1L]), class = "lmm_diagnosis")
 }
@@ -182,10 +190,11 @@ print.lmm_diagnosis <- function(x, ...) {
                   .fmt_eig(pd$model), .fmt_eig(pd$empirical)))
     }
     a <- x$acf
-    if (nrow(a)) cat(sprintf("\nAutocorrelation of decorrelated residuals: lag 1 = %.3f (bound +/- %.3f)%s\n", a$acf[1L], a$bound[1L],
+    if (!is.null(a) && nrow(a)) cat(sprintf("\nAutocorrelation of decorrelated residuals: lag 1 = %.3f (bound +/- %.3f)%s\n", a$acf[1L], a$bound[1L],
                              if (nrow(a) > 1L) sprintf("; largest |acf| over lags = %.3f", max(abs(a$acf), na.rm = TRUE)) else ""))
     r <- x$residuals$cholesky
-    cat(sprintf("Decorrelated residuals: mean %.3f, variance %.3f (1 for a well-fitting covariance model)\n", mean(r), stats::var(r)))
+    if (!is.null(x$covariance_note)) cat(x$covariance_note, "\n")
+    else cat(sprintf("Decorrelated residuals: mean %.3f, variance %.3f (1 for a well-fitting covariance model)\n", mean(r), stats::var(r)))
   }
   cat("\nInfluence of subjects (leave one subject out)\n")
   if (is.null(x$influence)) cat("  not run: ", x$influence_note, "\n", sep = "") else {

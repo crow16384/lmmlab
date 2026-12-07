@@ -22,7 +22,7 @@
   tv <- fit$theta_vcov
   if (any(!is.finite(tv)) || .min_eig(tv) <= 0) add("nonconverged", "Hessian of the covariance parameters is not positive definite")
   spatial <- isTRUE(fit$formula_parts$is_spatial)
-  visit_cov <- if (spatial) NULL else unname(as.matrix(fit$cov))
+  visit_cov <- if (spatial) NULL else as.matrix(fit$cov)
   if (!is.null(visit_cov)) {
     me <- .min_eig(stats::cov2cor(visit_cov))
     if (!is.finite(me) || me < .sing_tol) add("singular", sprintf("fitted visit covariance is singular (min correlation eigenvalue %.2e)", me))
@@ -34,7 +34,8 @@
        converged = conv, reasons = reasons,
        coef = .coef_table(rownames(sm), sm[, "Estimate"], sm[, "Std. Error"], sm[, "df"], sm[, "t value"], sm[, "Pr(>|t|)"]),
        df_method = spec$df_method, optimizer = fit$optimizer,
-       varcomp = list(visit_cov = visit_cov), frame = frame)
+       varcomp = list(visit_cov = visit_cov), frame = frame,
+       time_levels = rownames(visit_cov))
 }
 
 .cov_mmrm <- function(rec, subject) {
@@ -44,7 +45,7 @@
            "lmmlab_not_available")
   }
   fr <- rec$frame[rec$frame$subject == subject, , drop = FALSE]
-  idx <- match(fr$visit, rec$time_levels)
+  idx <- match(fr$visit, .fitted_visit_levels(rec))
   V <- vc[idx, idx, drop = FALSE]
   dimnames(V) <- list(fr$visit, fr$visit)
   list(subject = subject, rows = fr$.row, V = V, R = V, G = NULL, Z = NULL)

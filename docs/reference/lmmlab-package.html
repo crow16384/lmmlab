@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,7 +132,7 @@ compared through a REML likelihood at all. Under the rule above the cost of the 
 model drops out and the criteria rank covariance and random-effect structures on equal footing.</p>
 <p>This is why the printed criteria differ from <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::AIC()</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::BIC()</a></code> applied to the
 raw engine object: the generic counts every free parameter (fixed, variance, correlation) and
-uses <code>n = nobs</code> even for a REML fit. For the CS fit of <code><a href="https://rdrr.io/pkg/mmrm/man/fev_data.html" class="external-link">mmrm::fev_data</a></code> on
+uses <code>n = nobs</code> even for a REML fit. For the CS fit of <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">mmrm::fev_data</a></code> on
 <code>FEV1 ~ ARMCD * AVISIT + FEV1_BL</code>, for example, the two fits agree to the last digit
 (<code>logLik = -1776.239981</code>, identical coefficients, sigma and rho), while <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::AIC</a></code> of the
 <code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls</a></code> object is 3574.48 (k = 11, n = 537) and <code><a href="lmm_fit.html">lmm_fit()</a></code> reports 3556.48 (k = 2, n = 528).

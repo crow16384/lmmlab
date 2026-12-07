@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,6 +66,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.4" id="lmmlab-004">lmmlab 0.0.4<a class="anchor" aria-label="anchor" href="#lmmlab-004"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-4">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-4"></a></h3>
+<ul><li>Model comparison groups now require identical fitted observation IDs. Fits on compressed visit lag grids are flagged and kept out of cross-engine pooling. Covariance extraction uses the visit levels retained by the fitted engine.</li>
+<li>Population-level predictions and residuals account for formula offsets in <code>lme4</code> and <code>glmmTMB</code>.</li>
+<li>GLMM uniformity and outlier tests use whole simulated data sets to calibrate their p-values, preserving within-subject dependence.</li>
+<li>Selection reports groups with no eligible model. Spatial fits retain diagnostics that do not require subject covariance matrices, and visit pairs with no shared subjects are reported with a count of zero.</li>
+<li>Independent Gaussian models in <code>nlme</code> work with a visit factor alone. Standalone code for the selected model retains the optimizer settings used by the fit.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.3" id="lmmlab-003">lmmlab 0.0.3<a class="anchor" aria-label="anchor" href="#lmmlab-003"></a></h2>
 <div class="section level3">

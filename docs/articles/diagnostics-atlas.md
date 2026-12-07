@@ -1850,7 +1850,7 @@ wrong is also seen only in part.
 fitted with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.025 (p = 0.980).
+from the uniform distribution: 0.025 (p = 0.988).
 
 **What you see.** The points follow the diagonal from the lower left
 corner to the upper right, with small wobbles.
@@ -1871,9 +1871,9 @@ as well, because this one can look good when the mean is wrong.
 a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.216 (p below 0.0001). Share of the
-quantile residuals below 0.1: 27%; above 0.9: 14% (10% each under a
-correct model).
+from the uniform distribution: 0.216 (p = 0.004). Share of the quantile
+residuals below 0.1: 27%; above 0.9: 14% (10% each under a correct
+model).
 
 **What you see.** The curve runs below the diagonal at the left, above
 it at the right and is steep in the middle. The bend is stronger at the
@@ -1897,9 +1897,9 @@ draw the plot again. The dispersion check tells how large the excess is.
 with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.221 (p below 0.0001). Share of the
-quantile residuals below 0.1: 30%; above 0.9: 17% (10% each under a
-correct model).
+from the uniform distribution: 0.221 (p = 0.004). Share of the quantile
+residuals below 0.1: 30%; above 0.9: 17% (10% each under a correct
+model).
 
 **What you see.** The same S as for overdispersion, with a strong bend
 at the left: about a third of the points lie in the lowest tenth.
@@ -1923,8 +1923,8 @@ or a hurdle; a negative binomial model may take care of part of it.
 (binomial with 5 trials); fitted with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.095 (p below 0.0001). Share of the
-quantile residuals between 0.4 and 0.6: 27% (20% under a correct model).
+from the uniform distribution: 0.095 (p = 0.004). Share of the quantile
+residuals between 0.4 and 0.6: 27% (20% under a correct model).
 
 **What you see.** The curve runs above the diagonal at the left, below
 it at the right and is flat in the middle. The deviation is smaller than
@@ -1950,7 +1950,7 @@ intervals of the predictions are too wide.
 fitted with a straight line in time.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.086 (p = 0.009). The mean quantile
+from the uniform distribution: 0.086 (p = 0.096). The mean quantile
 residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2); 0.5 under
 a correct model.
 
@@ -1997,7 +1997,7 @@ first and last bars wobble.
 fitted with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.025 (p = 0.980). Share of the quantile
+from the uniform distribution: 0.025 (p = 0.988). Share of the quantile
 residuals below 0.1: 10%; above 0.9: 8% (10% each under a correct
 model).
 

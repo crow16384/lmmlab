@@ -83,21 +83,22 @@ scale), the simulated population-level mean (`pred_pop`) and the
 engine's conditional and Pearson residuals. `tests` has five rows:
 `uniformity` (Kolmogorov-Smirnov distance of the quantile residuals from
 the uniform distribution), `outliers` (observations beyond every
-simulated value; binomial test against the rate expected from the number
-of simulations), `dispersion` (observed against simulated sum of squared
-standardised deviations, two-sided simulation p-value), `zeros`
-(observed against simulated number of zeros, count families only) and
-`conditional_dispersion` (Pearson chi-square over the residual degrees
-of freedom, `n` minus fixed minus covariance parameters, with the random
-effects at their predictions; count families only). The simulation check
-`dispersion` draws new random effects, which already spread the
-simulated data, and detects overdispersion weakly;
-`conditional_dispersion` is sharper. It is one-sided (overdispersion)
-and conservative: the predicted random effects absorb part of the
-variation, so for a correct model the ratio lies below 1 (0.84 on
-average in simulated Poisson counts of 40 subjects with six visits and a
-random intercept), and the lower tail says nothing about
-underdispersion. `calibration` compares the observed mean with the
+simulated value). Both upper-tail p-values use whole simulated data sets
+from the fitted model and leave-one-data-set-out ranks, preserving
+within-subject dependence. `dispersion` compares the observed statistic
+against simulated sums of squared standardised deviations (two-sided
+simulation p-value). `zeros` compares the observed and simulated number
+of zeros (count families only). `conditional_dispersion` uses the
+Pearson chi-square over the residual degrees of freedom, `n` minus fixed
+minus covariance parameters, with the random effects at their
+predictions (count families only). The simulation check `dispersion`
+draws new random effects, which already spread the simulated data, and
+detects overdispersion weakly; `conditional_dispersion` is sharper. It
+is one-sided (overdispersion) and conservative: the predicted random
+effects absorb part of the variation, so for a correct model the ratio
+lies below 1 (0.84 on average in simulated Poisson counts of 40 subjects
+with six visits and a random intercept), and the lower tail says nothing
+about underdispersion. `calibration` compares the observed mean with the
 simulated mean in ten equal-count bins; `binned` holds binned residuals
 with 2-standard-error bounds (binomial); `qbins` holds quartiles of the
 quantile residuals by predicted-mean bin. `missing`, `boundary`, `ranef`

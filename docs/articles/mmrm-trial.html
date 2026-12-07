@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,11 +112,11 @@ the engines that can fit it, and checks the choice.</p>
 <div class="section level2">
 <h2 id="the-data-and-the-roles">The data and the roles<a class="anchor" aria-label="anchor" href="#the-data-and-the-roles"></a>
 </h2>
-<p><code><a href="https://rdrr.io/pkg/mmrm/man/fev_data.html" class="external-link">mmrm::fev_data</a></code> has 200 subjects, four visits, a
+<p><code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">mmrm::fev_data</a></code> has 200 subjects, four visits, a
 treatment arm, the baseline value and the response <code>FEV1</code>,
 with a third of the visits missing.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_propose_roles.html">lmm_propose_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_data.html">lmm_data</a></span><span class="op">(</span><span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/mmrm/man/fev_data.html" class="external-link">fev_data</a></span>, name <span class="op">=</span> <span class="st">"fev_data"</span><span class="op">)</span><span class="op">)</span>, response <span class="op">=</span> <span class="st">"FEV1"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_propose_roles.html">lmm_propose_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_data.html">lmm_data</a></span><span class="op">(</span><span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">fev_data</a></span>, name <span class="op">=</span> <span class="st">"fev_data"</span><span class="op">)</span><span class="op">)</span>, response <span class="op">=</span> <span class="st">"FEV1"</span><span class="op">)</span></span>
 <span><span class="va">study</span><span class="op">$</span><span class="va">profile</span><span class="op">$</span><span class="va">n_subjects</span></span>
 <span><span class="co">#&gt; [1] 200</span></span>
 <span><span class="va">study</span><span class="op">$</span><span class="va">profile</span><span class="op">$</span><span class="va">subject_classes</span></span>
@@ -430,10 +430,14 @@ section of <code><a href="../reference/lmmlab-package.html">?lmmlab</a></code>.<
 <span><span class="co">#&gt; 1    g1 gaussian identity       REML    1    nlme</span></span>
 <span><span class="co">#&gt; 2    g2 gaussian identity       REML    1 glmmTMB</span></span>
 <span><span class="co">#&gt; 3    g3 gaussian identity       REML    1    mmrm</span></span>
-<span><span class="co">#&gt;                        mean_model n_fits n_ranked best</span></span>
-<span><span class="co">#&gt; 1 FEV1 ~ ARMCD * AVISIT + FEV1_BL     12       10 j011</span></span>
-<span><span class="co">#&gt; 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL     11       10 j012</span></span>
-<span><span class="co">#&gt; 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL     11       10 j010</span></span>
+<span><span class="co">#&gt;                        mean_model nobs compressed_visit_grid n_fits n_ranked</span></span>
+<span><span class="co">#&gt; 1 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     12       10</span></span>
+<span><span class="co">#&gt; 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10</span></span>
+<span><span class="co">#&gt; 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10</span></span>
+<span><span class="co">#&gt;   best</span></span>
+<span><span class="co">#&gt; 1 j011</span></span>
+<span><span class="co">#&gt; 2 j012</span></span>
+<span><span class="co">#&gt; 3 j010</span></span>
 <span><span class="va">best</span> <span class="op">&lt;-</span> <span class="va">cmp</span><span class="op">$</span><span class="va">table</span><span class="op">[</span><span class="va">cmp</span><span class="op">$</span><span class="va">table</span><span class="op">$</span><span class="va">recommended</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"job"</span>, <span class="st">"structure"</span>, <span class="st">"engine"</span>, <span class="st">"BIC"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">best</span></span>
 <span><span class="co">#&gt;    group  job structure  engine      BIC</span></span>

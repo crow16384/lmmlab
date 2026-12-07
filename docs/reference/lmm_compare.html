@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -121,9 +121,10 @@ weights and a recommendation, and the likelihood-ratio tests between nested cand
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Fits are comparable when they share the family, link, estimation method, quadrature, mean model
-(fixed part and time term) and the engine. Information criteria are never compared across
+(fixed part and time term), the same observation IDs and the engine. Information criteria are never compared across
 engines unless <code>pool_engines = TRUE</code>, which is allowed for Gaussian models only (their
-likelihoods were verified to agree between engines); every other group stays within one engine.</p>
+likelihoods were verified to agree between engines). Models fitted on a compressed visit lag
+grid are kept within their engine; every non-Gaussian group also stays within one engine.</p>
 <p>Only fits with status <code>ok</code> or <code>warning</code> and finite criteria are ranked. <code>nonconverged</code>,
 <code>singular</code> and <code>error</code> fits are listed with the reason; <code>force</code> puts a fit with finite criteria
 back. A fit that duplicates an earlier candidate (equal likelihood, fixed effects and

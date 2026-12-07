@@ -515,15 +515,16 @@
     })
     output$sel_out <- shiny::renderUI({
       if (!have("sel")) return(.alert("The chosen model appears here.", "secondary"))
+      if (!length(st()$sel$fit)) return(shiny::tags$pre(class = "lmm-code", .printed(st()$sel)))
       f <- st()$sel$fit[[1L]]
       shiny::tagList(shiny::tags$pre(class = "lmm-code", .printed(st()$sel)),
                      shiny::tags$p(class = "small text-muted", "Standalone code of the chosen model:"),
-                     shiny::tags$pre(class = "lmm-code", paste(lmm_code(f$spec, f$engine), collapse = "\n")))
+                     shiny::tags$pre(class = "lmm-code", paste(f$code, collapse = "\n")))
     })
 
     # 7 Diagnose -------------------------------------------------------------------------------
     output$diagnose_gate <- shiny::renderUI({
-      if (!have("sel")) return(.alert("Choose a model first.", "secondary"))
+      if (!length(st()$sel$fit)) return(.alert("Choose an eligible model first.", "secondary"))
       gr <- names(st()$sel$fit); f <- st()$sel$fit[[1L]]
       # same group labels as the selection panel ("g1: mean [engine]")
       cg <- st()$cmp$groups; glab <- stats::setNames(gr, ifelse(gr %in% cg$group,
