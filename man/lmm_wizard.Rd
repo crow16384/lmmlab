@@ -12,7 +12,8 @@ lmm_wizard(
   start = NULL,
   stop_after = NULL,
   show_plots = interactive(),
-  out = NULL
+  out = NULL,
+  advanced_times = FALSE
 )
 }
 \arguments{
@@ -32,6 +33,9 @@ first step whose action is not in its journal.}
 \item{show_plots}{Draw the plots chosen in the diagnostics (default: in interactive sessions).}
 
 \item{out}{Function that receives lines of text to display (default: \code{cli::cat_line}).}
+
+\item{advanced_times}{Ask for separate random slope time, spatial correlation time,
+and residual variance groups in the covariance structures step.}
 }
 \value{
 The \code{lmm_session}, invisibly.

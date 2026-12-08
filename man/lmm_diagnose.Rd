@@ -33,12 +33,17 @@ needs a lme4 fit: glmmTMB's \code{simulate()} cannot condition on the estimated 
 An \code{lmm_diagnosis}.
 }
 \description{
-Collects the numeric diagnostics that the printed report and the plots are built from. The
-object is deterministic: refits for the influence analysis run in sorted subject order with the
-same engine and settings, simulations use a seed derived from the specification hash, and
-nothing else is random.
+Collects the numeric diagnostics that the printed report and the plots are built from.
+For mixed Gaussian nlme models, \code{gr} reports local covariance sensitivity and
+per-subject checks of positive definiteness of R and V and the identity
+\verb{V = Z G Z' + R}. The joint rank and shared directions summarize local
+separation of covariance parameters, without testing global identifiability.
 }
 \details{
+The object is deterministic: refits for the influence analysis run in sorted subject order with the
+same engine and settings, simulations use a seed derived from the specification hash, and
+nothing else is random.
+
 \strong{Gaussian models} (\code{kind = "lmm"}): \code{residuals} (marginal, conditional, Pearson and
 decorrelated (Cholesky) residuals next to the observation key); \code{missing} (observations by visit
 or time point); \code{boundary} (variance components and boundary flags); \code{cov_compare} (model-implied

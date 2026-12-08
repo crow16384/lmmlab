@@ -22,6 +22,11 @@
 #'
 #' @param study An `lmm_study`.
 #' @param ... Further arguments of [lmm_spec()] (not `design`, `resid`, `ranef`).
+#'   A named character vector in `correlation_time` maps spatial residual IDs to
+#'   numeric columns (for example `c(SP_EXP = "ADY")`). Unlisted candidates
+#'   use the regular defaults. An unnamed argument follows [lmm_spec()] and
+#'   applies to every candidate. Use a common analysis cohort for comparisons
+#'   when the mapped time columns have missing values.
 #' @param space Which designs to build: any of `"marginal"` (residual structures), `"ranef"`
 #'   (random-effect structures), `"mixed"` (both). Default: `c("marginal", "ranef")` for Gaussian
 #'   responses, `"ranef"` otherwise.
@@ -45,8 +50,24 @@ lmm_candidates <- function(study, ..., space = NULL, resid = NULL, ranef = NULL,
   if (any(c("design", "resid", "ranef") %in% names(dots))) {
     .abort("`design`, `resid` and `ranef` are chosen by the grid; use `space`, `resid` and `ranef` of lmm_candidates().", "lmmlab_bad_arg")
   }
-  mk <- function(...) do.call(lmm_spec, c(list(study), dots, list(...)))
-  base <- mk()
+  time_map <- dots$correlation_time
+  if (!is.null(names(time_map))) {
+    cl <- lmm_cov_list()
+    spatial <- cl$id[cl$requires == "time_coordinate"]
+    if (!is.character(time_map) || anyNA(names(time_map)) ||
+        anyDuplicated(names(time_map)) || !all(names(time_map) %in% spatial)) {
+      .abort("A correlation_time map must be a character vector named by unique spatial residual IDs.",
+             "lmmlab_bad_arg")
+    }
+    for (column in time_map) {
+      .check_time_column(column, study$data_obj$data, "correlation_time")
+    }
+    dots$correlation_time <- NULL
+  } else time_map <- NULL
+  # The default design used to infer family and estimation need not have the requested G/R components.
+  common <- dots
+  common[c("random_time", "correlation_time", "variance_by")] <- NULL
+  base <- do.call(lmm_spec, c(list(study), common))
   gauss <- base$family == "gaussian"
   if (is.null(space)) space <- if (gauss) c("marginal", "ranef") else "ranef"
   if (!all(space %in% c("marginal", "ranef", "mixed"))) .abort("`space` must be from marginal, ranef, mixed.", "lmmlab_bad_arg")
@@ -75,7 +96,8 @@ lmm_candidates <- function(study, ..., space = NULL, resid = NULL, ranef = NULL,
     args <- list(design = cell$design)
     if (!is.na(cell$resid)) args$resid <- cell$resid
     if (!is.na(cell$ranef)) args$ranef <- cell$ranef
-    sp <- tryCatch(do.call(mk, args), error = function(e) e)
+    if (cell$resid %in% names(time_map)) args$correlation_time <- unname(time_map[[cell$resid]])
+    sp <- tryCatch(do.call(lmm_spec, c(list(study), dots, args)), error = function(e) e)
     ids <- stats::na.omit(c(cell$resid, cell$ranef))
     if (inherits(sp, "error")) { reason <- conditionMessage(sp); sp <- NULL }
     else if (any(ids %in% names(exclude))) {

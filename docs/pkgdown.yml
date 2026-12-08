@@ -3,6 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   app: app.html
+  component-times: component-times.html
   diagnostics-atlas-ru: diagnostics-atlas-ru.html
   diagnostics-atlas: diagnostics-atlas.html
   lmmlab: lmmlab.html
@@ -10,4 +11,4 @@ articles:
   random-slopes: random-slopes.html
   spatial-structures-ru: spatial-structures-ru.html
   spatial-structures: spatial-structures.html
-last_built: 2026-12-07T23:23Z
+last_built: 2026-12-08T16:52Z

@@ -164,7 +164,8 @@ lmm_ranef <- function(fit) {
   for (s in names(mats)) {
     ix <- which(fr$subject == s); V <- mats[[s]]$V
     if (length(ix) < 2L || is.null(V)) next
-    tt <- fr$time[ix]; rr <- r[ix]
+    tt <- if (is.null(fr$correlation_time)) fr$time[ix] else fr$correlation_time[ix]
+    rr <- r[ix]
     for (a in 1:(length(ix) - 1L)) for (b in (a + 1L):length(ix)) {
       lag <- c(lag, abs(tt[a] - tt[b])); emp <- c(emp, 0.5 * (rr[a] - rr[b])^2)
       mod <- c(mod, 0.5 * (V[a, a] + V[b, b] - 2 * V[a, b]))

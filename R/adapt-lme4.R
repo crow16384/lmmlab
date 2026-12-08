@@ -13,8 +13,12 @@
 }
 
 .Z_for <- function(spec, fr) {
-  if (identical(spec$ranef, "RI")) matrix(1, nrow(fr), 1L, dimnames = list(NULL, "(Intercept)"))
-  else cbind(`(Intercept)` = 1, time = fr$time)
+  if (identical(spec$ranef, "RI")) {
+    return(matrix(1, nrow(fr), 1L, dimnames = list(NULL, "(Intercept)")))
+  }
+  z <- cbind(`(Intercept)` = 1, time = if (is.null(fr$random_time)) fr$time else fr$random_time)
+  if (!is.null(spec$time$random_var)) colnames(z)[2L] <- spec$time$random_var
+  z
 }
 
 .family_has_disp <- function(family) {

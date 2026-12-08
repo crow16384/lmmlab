@@ -17,7 +17,10 @@ lmm_spec(
   estimation = NULL,
   df_method = NULL,
   link = NULL,
-  nagq = 1L
+  nagq = 1L,
+  random_time = NULL,
+  correlation_time = NULL,
+  variance_by = NULL
 )
 }
 \arguments{
@@ -51,6 +54,23 @@ one-sided; no random-effect terms).}
 \item{link}{Link function; default per family, see \code{\link[=lmm_family_list]{lmm_family_list()}}.}
 
 \item{nagq}{Adaptive Gauss-Hermite points for lme4 GLMM with a single random intercept.}
+
+\item{random_time}{Optional numeric column for the random slope (defaults to the
+continuous time role). Requires a random slope structure.}
+
+\item{correlation_time}{Optional numeric column for a spatial residual correlation
+structure (defaults to the continuous time role).}
+
+\item{variance_by}{Optional factor, character, or logical column for separate residual
+standard deviations in Gaussian nlme models. Use it with a homogeneous residual
+structure supported by nlme, such as \code{"VC"} or \code{"SP_EXP"}.
+
+With \code{time = "cat"}, a visit factor can define the mean while \code{random_time}
+defines the slope and \code{correlation_time} defines distances in the residual
+correlation. \code{variance_by} changes the residual scale, not the correlation
+coordinate. For a fitted model, the marginal covariance is \verb{Z G Z' + R},
+where \code{Z} uses the random slope time and \verb{R = D C D} combines the within-subject
+correlation matrix \code{C} and the grouped residual standard deviations in \code{D}.}
 }
 \value{
 An \code{lmm_spec}.

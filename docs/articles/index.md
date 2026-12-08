@@ -16,3 +16,5 @@
   covariance](spatial-structures.md):
 - [Непрерывное время, неравные интервалы и пространственная
   ковариация](spatial-structures-ru.md):
+- [Visit means, random slope time, and residual
+  time](component-times.md):

@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><a class="dropdown-item" href="../articles/mmrm-trial.html">A clinical-trial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/random-slopes.html">Random intercepts and slopes, and a count model</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures.html">Continuous time and spatial covariance</a></li>
+    <li><a class="dropdown-item" href="../articles/component-times.html">Separate time variables in one model</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures-ru.html">Пространственные структуры (RU)</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -102,7 +103,8 @@ of answers in order (<code><a href="lmm_prompt_script.html">lmm_prompt_script()<
 <span>  start <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  stop_after <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_plots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  out <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  out <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  advanced_times <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -142,6 +144,11 @@ first step whose action is not in its journal.</p></dd>
 <dt id="arg-out">out<a class="anchor" aria-label="anchor" href="#arg-out"></a></dt>
 <dd><p>Function that receives lines of text to display (default: <code><a href="https://cli.r-lib.org/reference/cat_line.html" class="external-link">cli::cat_line</a></code>).</p></dd>
 
+
+<dt id="arg-advanced-times">advanced_times<a class="anchor" aria-label="anchor" href="#arg-advanced-times"></a></dt>
+<dd><p>Ask for separate random slope time, spatial correlation time,
+and residual variance groups in the covariance structures step.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -178,18 +185,18 @@ first step whose action is not in its journal.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9   9   diagnose</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 10      plots</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11 11     export</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                    args</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                     name = "Loblolly"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              response = "height", subject = "Seed", time_cont = "age"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                   family = "gaussian"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                               space = c("marginal", "ranef"), resid = c("VC", "SP_EXP"), ranef = "RI"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                                      engines = "nlme"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                     criterion = "BIC"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                                      influence = "no"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                                                                     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpOjWP9C/lmmlabc9d538106f9", what = c("script", "tables")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                     args</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                      name = "Loblolly"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                               response = "height", subject = "Seed", time_cont = "age"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                    family = "gaussian"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                space = c("marginal", "ranef"), resid = c("VC", "SP_EXP"), ranef = "RI"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                                       engines = "nlme"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                      criterion = "BIC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                                       influence = "no"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                                                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpLm0ueY/lmmlab35992b4c5f70", what = c("script", "tables")</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "analysis.R"                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2] "tables/candidates.csv"                   </span>

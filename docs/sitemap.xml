@@ -2,6 +2,7 @@
 <url><loc>/404.html</loc></url>
 <url><loc>/LICENSE-text.html</loc></url>
 <url><loc>/articles/app.html</loc></url>
+<url><loc>/articles/component-times.html</loc></url>
 <url><loc>/articles/diagnostics-atlas-ru.html</loc></url>
 <url><loc>/articles/diagnostics-atlas.html</loc></url>
 <url><loc>/articles/index.html</loc></url>
@@ -48,6 +49,7 @@
 <url><loc>/reference/lmm_session.html</loc></url>
 <url><loc>/reference/lmm_spec.html</loc></url>
 <url><loc>/reference/lmm_spec_engines.html</loc></url>
+<url><loc>/reference/lmm_time_deviation.html</loc></url>
 <url><loc>/reference/lmm_vcov.html</loc></url>
 <url><loc>/reference/lmm_wizard.html</loc></url>
 <url><loc>/reference/lmmlab-package.html</loc></url>

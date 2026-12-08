@@ -160,6 +160,22 @@
     why <- vapply(ex, function(id) .ask(ctx, .Q(paste0("structures.reason.", id), paste0("Why is ", id, " excluded?"), "text", default = .dflt(prev$exclude[id], NULL))), "")
     a$exclude <- stats::setNames(unname(why), ex)
   }
+  overrides <- c("random_time", "correlation_time", "variance_by")
+  if (ctx$advanced_times) {
+    cols <- .time_component_columns(.st(ctx)$study$data_obj$data)
+    prompts <- c(random_time = "Column for the random slope time?",
+                 correlation_time = "Column for spatial correlation time?",
+                 variance_by = "Group residual variances by which column? (nlme only)")
+    for (arg in if (gauss) overrides else "random_time") {
+      choices <- c("", cols[[arg]])
+      value <- .ask(ctx, .Q(paste0("structures.", arg), prompts[[arg]], "choice", choices,
+                            c("(use default)", cols[[arg]]),
+                            default = if (isTRUE(prev[[arg]] %in% choices)) prev[[arg]] else ""))
+      if (nzchar(value)) a[[arg]] <- value
+    }
+  } else {
+    a <- c(a, Filter(Negate(is.null), prev[overrides]))
+  }
   if (!is.null(prev$include)) a$include <- prev$include
   do.call(.apply, c(list(ctx, "structures"), a))
   tb <- .st(ctx)$cands$table
@@ -303,6 +319,8 @@
 #' @param stop_after Step after which the wizard returns.
 #' @param show_plots Draw the plots chosen in the diagnostics (default: in interactive sessions).
 #' @param out Function that receives lines of text to display (default: `cli::cat_line`).
+#' @param advanced_times Ask for separate random slope time, spatial correlation time,
+#'   and residual variance groups in the covariance structures step.
 #' @return The `lmm_session`, invisibly.
 #' @examples
 #' \donttest{
@@ -320,7 +338,8 @@
 #' }
 #' @export
 lmm_wizard <- function(data = NULL, name = NULL, prompt = lmm_prompt_console(), session = NULL, start = NULL,
-                       stop_after = NULL, show_plots = interactive(), out = NULL) {
+                       stop_after = NULL, show_plots = interactive(), out = NULL,
+                       advanced_times = FALSE) {
   if (is.null(name) && !is.null(data)) name <- paste(deparse(substitute(data), nlines = 1L), collapse = "")
   if (is.null(session)) {
     if (is.null(data)) .abort("Give `data` or a `session`.", "lmmlab_bad_arg")
@@ -337,6 +356,7 @@ lmm_wizard <- function(data = NULL, name = NULL, prompt = lmm_prompt_console(), 
     }
   }
   ctx <- new.env(parent = emptyenv())
+  ctx$advanced_times <- isTRUE(advanced_times)
   ctx$prompt <- prompt; ctx$s <- session; ctx$events0 <- session$events; ctx$show_plots <- show_plots; ctx$log <- list(); ctx$step <- start
   ctx$out <- if (is.null(out)) function(x) cli::cat_line(x) else out
   step <- start; stuck <- 0L; guard <- 0L

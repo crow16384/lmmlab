@@ -332,7 +332,7 @@ results of the later steps.
 `#> 11 11     export`\
 [`head`](https://rdrr.io/r/utils/head.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``session``)``, ``22``)`\
 `#>  [1] "# lmmlab analysis script. Data: fev_data (hash 399b62e8)."                                   `\
-`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.4, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
+`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.5, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
 `` #>  [3] "# `data` must be that data frame."                                                            ``\
 `#>  [4] "library(lmmlab)"                                                                             `\
 `#>  [5] ""                                                                                            `\

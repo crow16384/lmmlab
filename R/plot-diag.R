@@ -97,7 +97,9 @@ theme_lmmlab <- function(base_size = 11) {
     ggplot2::expand_limits(y = 0) +
     ggplot2::labs(title = "Semivariogram of the marginal residuals",
                   subtitle = .wrap("Half the mean squared difference of two residuals of one subject; model value over the same pairs"),
-                  x = "Time lag", y = "Semivariance", caption = .cap(d)) +
+                  x = if (is.null(d$fit$spec$time$correlation_var)) "Time lag"
+                      else paste("Time lag in", d$fit$spec$time$correlation_var),
+                  y = "Semivariance", caption = .cap(d)) +
     theme_lmmlab()
 }
 

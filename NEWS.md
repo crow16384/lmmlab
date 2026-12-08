@@ -1,3 +1,13 @@
+# lmmlab 0.0.5
+
+## New features
+
+* `lmm_spec()` accepts separate time columns for random slopes and spatial residual correlation. Gaussian `nlme` models can also estimate separate residual standard deviations by visit or another grouping column.
+* Mixed Gaussian `nlme` diagnostics report how independently G and R parameters affect the marginal covariance on the observed schedules. They also check the residual and marginal covariance matrices by subject. Both reports are available in the session table export.
+* Shiny and the console wizard expose the model component options and record them in the analysis journal.
+* `lmm_time_deviation()` calculates actual minus planned visit time and summarizes within-visit variation. Candidate-specific time mappings support comparing discrete and spatial residual structures on the same observations.
+* The component-times vignette shows visit-specific means, random slopes, adjustments for early or late visits, and discrete versus continuous residual correlation.
+
 # lmmlab 0.0.4
 
 ## Fixes

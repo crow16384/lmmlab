@@ -48,8 +48,13 @@
 
 #' Diagnostics of a fitted model
 #'
-#' Collects the numeric diagnostics that the printed report and the plots are built from. The
-#' object is deterministic: refits for the influence analysis run in sorted subject order with the
+#' Collects the numeric diagnostics that the printed report and the plots are built from.
+#' For mixed Gaussian nlme models, `gr` reports local covariance sensitivity and
+#' per-subject checks of positive definiteness of R and V and the identity
+#' `V = Z G Z' + R`. The joint rank and shared directions summarize local
+#' separation of covariance parameters, without testing global identifiability.
+#'
+#' The object is deterministic: refits for the influence analysis run in sorted subject order with the
 #' same engine and settings, simulations use a seed derived from the specification hash, and
 #' nothing else is random.
 #'
@@ -157,6 +162,8 @@ lmm_diagnose <- function(fit, study = NULL, influence = c("auto", "yes", "no"), 
                            cov_compare = if (with_cov) .diag_cov_compare(fit),
                            variogram = if (with_cov) .diag_variogram(fit), acf = if (with_cov) .diag_acf(fit))
            else list(kind = "glmm", tests = g$tests, calibration = g$calibration, binned = g$binned, qbins = g$qbins, sim = g$sim)
+  gr <- if (gauss && with_cov) .diag_gr(fit)
+  if (!is.null(gr)) parts$gr <- gr
   structure(c(parts[1L], common, parts[-1L]), class = "lmm_diagnosis")
 }
 
@@ -173,6 +180,16 @@ print.lmm_diagnosis <- function(x, ...) {
   b <- x$boundary
   cat(sprintf("  %-46s %10.4f %s\n", b$component, b$estimate, ifelse(is.na(b$note), "", paste0(" <- ", b$note))), sep = "")
   m <- x$missing
+  if (!is.null(x$gr)) {
+    g <- x$gr$sensitivity
+    cat("\nG/R covariance sensitivity (local to this fit)\n")
+    if (g$status == "unavailable") cat("  unavailable: ", g$detail, "\n", sep = "")
+    else cat(sprintf("  %s; joint rank %d of %d, shared directions %d, relative smallest singular value %.3g\n",
+                     g$status, g$joint_rank, g$parameters_g + g$parameters_r,
+                     g$shared_directions, g$relative_smallest_sv))
+    cat(sprintf("  covariance checks passed for %d of %d subjects\n",
+                sum(x$gr$subjects$valid), nrow(x$gr$subjects)))
+  }
   cat("\nObservations by visit / time point\n")
   cat(sprintf("  %-8s %6d obs  %4d subjects (%.0f%%)\n", m$by_point$point, m$by_point$n_obs, m$by_point$n_subjects, m$by_point$pct_of_subjects), sep = "")
   if (!is.na(m$rows_dropped)) cat(sprintf("  rows in the data %d, used %d, dropped %d (missing values in the model variables)\n", m$rows_in_data, m$rows_used, m$rows_dropped))

@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><a class="dropdown-item" href="../articles/mmrm-trial.html">A clinical-trial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/random-slopes.html">Random intercepts and slopes, and a count model</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures.html">Continuous time and spatial covariance</a></li>
+    <li><a class="dropdown-item" href="../articles/component-times.html">Separate time variables in one model</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures-ru.html">Пространственные структуры (RU)</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -89,7 +90,10 @@ is guessed silently: every default that was applied is recorded in <code>$defaul
 <span>  estimation <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df_method <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  link <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  nagq <span class="op">=</span> <span class="fl">1L</span></span>
+<span>  nagq <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  random_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  correlation_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  variance_by <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -152,6 +156,28 @@ one-sided; no random-effect terms).</p></dd>
 
 <dt id="arg-nagq">nagq<a class="anchor" aria-label="anchor" href="#arg-nagq"></a></dt>
 <dd><p>Adaptive Gauss-Hermite points for lme4 GLMM with a single random intercept.</p></dd>
+
+
+<dt id="arg-random-time">random_time<a class="anchor" aria-label="anchor" href="#arg-random-time"></a></dt>
+<dd><p>Optional numeric column for the random slope (defaults to the
+continuous time role). Requires a random slope structure.</p></dd>
+
+
+<dt id="arg-correlation-time">correlation_time<a class="anchor" aria-label="anchor" href="#arg-correlation-time"></a></dt>
+<dd><p>Optional numeric column for a spatial residual correlation
+structure (defaults to the continuous time role).</p></dd>
+
+
+<dt id="arg-variance-by">variance_by<a class="anchor" aria-label="anchor" href="#arg-variance-by"></a></dt>
+<dd><p>Optional factor, character, or logical column for separate residual
+standard deviations in Gaussian nlme models. Use it with a homogeneous residual
+structure supported by nlme, such as <code>"VC"</code> or <code>"SP_EXP"</code>.</p>
+<p>With <code>time = "cat"</code>, a visit factor can define the mean while <code>random_time</code>
+defines the slope and <code>correlation_time</code> defines distances in the residual
+correlation. <code>variance_by</code> changes the residual scale, not the correlation
+coordinate. For a fitted model, the marginal covariance is <code>Z G Z' + R</code>,
+where <code>Z</code> uses the random slope time and <code>R = D C D</code> combines the within-subject
+correlation matrix <code>C</code> and the grouped residual standard deviations in <code>D</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

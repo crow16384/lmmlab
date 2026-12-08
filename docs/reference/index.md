@@ -25,6 +25,8 @@ The Shiny application and its RStudio addins.
   errors?
 - [`lmm_response_type()`](lmm_response_type.md) : Classify a response
   vector and propose model families
+- [`lmm_time_deviation()`](lmm_time_deviation.md) : Prepare the
+  difference between actual and planned visit time
 
 ## Specification
 

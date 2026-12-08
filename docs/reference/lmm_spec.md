@@ -20,7 +20,10 @@ lmm_spec(
   estimation = NULL,
   df_method = NULL,
   link = NULL,
-  nagq = 1L
+  nagq = 1L,
+  random_time = NULL,
+  correlation_time = NULL,
+  variance_by = NULL
 )
 ```
 
@@ -92,6 +95,30 @@ lmm_spec(
 
   Adaptive Gauss-Hermite points for lme4 GLMM with a single random
   intercept.
+
+- random_time:
+
+  Optional numeric column for the random slope (defaults to the
+  continuous time role). Requires a random slope structure.
+
+- correlation_time:
+
+  Optional numeric column for a spatial residual correlation structure
+  (defaults to the continuous time role).
+
+- variance_by:
+
+  Optional factor, character, or logical column for separate residual
+  standard deviations in Gaussian nlme models. Use it with a homogeneous
+  residual structure supported by nlme, such as `"VC"` or `"SP_EXP"`.
+
+  With `time = "cat"`, a visit factor can define the mean while
+  `random_time` defines the slope and `correlation_time` defines
+  distances in the residual correlation. `variance_by` changes the
+  residual scale, not the correlation coordinate. For a fitted model,
+  the marginal covariance is `Z G Z' + R`, where `Z` uses the random
+  slope time and `R = D C D` combines the within-subject correlation
+  matrix `C` and the grouped residual standard deviations in `D`.
 
 ## Value
 

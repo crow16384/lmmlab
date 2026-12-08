@@ -30,7 +30,7 @@
   if (is_lme) {
     G <- .plain_matrix(nlme::getVarCov(fit, type = "random.effects"))
     if (is.null(rownames(G))) {                       # name the terms like the other engines do
-      nm <- if (identical(spec$ranef, "RI")) "(Intercept)" else c("(Intercept)", spec$time$cont_var)
+      nm <- if (identical(spec$ranef, "RI")) "(Intercept)" else c("(Intercept)", .random_time_var(spec))
       dimnames(G) <- list(nm, nm)
     }
     rel <- G / fit$sigma^2
@@ -66,8 +66,7 @@
     V <- .plain_matrix(nlme::getVarCov(fit, individuals = subject, type = "marginal"))
     R <- .plain_matrix(nlme::getVarCov(fit, individuals = subject, type = "conditional"))
     G <- .plain_matrix(nlme::getVarCov(fit, type = "random.effects"))
-    Z <- if (identical(spec$ranef, "RI")) matrix(1, nrow(fr), 1L, dimnames = list(NULL, "(Intercept)"))
-         else cbind(`(Intercept)` = 1, time = fr$time)
+    Z <- .Z_for(spec, fr)
     dimnames(G) <- list(colnames(Z), colnames(Z))
     dimnames(V) <- dimnames(R) <- list(lab, lab)
     return(list(subject = subject, rows = fr$.row, V = V, R = R, G = G, Z = Z))

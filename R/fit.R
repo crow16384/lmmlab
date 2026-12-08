@@ -35,12 +35,14 @@
     BIC = -2 * ll + k * log(n))
 }
 
-.expected_npar_cov <- function(spec) {
+.expected_npar_cov <- function(spec, frame = NULL) {
   p <- length(spec$time$levels)
   r <- if (!is.null(spec$resid)) lmm_cov_npar(spec$resid, p) else NA_integer_
   gt <- .ranef_tbl()
   g <- if (!is.null(spec$ranef)) as.integer(gt$npar[match(spec$ranef, gt$id)]) else 0L
-  as.integer(switch(spec$design, marginal = r, ranef = g + as.integer(.family_has_disp(spec$family)), mixed = g + r))
+  extra <- if (is.null(spec$time$variance_by)) 0L else length(unique(frame$variance_group)) - 1L
+  as.integer(switch(spec$design, marginal = r + extra,
+                    ranef = g + as.integer(.family_has_disp(spec$family)), mixed = g + r + extra))
 }
 
 # Rows of the prepared data that the engine can use (complete model variables).
@@ -49,16 +51,47 @@
   vars <- c(vars, spec$roles$subject)
   if (!is.null(spec$resid)) {
     rq <- lmm_cov(spec$resid)$requires
-    vars <- c(vars, if (rq == "visit_index") spec$time$vis_var else if (rq == "time_coordinate") spec$time$cont_var)
+    vars <- c(vars, if (rq == "visit_index") spec$time$vis_var else if (rq == "time_coordinate") .correlation_time_var(spec))
   }
+  if (!is.null(spec$ranef) && spec$ranef != "RI") vars <- c(vars, .random_time_var(spec))
+  vars <- c(vars, spec$time$variance_by)
   vars <- unique(vars[vars %in% names(data)])
-  rownames(data)[stats::complete.cases(data[, vars, drop = FALSE])]
+  keep <- stats::complete.cases(data[, vars, drop = FALSE])
+  if (.has_time_overrides(spec) && any(keep)) {
+    mf <- stats::model.frame(stats::as.formula(spec$fixed$formula), data[keep, , drop = FALSE],
+                             na.action = stats::na.pass)
+    keep[keep] <- stats::complete.cases(mf)
+  }
+  rownames(data)[keep]
+}
+
+.validate_time_fit <- function(data, spec) {
+  d <- data[.used_rows(data, spec), , drop = FALSE]
+  if (!nrow(d)) stop("No complete observations for the model.")
+  X <- stats::model.matrix(stats::as.formula(spec$fixed$formula), droplevels(d))
+  if (qr(X)$rank < ncol(X)) stop("Fixed-effects design matrix is rank deficient on the fitted rows.")
+  subject <- d[[spec$roles$subject]]
+  if (!is.null(spec$ranef) && spec$ranef != "RI") {
+    slopes <- split(d[[.random_time_var(spec)]], subject, drop = TRUE)
+    if (!any(vapply(slopes, function(x) length(unique(x)) > 1L, logical(1)))) {
+      stop("Random slope time has no within-subject variation on the fitted rows.")
+    }
+  }
+  if (!is.null(spec$resid) && lmm_cov(spec$resid)$requires == "time_coordinate") {
+    coordinate <- d[[.correlation_time_var(spec)]]
+    if (anyDuplicated(data.frame(subject, coordinate))) {
+      stop("Spatial correlation time has duplicate coordinates within a subject on the fitted rows.")
+    }
+  }
+  if (!is.null(spec$time$variance_by) && length(unique(d[[spec$time$variance_by]])) < 2L) {
+    stop("Residual variance grouping needs at least two observed levels on the fitted rows.")
+  }
 }
 
 .build_frame <- function(data, rows, spec, fitted) {
   d <- data[rows, , drop = FALSE]
   tm <- spec$time
-  data.frame(
+  out <- data.frame(
     .row = rows,
     subject = as.character(d[[spec$roles$subject]]),
     visit = if (!is.null(tm$vis_var) && !is.na(tm$vis_var) && tm$vis_var %in% names(d)) as.character(d[[tm$vis_var]]) else NA_character_,
@@ -69,6 +102,10 @@
     observed = as.numeric(d[[spec$roles$response]]),
     fitted = as.numeric(fitted),
     stringsAsFactors = FALSE, row.names = NULL)
+  if (!is.null(tm$random_var)) out$random_time <- d[[tm$random_var]]
+  if (!is.null(tm$correlation_var)) out$correlation_time <- d[[tm$correlation_var]]
+  if (!is.null(tm$variance_by)) out$variance_group <- as.character(d[[tm$variance_by]])
+  out
 }
 
 .adapter <- function(engine) {
@@ -158,7 +195,15 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   env <- new.env(parent = globalenv()); env$data <- data
   t0 <- proc.time()[["elapsed"]]
   err <- tryCatch({
-    withCallingHandlers(eval(parse(text = code), env),
+    withCallingHandlers({
+      exprs <- parse(text = code)
+      if (.has_time_overrides(spec)) {
+        # The final expression is the engine call; validate after the same preparation.
+        eval(exprs[-length(exprs)], env)
+        .validate_time_fit(env$data, spec)
+        eval(exprs[[length(exprs)]], env)
+      } else eval(exprs, env)
+    },
       warning = function(w) { warns <<- c(warns, conditionMessage(w)); invokeRestart("muffleWarning") },
       message = function(m) { msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage") })
     NULL
@@ -204,7 +249,7 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   if (!isTRUE(ex$converged) && !any(reasons$level == "nonconverged")) {
     reasons <- rbind(reasons, data.frame(level = "nonconverged", text = "optimizer did not report convergence", stringsAsFactors = FALSE))
   }
-  expected <- .expected_npar_cov(spec)
+  expected <- .expected_npar_cov(spec, ex$frame)
   if (!is.na(expected) && expected != ex$npar_cov) {
     reasons <- rbind(reasons, data.frame(level = "warning", stringsAsFactors = FALSE,
       text = sprintf("covariance parameters: engine %d, registry %d", ex$npar_cov, expected)))

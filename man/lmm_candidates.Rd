@@ -17,7 +17,12 @@ lmm_candidates(
 \arguments{
 \item{study}{An \code{lmm_study}.}
 
-\item{...}{Further arguments of \code{\link[=lmm_spec]{lmm_spec()}} (not \code{design}, \code{resid}, \code{ranef}).}
+\item{...}{Further arguments of \code{\link[=lmm_spec]{lmm_spec()}} (not \code{design}, \code{resid}, \code{ranef}).
+A named character vector in \code{correlation_time} maps spatial residual IDs to
+numeric columns (for example \code{c(SP_EXP = "ADY")}). Unlisted candidates
+use the regular defaults. An unnamed argument follows \code{\link[=lmm_spec]{lmm_spec()}} and
+applies to every candidate. Use a common analysis cohort for comparisons
+when the mapped time columns have missing values.}
 
 \item{space}{Which designs to build: any of \code{"marginal"} (residual structures), \code{"ranef"}
 (random-effect structures), \code{"mixed"} (both). Default: \code{c("marginal", "ranef")} for Gaussian

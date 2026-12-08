@@ -31,7 +31,12 @@ lmm_candidates(
 - ...:
 
   Further arguments of [`lmm_spec()`](lmm_spec.md) (not `design`,
-  `resid`, `ranef`).
+  `resid`, `ranef`). A named character vector in `correlation_time` maps
+  spatial residual IDs to numeric columns (for example
+  `c(SP_EXP = "ADY")`). Unlisted candidates use the regular defaults. An
+  unnamed argument follows [`lmm_spec()`](lmm_spec.md) and applies to
+  every candidate. Use a common analysis cohort for comparisons when the
+  mapped time columns have missing values.
 
 - space:
 

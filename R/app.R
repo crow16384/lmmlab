@@ -362,6 +362,11 @@
       has <- function(kind, id) { v <- prev[[if (kind == "cov") "resid" else "ranef"]]; is.null(v) || id %in% v }
       spaces <- if (gauss) shiny::checkboxGroupInput("s_space", "Model spaces to search", c("Marginal (residual structures across visits)" = "marginal", "Random effects" = "ranef", "Random effects with a residual structure" = "mixed"), selected = sp0)
                 else .alert("Non-Gaussian models use random effects only.", "secondary")
+      cols <- .time_component_columns(st()$study$data_obj$data)
+      time_input <- function(id, arg, label, default) {
+        shiny::selectInput(id, label, c(stats::setNames("", default), cols[[arg]]),
+                           selected = prev$args[[arg]] %||% "")
+      }
       bslib::layout_columns(col_widths = c(5, 7),
         bslib::card(bslib::card_header("Which structures should be tried?"), spaces,
           bslib::accordion(open = c("rs", "gs"), multiple = TRUE,
@@ -370,6 +375,14 @@
               lapply(seq_len(nrow(cl)), function(i) .struct_row("cov", cl$id[i], cl$name[i], .cov_note(cl$id[i]), has("cov", cl$id[i])))),
             bslib::accordion_panel("Random-effects structures (G side)", value = "gs",
               lapply(seq_len(nrow(gl)), function(i) .struct_row("ranef", gl$id[i], gl$name[i], gl$note[i], has("ranef", gl$id[i]))))),
+          bslib::accordion(open = FALSE,
+            bslib::accordion_panel("Time and variance by model component", value = "s_time_components",
+              time_input("s_random_time", "random_time", "Random slope time", "Use continuous time role"),
+              if (gauss) shiny::tagList(
+                time_input("s_correlation_time", "correlation_time", "Spatial correlation time", "Use continuous time role"),
+                time_input("s_variance_by", "variance_by", "Residual variance by (nlme)", "Use residual structure default")),
+              shiny::tags$p(class = "small text-muted",
+                "The candidate list shows which structures can use the selected columns and which engines can fit them."))),
           shiny::actionButton("apply_struct", "Build the candidate list", class = "btn-primary")),
         shiny::tagList(shiny::uiOutput("struct_detail"),
                        bslib::card(bslib::card_header("Candidates"), shiny::uiOutput("cands_out"))))
@@ -399,6 +412,11 @@
       a <- list(space = space)
       if (any(space %in% c("marginal", "mixed"))) { r <- picked_ids("cov"); if (!length(r)) return(shiny::showNotification("Choose at least one residual structure.", type = "warning")); if (length(r) < length(all_ids$cov)) a$resid <- r }
       if (any(space %in% c("ranef", "mixed"))) { g <- picked_ids("ranef"); if (!length(g)) return(shiny::showNotification("Choose at least one random-effects structure.", type = "warning")); if (length(g) < length(all_ids$ranef)) a$ranef <- g }
+      args <- c("random_time", if (gauss) c("correlation_time", "variance_by"))
+      for (arg in args) {
+        value <- input[[paste0("s_", arg)]] %||% ""
+        if (nzchar(value)) a[[arg]] <- value
+      }
       last_struct(list(space = space, resid = a$resid, ranef = a$ranef, args = a))
       do.call(do, c(list("structures"), a))
     })
@@ -407,7 +425,12 @@
       tb <- st()$cands$table
       eq <- tb[grepl("equally spaced", ifelse(is.na(tb$reason), "", tb$reason), fixed = TRUE), , drop = FALSE]
       sp <- unique(stats::na.omit(c(eq$resid, eq$ranef)))
-      shiny::tagList(.html_table(tb[, c("cand", "design", "resid", "ranef", "status", "reason", "engines")]),
+      args <- last_struct()$args[c("random_time", "correlation_time", "variance_by")]
+      args <- Filter(Negate(is.null), args)
+      shiny::tagList(
+        if (length(args)) shiny::tags$p(class = "small text-muted",
+          paste(paste(names(args), unlist(args), sep = " = "), collapse = " \u00b7 ")),
+        .html_table(tb[, c("cand", "design", "resid", "ranef", "status", "reason", "engines")]),
         if (length(sp)) shiny::tagList(.alert("These structures assume equally spaced visits, but the times are not equally spaced, so they were left out. Keep any of them if you accept that assumption.", "warning"),
           shiny::checkboxGroupInput("s_include", NULL, sp, inline = TRUE), shiny::actionButton("apply_include", "Keep the selected", class = "btn-sm btn-outline-primary")),
         if (!any(tb$status == "kept")) .alert("No candidate is left; change the model or the structures.", "danger"))

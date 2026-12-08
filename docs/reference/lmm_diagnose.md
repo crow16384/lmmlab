@@ -1,10 +1,11 @@
 # Diagnostics of a fitted model
 
 Collects the numeric diagnostics that the printed report and the plots
-are built from. The object is deterministic: refits for the influence
-analysis run in sorted subject order with the same engine and settings,
-simulations use a seed derived from the specification hash, and nothing
-else is random.
+are built from. For mixed Gaussian nlme models, `gr` reports local
+covariance sensitivity and per-subject checks of positive definiteness
+of R and V and the identity `V = Z G Z' + R`. The joint rank and shared
+directions summarize local separation of covariance parameters, without
+testing global identifiability.
 
 ## Usage
 
@@ -57,6 +58,10 @@ lmm_diagnose(
 An `lmm_diagnosis`.
 
 ## Details
+
+The object is deterministic: refits for the influence analysis run in
+sorted subject order with the same engine and settings, simulations use
+a seed derived from the specification hash, and nothing else is random.
 
 **Gaussian models** (`kind = "lmm"`): `residuals` (marginal,
 conditional, Pearson and decorrelated (Cholesky) residuals next to the

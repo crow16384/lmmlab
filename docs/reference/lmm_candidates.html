@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><a class="dropdown-item" href="../articles/mmrm-trial.html">A clinical-trial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/random-slopes.html">Random intercepts and slopes, and a count model</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures.html">Continuous time and spatial covariance</a></li>
+    <li><a class="dropdown-item" href="../articles/component-times.html">Separate time variables in one model</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures-ru.html">Пространственные структуры (RU)</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -105,7 +106,12 @@ listed as excluded with the validator's own message; nothing is dropped silently
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Further arguments of <code><a href="lmm_spec.html">lmm_spec()</a></code> (not <code>design</code>, <code>resid</code>, <code>ranef</code>).</p></dd>
+<dd><p>Further arguments of <code><a href="lmm_spec.html">lmm_spec()</a></code> (not <code>design</code>, <code>resid</code>, <code>ranef</code>).
+A named character vector in <code>correlation_time</code> maps spatial residual IDs to
+numeric columns (for example <code>c(SP_EXP = "ADY")</code>). Unlisted candidates
+use the regular defaults. An unnamed argument follows <code><a href="lmm_spec.html">lmm_spec()</a></code> and
+applies to every candidate. Use a common analysis cohort for comparisons
+when the mapped time columns have missing values.</p></dd>
 
 
 <dt id="arg-space">space<a class="anchor" aria-label="anchor" href="#arg-space"></a></dt>

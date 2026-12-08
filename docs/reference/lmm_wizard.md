@@ -25,7 +25,8 @@ lmm_wizard(
   start = NULL,
   stop_after = NULL,
   show_plots = interactive(),
-  out = NULL
+  out = NULL,
+  advanced_times = FALSE
 )
 ```
 
@@ -68,6 +69,11 @@ lmm_wizard(
   Function that receives lines of text to display (default:
   [`cli::cat_line`](https://cli.r-lib.org/reference/cat_line.html)).
 
+- advanced_times:
+
+  Ask for separate random slope time, spatial correlation time, and
+  residual variance groups in the covariance structures step.
+
 ## Value
 
 The `lmm_session`, invisibly.
@@ -104,18 +110,18 @@ lmm_session_journal(session)
 #> 9   9   diagnose
 #> 10 10      plots
 #> 11 11     export
-#>                                                                                                                    args
-#> 1                                                                                                     name = "Loblolly"
-#> 2                                                              response = "height", subject = "Seed", time_cont = "age"
-#> 3                                                                                                   family = "gaussian"
-#> 4                                               space = c("marginal", "ranef"), resid = c("VC", "SP_EXP"), ranef = "RI"
-#> 5                                                                                                      engines = "nlme"
+#>                                                                                                                     args
+#> 1                                                                                                      name = "Loblolly"
+#> 2                                                               response = "height", subject = "Seed", time_cont = "age"
+#> 3                                                                                                    family = "gaussian"
+#> 4                                                space = c("marginal", "ranef"), resid = c("VC", "SP_EXP"), ranef = "RI"
+#> 5                                                                                                       engines = "nlme"
 #> 6
-#> 7                                                                                                     criterion = "BIC"
+#> 7                                                                                                      criterion = "BIC"
 #> 8
-#> 9                                                                                                      influence = "no"
+#> 9                                                                                                       influence = "no"
 #> 10
-#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpOjWP9C/lmmlabc9d538106f9", what = c("script", "tables")
+#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpLm0ueY/lmmlab35992b4c5f70", what = c("script", "tables")
 list.files(dir, recursive = TRUE)
 #> [1] "analysis.R"                              
 #> [2] "tables/candidates.csv"                   

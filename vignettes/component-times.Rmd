@@ -1,0 +1,224 @@
+---
+title: "Visit means, random slope time, and residual time"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Visit means, random slope time, and residual time}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+engines_ok <- requireNamespace("nlme", quietly = TRUE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = engines_ok)
+library(lmmlab)
+```
+
+A study can record a nominal visit, a nominal week, and the actual day of the
+assessment. A model can give each planned visit its own mean, allow individuals
+to differ in their trend per nominal week, and let residual correlation depend
+on the number of days between assessments. This example also lets each planned
+visit have its own residual standard deviation.
+
+| Model component | Column | Interpretation |
+|---|---|---|
+| Fixed mean | `VISIT` | Separate expected mean for each scheduled visit |
+| Subject effects | `WEEK` | Random intercept and slope per nominal week |
+| Residual correlation | `ADY` | Exponential decay with the gap in actual days |
+| Residual standard deviation | `VISIT` | One residual scale per scheduled visit |
+
+## Simulate a study
+
+```{r data}
+set.seed(184)
+trial <- expand.grid(VISIT = factor(1:5), ID = factor(1:100))
+visit_index <- as.integer(trial$VISIT)
+trial$WEEK <- c(0, 1, 2, 4, 8)[visit_index]
+trial$ADY <- 7 * trial$WEEK + runif(nrow(trial), -1.6, 1.6)
+sd_visit <- c(.7, 1.1, .9, 1.4, 1.2)
+trial$Y <- unlist(lapply(split(trial, trial$ID), function(d) {
+  D <- diag(sd_visit[as.integer(d$VISIT)])
+  C <- .82^abs(outer(d$ADY, d$ADY, "-"))
+  mean <- .4 * d$WEEK + rnorm(1) + rnorm(1, sd = .2) * d$WEEK
+  mean + drop(t(chol(D %*% C %*% D)) %*% rnorm(nrow(d)))
+}), use.names = FALSE)
+```
+
+## Visit means and a random slope by nominal week
+
+Add a treatment arm and a baseline measurement, both constant within
+subject. Here the mean is allowed to vary freely by visit and treatment arm.
+The individual deviation from that mean has a random intercept and a linear
+slope in nominal weeks.
+
+```{r random-time}
+trial$ACTARM <- factor(ifelse(as.integer(trial$ID) %% 2L, "Control", "Treatment"))
+trial$BASE <- rnorm(nlevels(trial$ID))[as.integer(trial$ID)]
+trial$PLANNED_DAY <- 7 * trial$WEEK
+trial$Y <- trial$Y + .4 * trial$BASE + .08 * (trial$ADY - trial$PLANNED_DAY)
+
+study <- lmm_roles(trial, response = "Y", subject = "ID", time_cat = "VISIT",
+                   group = "ACTARM", baseline = "BASE")
+slope_spec <- lmm_spec(study, time = "cat", fixed = ~ BASE + ACTARM * VISIT,
+                       ranef = "RI_SLOPE_UN", random_time = "WEEK")
+slope_fit <- lmm_fit_ladder(slope_spec, study, "nlme")
+head(slope_fit$coef)
+head(lmm_ranef(slope_fit))
+```
+
+With a correlated random intercept and slope, subject $i$ has a deviation
+$b_{0i} + b_{1i}\,WEEK_{ij}$. The linearity applies to the subject deviation.
+The population trajectory remains free to differ by visit. Set week zero to
+a clinically meaningful origin so that $b_{0i}$ has a useful interpretation.
+The estimated subject slopes are conditional predictions and can be shrunk
+towards zero, especially for subjects with few visits.
+
+## Planned visits and actual timing in the fixed effects
+
+Define the deviation as actual day minus planned day, using the same origin
+and units. A negative value means an early assessment. The example uses a
+planned week to derive the scheduled day. For real data, use the day defined
+by the protocol and the subject's schedule.
+
+```{r time-deviation}
+timing <- lmm_time_deviation(trial, actual = "ADY", planned = "PLANNED_DAY", visit = "VISIT")
+timing$by_visit
+d <- timing$data
+# A rank check for this particular fixed-effects design, on the fitted cohort.
+vars <- c("Y", "ID", "BASE", "VISIT", "ACTARM", "TIMEDEV")
+d <- d[complete.cases(d[, vars]), ]
+X <- model.matrix(~ BASE * VISIT + ACTARM * VISIT + TIMEDEV, d)
+c(rank = qr(X)$rank, columns = ncol(X))
+```
+
+A visit with no variation in `TIMEDEV` cannot identify its own timing slope.
+A shared slope can still be estimated if other visits provide variation and
+the full design has rank. If `TIMEDEV` is constant within **every** visit,
+it is a linear combination of the visit indicators, so a separate timing
+slope is not estimable. Within-visit variation is also insufficient if
+`TIMEDEV` is collinear with other terms in the fitted design.
+
+```{r timing-fit}
+timing_study <- lmm_roles(d, response = "Y", subject = "ID", time_cat = "VISIT")
+timing_spec <- lmm_spec(timing_study, time = "cat", ranef = "RI",
+                        fixed = ~ BASE * VISIT + ACTARM * VISIT + TIMEDEV)
+timing_fit <- lmm_fit_ladder(timing_spec, timing_study, "nlme")
+subset(timing_fit$coef, term == "TIMEDEV")
+```
+
+The timing coefficient is the adjusted difference in expected outcome per
+day later than planned, with a common slope across visits and arms. At
+`TIMEDEV = 0` the fitted mean is evaluated at the scheduled day. Add
+`VISIT:TIMEDEV` for visit-specific slopes or `ACTARM:TIMEDEV` for arm-specific
+slopes if the data support those interactions. Avoid interpreting the
+timing coefficient causally if assessment timing depends on patient status.
+
+## Compare discrete and continuous residual time
+
+`AR1` assigns the same correlation to every adjacent pair of scheduled
+visits. `SP_EXP` assigns correlation $\exp(-|t_{ij}-t_{ik}|/a)$, where $a$
+is the range in the units of the time column. For example, weeks 4 to 8 and
+12 to 24 are both one visit step when adjacent in the schedule. On the day
+scale their planned separations are 28 and 84 days, respectively. With
+actual days the separations can also vary by subject.
+
+Keep the fixed formula, variance grouping, engine and observations identical
+so that the comparison isolates the residual correlation. In the example we
+restrict the cohort first, including `ADY` in the completeness check even
+though the discrete candidate does not need it.
+
+```{r compare-times}
+required <- c("Y", "ID", "VISIT", "ACTARM", "BASE", "ADY")
+common <- trial[complete.cases(trial[, required]), ]
+common_study <- lmm_roles(common, response = "Y", subject = "ID", time_cat = "VISIT")
+candidates <- lmm_candidates(
+  common_study, space = "marginal", time = "cat",
+  fixed = ~ BASE * VISIT + ACTARM * VISIT,
+  resid = c("AR1", "SP_EXP"), variance_by = "VISIT",
+  correlation_time = c(SP_EXP = "ADY")
+)
+fits <- lmm_fit_all(lmm_plan(candidates, engines = "nlme"), common_study)
+rows <- lapply(fits$fits, function(f) sort(f$frame$.row))
+stopifnot(length(rows) == 2L, length(rows[[1L]]) == nrow(common),
+          identical(rows[[1L]], rows[[2L]]))
+comparison <- lmm_compare(fits)
+comparison$table[, c("group", "structure", "status", "logLik", "AIC", "BIC")]
+```
+
+The named map applies `ADY` to `SP_EXP` only. If the study also has a
+continuous time role and a discrete structure is excluded by the spacing
+check, `include = "AR1"` explicitly requests the model on the visit index.
+Compare the information criteria within one comparison group. The two
+correlation models generally are not nested on irregular schedules, so a
+likelihood ratio test is not appropriate. On a regular grid, exponential
+correlation can reproduce an AR(1) with positive correlation. This comparison
+is between two marginal models. The simulated data also contain random
+subject effects, so the information criteria rank the two approximations to
+the marginal covariance. They do not identify the residual correlation used
+to generate the data after conditioning on those effects.
+
+In `nlme`, the exponential model is the continuous-time AR(1) form with
+$\rho = \exp(-1/a)$, where $\rho$ is the correlation at a one-unit gap.
+The following example recovers it from the fitted spatial range. It also
+shows how the same covariance model can be written using `corCAR1`.
+
+```{r car1}
+continuous <- fits$fits[[which(lmm_fit_table(fits)$resid == "SP_EXP")]]
+range <- as.numeric(coef(continuous$native$modelStruct$corStruct,
+                         unconstrained = FALSE))[1]
+rho_day <- exp(-1 / range)
+# Start the continuous AR(1) fit at the equivalent positive correlation.
+car1 <- nlme::gls(
+  Y ~ BASE * VISIT + ACTARM * VISIT, data = common,
+  correlation = nlme::corCAR1(value = rho_day, form = ~ ADY | ID),
+  weights = nlme::varIdent(form = ~ 1 | VISIT), method = "REML"
+)
+c(rho_day = rho_day, spatial_logLik = continuous$logLik,
+  car1_logLik = as.numeric(logLik(car1)))
+```
+
+## Combine random slope time, actual residual time and visit-specific variance
+
+```{r fit}
+study <- lmm_roles(trial, response = "Y", subject = "ID", time_cat = "VISIT")
+spec <- lmm_spec(
+  study, time = "cat", ranef = "RI_SLOPE_UN", random_time = "WEEK",
+  resid = "SP_EXP", correlation_time = "ADY", variance_by = "VISIT"
+)
+lmm_spec_engines(spec, installed = FALSE)
+fit <- lmm_fit(spec, study, "nlme")
+lmm_code(spec, "nlme")
+```
+
+For this combination, the package uses Gaussian `nlme`. The fitted model
+has marginal covariance $V_i = Z_i G Z_i^\top + R_i$. The random slope
+column in $Z_i$ is `WEEK`. The residual covariance $R_i = D_i C_i D_i$ uses
+visit-specific standard deviations in $D_i$ and actual day distances in $C_i$.
+
+```{r covariance}
+m <- lmm_cov_matrices(fit, "1")[[1L]]
+m$Z
+round(m$R, 3)
+max(abs(m$V - (m$Z %*% m$G %*% t(m$Z) + m$R)))
+```
+
+## Check separation of the covariance components
+
+```{r diagnostics}
+diagnosis <- lmm_diagnose(fit, influence = "no")
+diagnosis$gr$sensitivity
+head(diagnosis$gr$subjects)
+```
+
+The joint rank summarizes how many independent ways the fitted parameters
+change $V_i$ across the observed subject schedules. A rank deficiency means
+some directions are indistinguishable to first order at this fit.
+`shared_directions` estimates overlap between the directions from $G$ and $R$.
+The relative smallest singular value can flag near dependence. Full rank is
+a local check and does not establish that each parameter is precisely
+estimated. A positive definite $V_i$ alone is insufficient to separate $G$
+from $R$.
+
+In the app, open **Time and variance by model component** in the Structures
+tab. In the console wizard, use `lmm_wizard(advanced_times = TRUE)` to show these
+questions. The candidate list identifies eligible engines and explains why
+incompatible structures were excluded.

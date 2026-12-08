@@ -80,15 +80,19 @@ navbar:
           href: articles/random-slopes.html
         - text: Continuous time and spatial covariance
           href: articles/spatial-structures.html
+        - text: Separate time variables in one model
+          href: articles/component-times.html
         - text: Пространственные структуры (RU)
           href: articles/spatial-structures-ru.html
 articles:
   - title: Start here
     contents: [lmmlab, app, diagnostics-atlas, diagnostics-atlas-ru]
   - title: Worked analyses
-    contents: [mmrm-trial, random-slopes, spatial-structures, spatial-structures-ru]
+    contents: [mmrm-trial, random-slopes, spatial-structures, spatial-structures-ru, component-times]
 news:
   releases:
+  - text: "Version 0.0.5"
+    href: news/index.html#lmmlab-005
   - text: "Version 0.0.4"
     href: news/index.html#lmmlab-004
   - text: "Version 0.0.3"
@@ -104,7 +108,7 @@ reference:
     desc: The Shiny application and its RStudio addins.
     contents: [lmm_app, lmm_run, lmm_addin, lmm_addin_atlas]
   - title: Data and roles
-    contents: [lmm_data, lmm_propose_roles, lmm_roles, lmm_issues, lmm_has_errors, lmm_response_type]
+    contents: [lmm_data, lmm_propose_roles, lmm_roles, lmm_issues, lmm_has_errors, lmm_response_type, lmm_time_deviation]
   - title: Specification
     contents: [lmm_spec, lmm_spec_engines, lmm_family_list, lmm_code]
   - title: Covariance structures

@@ -15,6 +15,12 @@
 # `a` nested in `b` (a is a special case of b), same design; strict in at least one side.
 .is_nested <- function(sa, sb) {
   if (!identical(sa$design, sb$design)) return(FALSE)
+  if (!identical(sa$time$variance_by, sb$time$variance_by)) return(FALSE)
+  spatial <- function(s) !is.null(s$resid) && lmm_cov(s$resid)$requires == "time_coordinate"
+  if (spatial(sa) && spatial(sb) &&
+      !identical(.correlation_time_var(sa), .correlation_time_var(sb))) return(FALSE)
+  slope <- function(s) !is.null(s$ranef) && s$ranef != "RI"
+  if (slope(sa) && slope(sb) && !identical(.random_time_var(sa), .random_time_var(sb))) return(FALSE)
   r_eq <- identical(sa$resid, sb$resid)
   g_eq <- identical(sa$ranef, sb$ranef)
   r_ok <- r_eq || (!is.null(sa$resid) && sb$resid %in% lmm_cov_nested_in(sa$resid))
@@ -54,7 +60,12 @@
     ma <- tryCatch(lmm_cov_matrices(fa), error = function(e) NULL)
     mb <- tryCatch(lmm_cov_matrices(fb), error = function(e) NULL)
     if (!is.null(ma) && !is.null(mb)) {
-      gap <- vapply(names(ma), function(s) max(abs(ma[[s]]$V - mb[[s]]$V)) / max(abs(ma[[s]]$V)), numeric(1))
+      gap <- vapply(names(ma), function(s) {
+        i <- match(ma[[s]]$rows, mb[[s]]$rows)
+        a <- ma[[s]]$V; b <- mb[[s]]$V
+        if (anyNA(i) || length(i) != nrow(b)) return(Inf)
+        max(abs(a - b[i, i, drop = FALSE])) / max(abs(a))
+      }, numeric(1))
       return(max(gap) <= tol)
     }
   }

@@ -1,7 +1,7 @@
 Package: lmmlab
 Type: Package
 Title: Deterministic Model Selection for Longitudinal Mixed Models
-Version: 0.0.4
+Version: 0.0.5
 Authors@R: person("Vladimir", "Larchenko", email = "crow16384@gmail.com", role = c("aut", "cre"))
 Description: Guided, reproducible workflow for longitudinal linear and
     generalized linear mixed models: data checks, variable roles, model

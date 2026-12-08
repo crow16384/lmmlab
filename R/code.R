@@ -7,13 +7,13 @@
   gsub(paste0("\\b(", paste(.nlme_fns, collapse = "|"), ")\\("), "nlme::\\1(", s, perl = TRUE)
 }
 
-.fill <- function(s, spec) {
+.fill <- function(s, spec, time_var = .correlation_time_var(spec)) {
   tm <- spec$time
   subs <- c(subject = .bq(spec$roles$subject),
             # without a visit variable (numeric time only) the glmmTMB form of VC groups by the values of the time
             visit = if (is.null(tm$vis_var) || is.na(tm$vis_var)) ".lmm_visit" else .bq(tm$vis_var),
             index = ".lmm_index",
-            time = if (is.na(tm$cont_var)) "" else .bq(tm$cont_var),
+            time = if (is.na(time_var)) "" else .bq(time_var),
             times = ".lmm_times", link = spec$link)
   for (nm in names(subs)) s <- gsub(paste0("<", nm, ">"), subs[[nm]], s, fixed = TRUE)
   s
@@ -37,7 +37,7 @@
 .ranef_row <- function(spec, engine) {
   g <- .ranef_engine_tbl()
   g <- g[g$id == spec$ranef & g$engine == engine, , drop = FALSE]
-  list(syntax = .fill(g$syntax, spec), args = g$args)
+  list(syntax = .fill(g$syntax, spec, .random_time_var(spec)), args = g$args)
 }
 
 .needs_visit <- function(spec) {
@@ -51,6 +51,9 @@
   if (.needs_visit(spec) || (engine == "glmmTMB" && identical(spec$resid, "VC") && !is.na(tm$vis_var))) {
     out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]], levels = %s)", .q(tm$vis_var), .q(tm$cat_var), .q(tm$levels)))
   }
+  if (!is.null(tm$variance_by)) {
+    out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]])", .q(tm$variance_by), .q(tm$variance_by)))
+  }
   rq <- if (!is.null(spec$resid)) lmm_cov(spec$resid)$requires else "none"
   if (rq == "visit_index" && engine == "nlme") {
     out <- c(out, sprintf("data$.lmm_index <- as.integer(data[[%s]])", .q(tm$vis_var)))
@@ -59,10 +62,10 @@
     out <- c(out, sprintf("data$.lmm_visit <- factor(data[[%s]])", .q(tm$cont_var)))
   }
   if (rq == "time_coordinate" && engine == "glmmTMB") {
-    out <- c(out, sprintf("data$.lmm_times <- glmmTMB::numFactor(data[[%s]])", .q(tm$cont_var)))
+    out <- c(out, sprintf("data$.lmm_times <- glmmTMB::numFactor(data[[%s]])", .q(.correlation_time_var(spec))))
   }
   if (rq != "none" && engine == "nlme") {   # nlme correlation classes are row-order dependent
-    ord <- if (rq == "visit_index") "data$.lmm_index" else sprintf("data[[%s]]", .q(tm$cont_var))
+    ord <- if (rq == "visit_index") "data$.lmm_index" else sprintf("data[[%s]]", .q(.correlation_time_var(spec)))
     out <- c(out, sprintf("data <- data[order(data[[%s]], %s), , drop = FALSE]", .q(r$subject), ord))
   }
   if (spec$family == "binomial" && !spec$response_numeric) {
@@ -141,6 +144,9 @@ lmm_code <- function(spec, engine = NULL, control = NULL) {
         rs <- .resid_syntax(spec, "nlme")
         inner <- .qualify_nlme(sub("^gls\\((.*)\\)$", "\\1", rs$syntax))
         if (nzchar(inner)) args <- paste0("  ", .split_args(inner), ",")
+      }
+      if (!is.null(spec$time$variance_by)) {
+        args <- c(args, sprintf("  weights = nlme::varIdent(form = ~ 1 | %s),", .bq(spec$time$variance_by)))
       }
       if (is.null(spec$ranef)) {
         c("fit <- nlme::gls(",

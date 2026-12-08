@@ -301,6 +301,10 @@ print.lmm_session <- function(x, ...) {
       if (!is.null(d$tests)) csv("tables/diagnosis-tests.csv", d$tests)
       if (!is.null(d$boundary)) csv("tables/diagnosis-variance-components.csv", d$boundary)
       if (!is.null(d$influence)) csv("tables/diagnosis-influence.csv", d$influence)
+      if (!is.null(d$gr)) {
+        csv("tables/diagnosis-gr-sensitivity.csv", d$gr$sensitivity)
+        csv("tables/diagnosis-gr-subjects.csv", d$gr$subjects)
+      }
     }
   }
   if ("plots" %in% what) {
