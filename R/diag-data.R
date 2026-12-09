@@ -43,6 +43,7 @@ lmm_ranef <- function(fit) {
 .check_fit <- function(fit) {
   if (!inherits(fit, "lmm_fit")) .abort("`fit` must be an lmm_fit.", "lmmlab_bad_arg")
   if (identical(fit$status, "error") || is.null(fit$native)) .abort("The fit has no usable model object (status error).", "lmmlab_bad_arg")
+  .load_fit_engine(fit)
   invisible(fit)
 }
 

@@ -9,7 +9,7 @@ separately (`$seconds`).
 ## Usage
 
 ``` r
-lmm_fit_all(plan, study, progress = NULL)
+lmm_fit_all(plan, study, progress = NULL, checkpoint = NULL)
 ```
 
 ## Arguments
@@ -27,6 +27,11 @@ lmm_fit_all(plan, study, progress = NULL)
   Optional function called after each fit with the completed job row,
   its fit, the number completed and the total number of planned fits. It
   does not affect the result table or the saved analysis.
+
+- checkpoint:
+
+  Optional directory for completed fits. A subsequent run with matching
+  data, plan and R and engine versions reuses completed jobs.
 
 ## Value
 

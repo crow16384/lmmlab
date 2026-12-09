@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -260,11 +260,11 @@ the same model under another name.</p>
 <span><span class="co">#&gt;      3 j002  CS                     mmrm     2   3565.018     96.26   0.000 </span></span>
 <span><span class="co">#&gt;      4 j004  AR1                    mmrm     2   3568.467     99.71   0.000 </span></span>
 <span><span class="co">#&gt;      5 j005  TOEP                   mmrm     4   3575.822    107.07   0.000 </span></span>
-<span><span class="co">#&gt;   LRT j002 vs j003: chisq = 115.072, df = 3, p = 8.884e-25  [chisq(3)]</span></span>
-<span><span class="co">#&gt;   LRT j002 vs j005: chisq = 1.734, df = 2, p = 0.4202  [chisq(2)]</span></span>
-<span><span class="co">#&gt;   LRT j003 vs j001: chisq = 7.326, df = 5, p = 0.1975  [chisq(5)]</span></span>
-<span><span class="co">#&gt;   LRT j004 vs j005: chisq = 5.183, df = 2, p = 0.07491  [chisq(2)]</span></span>
-<span><span class="co">#&gt;   LRT j005 vs j001: chisq = 120.664, df = 6, p = 1.182e-23  [chisq(6)]</span></span>
+<span><span class="co">#&gt;   LRT j002 vs j003: statistic = 115.072, df = 3, p = 8.884e-25  [chisq(3)]</span></span>
+<span><span class="co">#&gt;   LRT j002 vs j005: statistic = 1.734, df = 2, p = 0.4202  [chisq(2)]</span></span>
+<span><span class="co">#&gt;   LRT j003 vs j001: statistic = 7.326, df = 5, p = 0.1975  [chisq(5)]</span></span>
+<span><span class="co">#&gt;   LRT j004 vs j005: statistic = 5.183, df = 2, p = 0.07491  [chisq(2)]</span></span>
+<span><span class="co">#&gt;   LRT j005 vs j001: statistic = 120.664, df = 6, p = 1.182e-23  [chisq(6)]</span></span>
 <span><span class="co">#&gt;   (LRT between non-adjacent nested models are in $lrt)</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span></span></code></pre></div>
@@ -420,7 +420,7 @@ the results of the later steps.</p>
 <span><span class="co">#&gt; 11 11     export</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_session.html">lmm_session_script</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span>, <span class="fl">22</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "# lmmlab analysis script. Data: fev_data (hash 399b62e8)."                                   </span></span>
-<span><span class="co">#&gt;  [2] "# Built with R 4.6.2, lmmlab 0.0.5, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."</span></span>
+<span><span class="co">#&gt;  [2] "# Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."</span></span>
 <span><span class="co">#&gt;  [3] "# `data` must be that data frame."                                                           </span></span>
 <span><span class="co">#&gt;  [4] "library(lmmlab)"                                                                             </span></span>
 <span><span class="co">#&gt;  [5] ""                                                                                            </span></span>
@@ -440,7 +440,7 @@ the results of the later steps.</p>
 <span><span class="co">#&gt; [19] "  space = \"marginal\","                                                                     </span></span>
 <span><span class="co">#&gt; [20] "  resid = c(\"UN\", \"CS\", \"AR1\")"                                                        </span></span>
 <span><span class="co">#&gt; [21] ")"                                                                                           </span></span>
-<span><span class="co">#&gt; [22] "plan &lt;- lmm_plan(cands)"</span></span>
+<span><span class="co">#&gt; [22] "plan &lt;- lmm_plan(cands, study = study)"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">out</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "analysis.R"                              </span></span>
 <span><span class="co">#&gt; [2] "session.rds"                             </span></span>

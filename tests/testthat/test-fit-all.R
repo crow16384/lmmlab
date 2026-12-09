@@ -232,6 +232,21 @@ test_that("fit_all: order of rows does not change the numbers; wrong data is ref
   expect_error(lmm_fit_all("x", fev), class = "lmmlab_bad_arg")
 })
 
+test_that("completed jobs survive an interrupted checkpointed run", {
+  pl <- lmm_plan(lmm_candidates(fev, space = "marginal", resid = c("VC", "CS")), engines = "nlme")
+  checkpoint <- tempfile()
+  on.exit(unlink(checkpoint, recursive = TRUE), add = TRUE)
+  expect_error(lmm_fit_all(pl, fev, checkpoint = checkpoint, progress = function(...) stop("interrupted")), "interrupted")
+  path <- file.path(.fit_checkpoint_dir(pl, checkpoint), "j001.rds")
+  saved <- readRDS(path)
+  saved$seconds <- 123
+  saveRDS(saved, path)
+  result <- lmm_fit_all(pl, fev, checkpoint = checkpoint)
+  expect_identical(unname(result$seconds["j001"]), 123)
+  expect_equal(result$table, lmm_fit_all(pl, fev)$table)
+  expect_length(list.files(dirname(path)), 2L)
+})
+
 test_that("fit_all: random-effect grid, mixed rescue, GLMM, failures are rows not exceptions", {
   g <- quiet(lmm_fit_all(lmm_plan(lmm_candidates(sl, space = "ranef")), sl))
   t <- lmm_fit_table(g)

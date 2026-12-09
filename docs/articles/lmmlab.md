@@ -168,11 +168,11 @@ structures that are the same model under another name.
 `#>      3 j002  CS                     mmrm     2   3565.018     96.26   0.000 `\
 `#>      4 j004  AR1                    mmrm     2   3568.467     99.71   0.000 `\
 `#>      5 j005  TOEP                   mmrm     4   3575.822    107.07   0.000 `\
-`#>   LRT j002 vs j003: chisq = 115.072, df = 3, p = 8.884e-25  [chisq(3)]`\
-`#>   LRT j002 vs j005: chisq = 1.734, df = 2, p = 0.4202  [chisq(2)]`\
-`#>   LRT j003 vs j001: chisq = 7.326, df = 5, p = 0.1975  [chisq(5)]`\
-`#>   LRT j004 vs j005: chisq = 5.183, df = 2, p = 0.07491  [chisq(2)]`\
-`#>   LRT j005 vs j001: chisq = 120.664, df = 6, p = 1.182e-23  [chisq(6)]`\
+`#>   LRT j002 vs j003: statistic = 115.072, df = 3, p = 8.884e-25  [chisq(3)]`\
+`#>   LRT j002 vs j005: statistic = 1.734, df = 2, p = 0.4202  [chisq(2)]`\
+`#>   LRT j003 vs j001: statistic = 7.326, df = 5, p = 0.1975  [chisq(5)]`\
+`#>   LRT j004 vs j005: statistic = 5.183, df = 2, p = 0.07491  [chisq(2)]`\
+`#>   LRT j005 vs j001: statistic = 120.664, df = 6, p = 1.182e-23  [chisq(6)]`\
 `#>   (LRT between non-adjacent nested models are in $lrt)`
 
 \
@@ -332,7 +332,7 @@ results of the later steps.
 `#> 11 11     export`\
 [`head`](https://rdrr.io/r/utils/head.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``session``)``, ``22``)`\
 `#>  [1] "# lmmlab analysis script. Data: fev_data (hash 399b62e8)."                                   `\
-`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.5, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
+`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
 `` #>  [3] "# `data` must be that data frame."                                                            ``\
 `#>  [4] "library(lmmlab)"                                                                             `\
 `#>  [5] ""                                                                                            `\
@@ -352,7 +352,7 @@ results of the later steps.
 `#> [19] "  space = \"marginal\","                                                                     `\
 `#> [20] "  resid = c(\"UN\", \"CS\", \"AR1\")"                                                        `\
 `#> [21] ")"                                                                                           `\
-`#> [22] "plan <- lmm_plan(cands)"`\
+`#> [22] "plan <- lmm_plan(cands, study = study)"`\
 [`list.files`](https://rdrr.io/r/base/list.files.html)`(``out``, recursive ``=`` ``TRUE``)`\
 `#> [1] "analysis.R"                              `\
 `#> [2] "session.rds"                             `\

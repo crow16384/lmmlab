@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -185,6 +185,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 </tbody>
 </table>
+<p>Use <code>lmm_plan(..., study = study, cohort = "common")</code> to fit every candidate on the same eligible observations. Use <code>lmm_compare(..., gr_diagnostics = TRUE)</code> to show local G/R sensitivity for supported mixed models inside the criterion corridor. With a fitted <code>mmrm</code> model, <code><a href="reference/lmm_visit_contrast.html">lmm_visit_contrast()</a></code> estimates a treatment difference at a requested visit. The result includes a confidence interval, degrees of freedom, and the reference grid. It requires <code>emmeans</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
@@ -223,7 +224,8 @@ document.addEventListener('DOMContentLoaded', function () {
 </h2>
 <pre><code>Rscript -e 'testthat::test_local(".")'          # tests; set NOT_CRAN=true for the plot snapshots
 Rscript scripts/run-doc-code.R vignettes/*.Rmd  # runs the code of the vignettes without rendering
-Rscript scripts/run-example-code.R              # runs the examples of every help page</code></pre>
+Rscript scripts/run-example-code.R              # runs the examples of every help page
+Rscript scripts/check-engines.R                 # executable parity checks and engine versions</code></pre>
 <p>Building and checking the package (<code>R CMD build</code>, <code>R CMD check</code>) and rendering the vignettes are done on request; the scripts above do none of that.</p>
 </div>
 </div>

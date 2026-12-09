@@ -209,7 +209,8 @@ test_that("comparison dot plot", {
   expect_equal(ggplot2::ggplot_build(p)$layout$layout$group, "g1" -> z)
   empty <- cmp; empty$table$rank <- NA_integer_
   expect_error(plot(empty), class = "lmmlab_not_available")
-  expect_equal(nrow(plot(lmm_compare(set))$data), 14L)                                  # two groups when not pooled: still ranked rows only
+  separate <- lmm_compare(set)
+  expect_equal(nrow(plot(separate)$data), sum(!is.na(separate$table$rank)))
 })
 
 test_that("snapshots of the key plots", {

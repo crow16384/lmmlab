@@ -30,7 +30,8 @@
   th <- .cov_summary(fit); p <- length(b)
   rows <- lapply(subs, function(s) {
     d <- data[as.character(data[[sc]]) != s, , drop = FALSE]
-    f <- .ladder_core(fit$spec, d, fit$engine, FALSE, .run_fit(fit$spec, d, fit$engine, FALSE, NULL))
+    base <- .run_fit(fit$spec, d, fit$engine, FALSE, cohort_rows = fit$cohort_rows)
+    f <- .ladder_core(fit$spec, d, fit$engine, FALSE, base)
     # a refit that stays nonconverged after the ladder carries no trustworthy numbers
     if (!(f$status %in% .ladder_accept) || is.null(f$coef)) {
       return(data.frame(subject = s, cook_beta = NA_real_, dfbetas_max = NA_real_, cov_change = NA_real_, status = f$status, stringsAsFactors = FALSE))

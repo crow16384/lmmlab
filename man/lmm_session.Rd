@@ -12,15 +12,21 @@
 \usage{
 lmm_session(data, name = NULL)
 
-lmm_session_do(session, action, ..., .progress = NULL)
+lmm_session_do(session, action, ..., .progress = NULL, .checkpoint = NULL)
 
 lmm_session_journal(session)
 
-lmm_session_replay(x, data, upto = NULL, export = FALSE)
+lmm_session_replay(x, data, upto = NULL, export = FALSE, .checkpoint = NULL)
 
 lmm_session_save(session, file, include_data = FALSE)
 
-lmm_session_load(file, data = NULL, upto = NULL, export = FALSE)
+lmm_session_load(
+  file,
+  data = NULL,
+  upto = NULL,
+  export = FALSE,
+  .checkpoint = NULL
+)
 
 lmm_session_script(session)
 }
@@ -35,7 +41,10 @@ lmm_session_script(session)
 
 \item{...}{Arguments of the action, as in the corresponding API function.}
 
-\item{.progress}{Optional callback for the \code{fit} action, passed to \code{lmm_fit_all()}.
+\item{.progress}{Optional callback for the \code{fit} action, passed to \code{lmm_fit_all()}.}
+
+\item{.checkpoint}{Optional local checkpoint directory for fitting. It is
+transient and omitted from the journal and generated session script.
 It is transient and is never stored in the session journal.}
 
 \item{x}{A session or a journal (list of entries \code{list(action, args)}).}
@@ -59,7 +68,7 @@ A session holds the data, the journal of actions and the results of every step. 
 through the wizard are interchangeable. Actions, in order: \code{data}, \code{roles} (arguments of
 \code{lmm_roles()}), \code{model} (arguments of \code{lmm_spec()} that all candidates share), \code{structures}
 (\code{space}, \code{resid}, \code{ranef}, \code{include}, \code{exclude} of \code{lmm_candidates()}), \code{plan} (\code{engines},
-\code{max_fits}), \code{fit}, \code{compare} (arguments of \code{lmm_compare()}), \code{select} (\code{id}), \code{diagnose}
+\code{max_fits}, \code{cohort}), \code{fit}, \code{compare} (arguments of \code{lmm_compare()}), \code{select} (\code{id}), \code{diagnose}
 (\code{group} and the arguments of \code{lmm_diagnose()}), \code{plots} (\code{which}) and \code{export} (\code{dir}, \code{what}).
 }
 \details{

@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -433,8 +433,8 @@ section of <code><a href="../reference/lmmlab-package.html">?lmmlab</a></code>.<
 <span><span class="co">#&gt; 3    g3 gaussian identity       REML    1    mmrm</span></span>
 <span><span class="co">#&gt;                        mean_model nobs compressed_visit_grid n_fits n_ranked</span></span>
 <span><span class="co">#&gt; 1 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     12       10</span></span>
-<span><span class="co">#&gt; 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10</span></span>
-<span><span class="co">#&gt; 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10</span></span>
+<span><span class="co">#&gt; 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       11</span></span>
+<span><span class="co">#&gt; 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       11</span></span>
 <span><span class="co">#&gt;   best</span></span>
 <span><span class="co">#&gt; 1 j011</span></span>
 <span><span class="co">#&gt; 2 j012</span></span>
@@ -485,11 +485,9 @@ do the linear and the spherical spatial structures. Such candidates are
 marked in the column <code>equivalent_to</code> and do not compete.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cmp</span><span class="op">$</span><span class="va">table</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">$</span><span class="va">table</span><span class="op">$</span><span class="va">equivalent_to</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"job"</span>, <span class="st">"structure"</span>, <span class="st">"engine"</span>, <span class="st">"equivalent_to"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;     job structure  engine equivalent_to</span></span>
-<span><span class="co">#&gt; 27 j037    SP_EXP    mmrm          j013</span></span>
-<span><span class="co">#&gt; 28 j038    SP_EXP    nlme          j014</span></span>
-<span><span class="co">#&gt; 29 j039    SP_EXP glmmTMB          j015</span></span>
-<span><span class="co">#&gt; 34 j047    SP_LIN    nlme          j044</span></span></code></pre></div>
+<span><span class="co">#&gt;     job structure engine equivalent_to</span></span>
+<span><span class="co">#&gt; 28 j038    SP_EXP   nlme          j014</span></span>
+<span><span class="co">#&gt; 34 j047    SP_LIN   nlme          j044</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="choosing">Choosing<a class="anchor" aria-label="anchor" href="#choosing"></a>
@@ -664,6 +662,28 @@ Read it alongside the covariance panels, not in place of them.</p>
 <span><span class="co">#&gt;   reml = TRUE,</span></span>
 <span><span class="co">#&gt;   control = mmrm::mmrm_control(method = "Satterthwaite")</span></span>
 <span><span class="co">#&gt; )</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="a-treatment-contrast-at-a-visit">A treatment contrast at a visit<a class="anchor" aria-label="anchor" href="#a-treatment-contrast-at-a-visit"></a>
+</h2>
+<p>Select an <code>mmrm</code> fit for the treatment comparison. The
+following example estimates TRT minus PBO at the last scheduled visit
+with a pointwise 95% interval. The reference grid reports the baseline
+value and the factor frequencies.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">contrast_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_fit.html">lmm_fit</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_spec.html">lmm_spec</a></span><span class="op">(</span><span class="va">study</span>, resid <span class="op">=</span> <span class="st">"CS"</span><span class="op">)</span>, <span class="va">study</span>, <span class="st">"mmrm"</span><span class="op">)</span></span>
+<span><span class="va">visit_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_visit_contrast.html">lmm_visit_contrast</a></span><span class="op">(</span><span class="va">contrast_fit</span>, <span class="st">"VIS4"</span>, <span class="st">"TRT"</span>, <span class="st">"PBO"</span><span class="op">)</span></span>
+<span><span class="va">visit_result</span><span class="op">$</span><span class="va">contrast</span></span>
+<span><span class="co">#&gt;   visit treatment reference estimate       se       df    lower    upper</span></span>
+<span><span class="co">#&gt; 1  VIS4       TRT       PBO 4.936975 1.168538 518.9253 2.641327 7.232622</span></span>
+<span><span class="co">#&gt;        p.value</span></span>
+<span><span class="co">#&gt; 1 2.823771e-05</span></span>
+<span><span class="va">visit_result</span><span class="op">$</span><span class="va">df_method</span></span>
+<span><span class="co">#&gt; [1] "Satterthwaite"</span></span>
+<span><span class="va">visit_result</span><span class="op">$</span><span class="va">reference_grid</span></span>
+<span><span class="co">#&gt;   ARMCD AVISIT  FEV1_BL .wgt.</span></span>
+<span><span class="co">#&gt; 1   PBO   VIS4 40.23596    67</span></span>
+<span><span class="co">#&gt; 2   TRT   VIS4 40.23596    67</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

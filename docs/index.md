@@ -88,6 +88,15 @@ appear in the menu.
 | Comparison | Akaike weights, a corridor, likelihood ratio tests with boundary correction, equivalent structures, pooling of engines for Gaussian models |
 | Diagnostics | Gaussian: covariance against the data, variogram, autocorrelation, random effects, leave-one-subject-out influence. Non-Gaussian: simulation-based quantile residuals, uniformity, outliers, dispersion, zeros, conditional Pearson dispersion (counts), calibration, binned residuals |
 
+Use `lmm_plan(..., study = study, cohort = "common")` to fit every
+candidate on the same eligible observations. Use
+`lmm_compare(..., gr_diagnostics = TRUE)` to show local G/R sensitivity
+for supported mixed models inside the criterion corridor. With a fitted
+`mmrm` model, [`lmm_visit_contrast()`](reference/lmm_visit_contrast.md)
+estimates a treatment difference at a requested visit. The result
+includes a confidence interval, degrees of freedom, and the reference
+grid. It requires `emmeans`.
+
 ## Limits
 
 - `lme4` has no residual covariance structure, so marginal models use
@@ -126,6 +135,7 @@ appear in the menu.
     Rscript -e 'testthat::test_local(".")'          # tests; set NOT_CRAN=true for the plot snapshots
     Rscript scripts/run-doc-code.R vignettes/*.Rmd  # runs the code of the vignettes without rendering
     Rscript scripts/run-example-code.R              # runs the examples of every help page
+    Rscript scripts/check-engines.R                 # executable parity checks and engine versions
 
 Building and checking the package (`R CMD build`, `R CMD check`) and
 rendering the vignettes are done on request; the scripts above do none

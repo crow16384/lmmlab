@@ -101,8 +101,8 @@ correlation, the plain chi-square.
 `#>   *  1 j003  RI_SLOPE_DIAG          lme4     3   1759.215      0.00   0.929 corridor`\
 `#>      2 j005  RI_SLOPE_UN            lme4     4   1764.355      5.14   0.071 `\
 `#>      3 j001  RI                     lme4     2   1796.829     37.61   0.000 `\
-`#>   LRT j001 vs j003: chisq = 42.796, df = 1, p = 3.038e-11  [0.5 chisq(0) + 0.5 chisq(1), variance component on the boundary]`\
-`#>   LRT j003 vs j005: chisq = 0.041, df = 1, p = 0.8395  [chisq(1)]`\
+`#>   LRT j001 vs j003: statistic = 42.796, df = 1, p = 3.038e-11  [0.5 chisq(0) + 0.5 chisq(1), variance component on the boundary]`\
+`#>   LRT j003 vs j005: statistic = 0.041, df = 1, p = 0.8395  [chisq(1)]`\
 `#>   (LRT between non-adjacent nested models are in $lrt)`\
 `#> `\
 `#> [g2] gaussian, identity link, REML, engine nlme: 3 fits, 3 ranked`\
@@ -110,8 +110,8 @@ correlation, the plain chi-square.
 `#>   *  1 j004  RI_SLOPE_DIAG          nlme     3   1759.215      0.00   0.929 corridor`\
 `#>      2 j006  RI_SLOPE_UN            nlme     4   1764.355      5.14   0.071 `\
 `#>      3 j002  RI                     nlme     2   1796.829     37.61   0.000 `\
-`#>   LRT j002 vs j004: chisq = 42.796, df = 1, p = 3.038e-11  [0.5 chisq(0) + 0.5 chisq(1), variance component on the boundary]`\
-`#>   LRT j004 vs j006: chisq = 0.041, df = 1, p = 0.8395  [chisq(1)]`\
+`#>   LRT j002 vs j004: statistic = 42.796, df = 1, p = 3.038e-11  [0.5 chisq(0) + 0.5 chisq(1), variance component on the boundary]`\
+`#>   LRT j004 vs j006: statistic = 0.041, df = 1, p = 0.8395  [chisq(1)]`\
 `#>   (LRT between non-adjacent nested models are in $lrt)`\
 `#> `\
 `#> Fits of different engines are in separate groups; pool_engines = TRUE pools Gaussian ones.`\

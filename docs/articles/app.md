@@ -31,9 +31,11 @@ addins to the menu after RStudio is restarted.
     use it, what to watch for. The candidate list shows what was kept
     and why anything was dropped. Open **Step-by-step examples: visit
     and time** for five separate model guides and a comparison.
-5.  **Plan and fit.** The engines and the number of fits are shown
-    before anything is fitted. The progress bar reports each completed
-    fit, its engine and status.
+5.  **Plan and fit.** The plan previews the engines, observation counts
+    and exclusions. Select a common cohort to use the intersection of
+    eligible rows. With `callr` installed, plans of ten fits or more run
+    in the background. Stop fitting at any time and rerun the same plan
+    to resume from completed jobs in this app session.
 6.  **Compare and select.** The criterion and the corridor, a plot of
     the candidates, the table, and the chosen model with its standalone
     code.
@@ -101,7 +103,7 @@ what the application builds is a session:
 `s`` ``<-`` `[`lmm_session_do`](../reference/lmm_session.md)`(``s``, ``"model"``, family ``=`` ``"gaussian"``)`\
 [`cat`](https://rdrr.io/r/base/cat.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``s``)``, sep ``=`` ``"\n"``)`\
 `#> # lmmlab analysis script. Data: Loblolly (hash 607ea4cc).`\
-`#> # Built with R 4.6.2, lmmlab 0.0.5, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.`\
+`#> # Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.`\
 `` #> # `data` must be that data frame. ``\
 `#> library(lmmlab)`\
 `#> `\

@@ -4,7 +4,13 @@
 \alias{lmm_plan}
 \title{Fitting plan: which fits will run}
 \usage{
-lmm_plan(cands, engines = NULL, max_fits = 200L)
+lmm_plan(
+  cands,
+  engines = NULL,
+  max_fits = 200L,
+  study = NULL,
+  cohort = c("candidate", "common")
+)
 }
 \arguments{
 \item{cands}{An \code{lmm_candidates}.}
@@ -12,9 +18,15 @@ lmm_plan(cands, engines = NULL, max_fits = 200L)
 \item{engines}{Engines to use, or \code{NULL} for the default engine of each candidate.}
 
 \item{max_fits}{Upper cap on the number of jobs; a larger plan is refused until the cap is raised.}
+
+\item{study}{Optional original \code{lmm_study} for previewing the eligible observations of each job.}
+
+\item{cohort}{With \code{"candidate"}, preview the rows each job can use. With \code{"common"},
+require \code{study} and restrict all planned jobs to the intersection of their eligible rows.}
 }
 \value{
-An \code{lmm_plan} (\verb{$jobs}, counts).
+An \code{lmm_plan} with \verb{$jobs} and counts. With \code{study}, the plan also
+includes \verb{$eligible_rows} by job, expected cohort counts and exclusion reasons.
 }
 \description{
 Expands the kept candidates into jobs (candidate x engine) and reports their number before

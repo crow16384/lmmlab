@@ -4,7 +4,7 @@
 \alias{lmm_fit_all}
 \title{Fit every job of a plan}
 \usage{
-lmm_fit_all(plan, study, progress = NULL)
+lmm_fit_all(plan, study, progress = NULL, checkpoint = NULL)
 }
 \arguments{
 \item{plan}{An \code{lmm_plan}.}
@@ -14,6 +14,9 @@ lmm_fit_all(plan, study, progress = NULL)
 \item{progress}{Optional function called after each fit with the completed job row,
 its fit, the number completed and the total number of planned fits. It does not
 affect the result table or the saved analysis.}
+
+\item{checkpoint}{Optional directory for completed fits. A subsequent run with
+matching data, plan and R and engine versions reuses completed jobs.}
 }
 \value{
 An \code{lmm_fit_set}: \verb{$table}, \verb{$fits} (named by job), \verb{$seconds}, \verb{$plan}.

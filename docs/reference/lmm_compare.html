@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,8 @@ weights and a recommendation, and the likelihood-ratio tests between nested cand
 <span>  corridor <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  force <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  pool_engines <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  equiv_tol <span class="op">=</span> <span class="fl">0.001</span></span>
+<span>  equiv_tol <span class="op">=</span> <span class="fl">0.001</span>,</span>
+<span>  gr_diagnostics <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -114,10 +115,17 @@ weights and a recommendation, and the likelihood-ratio tests between nested cand
 <dt id="arg-equiv-tol">equiv_tol<a class="anchor" aria-label="anchor" href="#arg-equiv-tol"></a></dt>
 <dd><p>Tolerance for equivalent candidates.</p></dd>
 
+
+<dt id="arg-gr-diagnostics">gr_diagnostics<a class="anchor" aria-label="anchor" href="#arg-gr-diagnostics"></a></dt>
+<dd><p>If <code>TRUE</code>, compute local G/R sensitivity for supported mixed
+Gaussian fits within the corridor of each group. The diagnostics are advisory.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An <code>lmm_compare</code> (<code>$table</code>, <code>$groups</code>, <code>$lrt</code>).</p>
+    <p>An <code>lmm_compare</code> (<code>$table</code>, <code>$groups</code>, <code>$lrt</code>). With <code>gr_diagnostics = TRUE</code>,
+the table includes G/R status, joint rank and smallest angle in degrees, and
+<code>$gr</code> contains the sensitivity details by job when at least one fit was assessed.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -129,7 +137,10 @@ grid are kept within their engine; every non-Gaussian group also stays within on
 <p>Only fits with status <code>ok</code> or <code>warning</code> and finite criteria are ranked. <code>nonconverged</code>,
 <code>singular</code> and <code>error</code> fits are listed with the reason; <code>force</code> puts a fit with finite criteria
 back. A fit that duplicates an earlier candidate (equal likelihood, fixed effects and
-covariance within <code>equiv_tol</code>) is marked <code>equivalent_to</code> and neither ranked nor given weight.</p>
+covariance within <code>equiv_tol</code>) is marked <code>equivalent_to</code> and neither ranked nor given weight.
+A Gaussian candidate remains ranked when its likelihood and fixed effects agree with
+another candidate but their covariance agreement cannot be verified.
+<code>equivalence_unverified_with</code> identifies the earlier candidate in that case.</p>
 <p><code>delta</code> is the criterion minus its minimum in the group; <code>weight</code> is <code>exp(-delta / 2)</code>
 normalised in the group (for BIC an approximate posterior model probability). The <code>corridor</code>
 marks models within that many units of the best one; it is a convention for "near-equivalent",
@@ -139,7 +150,9 @@ not a test. Ties are broken by fewer covariance parameters, then by job order.</
 parameter difference as degrees of freedom. When exactly one variance component is tested at
 zero (random intercept against random slope) the reference is the mixture
 0.5 chisq(d - 1) + 0.5 chisq(d), and the row says so. The mean model is identical within a
-group, so REML likelihoods are valid for these tests.</p>
+group, so REML likelihoods can be compared. A nested pair can have an unavailable
+p-value, for example when independent residuals are the null model for ARMA(1,1).
+The LRT table retains the statistic and gives the reason in <code>note</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

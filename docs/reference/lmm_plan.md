@@ -13,7 +13,13 @@ it depends on the data.
 ## Usage
 
 ``` r
-lmm_plan(cands, engines = NULL, max_fits = 200L)
+lmm_plan(
+  cands,
+  engines = NULL,
+  max_fits = 200L,
+  study = NULL,
+  cohort = c("candidate", "common")
+)
 ```
 
 ## Arguments
@@ -31,6 +37,19 @@ lmm_plan(cands, engines = NULL, max_fits = 200L)
   Upper cap on the number of jobs; a larger plan is refused until the
   cap is raised.
 
+- study:
+
+  Optional original `lmm_study` for previewing the eligible observations
+  of each job.
+
+- cohort:
+
+  With `"candidate"`, preview the rows each job can use. With
+  `"common"`, require `study` and restrict all planned jobs to the
+  intersection of their eligible rows.
+
 ## Value
 
-An `lmm_plan` (`$jobs`, counts).
+An `lmm_plan` with `$jobs` and counts. With `study`, the plan also
+includes `$eligible_rows` by job, expected cohort counts and exclusion
+reasons.

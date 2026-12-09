@@ -109,8 +109,10 @@ lmm_spec(
 - variance_by:
 
   Optional factor, character, or logical column for separate residual
-  standard deviations in Gaussian nlme models. Use it with a homogeneous
-  residual structure supported by nlme, such as `"VC"` or `"SP_EXP"`.
+  standard deviations in Gaussian models. nlme supports homogeneous
+  residual structures such as `"VC"` or `"SP_EXP"`. glmmTMB supports
+  `resid = "VC"` with or without random effects, using a log link for
+  the residual standard deviation.
 
   With `time = "cat"`, a visit factor can define the mean while
   `random_time` defines the slope and `correlation_time` defines
@@ -129,7 +131,7 @@ An `lmm_spec`.
 Designs: `"marginal"` (no random effects; residual structure over
 visits; Gaussian), `"ranef"` (random effects, independent residuals;
 Gaussian or GLMM), `"mixed"` (random effects plus residual structure;
-Gaussian, nlme).
+Gaussian, see engine support below).
 
 ## Examples
 

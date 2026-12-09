@@ -18,7 +18,7 @@ covariance structures.
 | specification | [`lmm_spec()`](lmm_spec.md), [`lmm_spec_engines()`](lmm_spec_engines.md), [`lmm_code()`](lmm_code.md), [`lmm_family_list()`](lmm_family_list.md), [`lmm_response_type()`](lmm_response_type.md) |
 | covariance structures | [`lmm_cov_list()`](lmm_cov_list.md), [`lmm_ranef_list()`](lmm_ranef_list.md), [`lmm_cov()`](lmm_cov.md), [`lmm_cov_matrix()`](lmm_cov_matrix.md), [`lmm_cov_nested_in()`](lmm_cov_nested_in.md) |
 | candidates and fits | [`lmm_candidates()`](lmm_candidates.md), [`lmm_plan()`](lmm_plan.md), [`lmm_fit_all()`](lmm_fit_all.md), [`lmm_fit()`](lmm_fit.md), [`lmm_fit_ladder()`](lmm_fit_ladder.md), [`lmm_fit_table()`](lmm_fit_table.md), [`lmm_get_fit()`](lmm_fit_table.md) |
-| comparison, selection | [`lmm_compare()`](lmm_compare.md), [`lmm_select()`](lmm_select.md) |
+| comparison, selection, contrasts | [`lmm_compare()`](lmm_compare.md), [`lmm_select()`](lmm_select.md), [`lmm_visit_contrast()`](lmm_visit_contrast.md) |
 | results of a fit | [`lmm_coef()`](lmm_coef.md), [`lmm_residuals()`](lmm_residuals.md), [`lmm_vcov()`](lmm_vcov.md), [`lmm_ranef()`](lmm_vcov.md), [`lmm_cov_matrices()`](lmm_cov_matrices.md) |
 | diagnostics | [`lmm_diagnose()`](lmm_diagnose.md), [`lmm_plots()`](lmm_plot.md), [`lmm_plot()`](lmm_plot.md), [`theme_lmmlab()`](theme_lmmlab.md) |
 | wizard, sessions | [`lmm_wizard()`](lmm_wizard.md), [`lmm_session()`](lmm_session.md), [`lmm_session_script()`](lmm_session.md), [`lmm_prompt_script()`](lmm_prompt_script.md) |

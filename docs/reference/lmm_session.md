@@ -7,8 +7,8 @@ the wizard are interchangeable. Actions, in order: `data`, `roles`
 (arguments of [`lmm_roles()`](lmm_roles.md)), `model` (arguments of
 [`lmm_spec()`](lmm_spec.md) that all candidates share), `structures`
 (`space`, `resid`, `ranef`, `include`, `exclude` of
-[`lmm_candidates()`](lmm_candidates.md)), `plan` (`engines`,
-`max_fits`), `fit`, `compare` (arguments of
+[`lmm_candidates()`](lmm_candidates.md)), `plan` (`engines`, `max_fits`,
+`cohort`), `fit`, `compare` (arguments of
 [`lmm_compare()`](lmm_compare.md)), `select` (`id`), `diagnose` (`group`
 and the arguments of [`lmm_diagnose()`](lmm_diagnose.md)), `plots`
 (`which`) and `export` (`dir`, `what`).
@@ -18,15 +18,21 @@ and the arguments of [`lmm_diagnose()`](lmm_diagnose.md)), `plots`
 ``` r
 lmm_session(data, name = NULL)
 
-lmm_session_do(session, action, ..., .progress = NULL)
+lmm_session_do(session, action, ..., .progress = NULL, .checkpoint = NULL)
 
 lmm_session_journal(session)
 
-lmm_session_replay(x, data, upto = NULL, export = FALSE)
+lmm_session_replay(x, data, upto = NULL, export = FALSE, .checkpoint = NULL)
 
 lmm_session_save(session, file, include_data = FALSE)
 
-lmm_session_load(file, data = NULL, upto = NULL, export = FALSE)
+lmm_session_load(
+  file,
+  data = NULL,
+  upto = NULL,
+  export = FALSE,
+  .checkpoint = NULL
+)
 
 lmm_session_script(session)
 ```
@@ -56,8 +62,13 @@ lmm_session_script(session)
 - .progress:
 
   Optional callback for the `fit` action, passed to
-  [`lmm_fit_all()`](lmm_fit_all.md). It is transient and is never stored
-  in the session journal.
+  [`lmm_fit_all()`](lmm_fit_all.md).
+
+- .checkpoint:
+
+  Optional local checkpoint directory for fitting. It is transient and
+  omitted from the journal and generated session script. It is transient
+  and is never stored in the session journal.
 
 - x:
 
@@ -122,7 +133,7 @@ lmm_session_journal(s)
 #> 4 4 structures            space = "marginal", resid = c("VC", "SP_EXP")
 lmm_session_script(s)
 #> # lmmlab analysis script. Data: Loblolly (hash 3cdad3eb).
-#> # Built with R 4.6.2, lmmlab 0.0.5, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.
+#> # Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.
 #> # `data` must be that data frame.
 #> library(lmmlab)
 #> 

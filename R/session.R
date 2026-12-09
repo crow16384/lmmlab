@@ -48,12 +48,14 @@
     run = function(s, a) list(cands = do.call(lmm_candidates, c(list(s$state$study), s$state$model_args, a))),
     script = function(s, a) .call_text("cands", "lmm_candidates", "study", c(s$state$model_args, a))),
   plan = list(
-    needs = "cands", sets = "plan",
-    run = function(s, a) list(plan = do.call(lmm_plan, c(list(s$state$cands), a))),
-    script = function(s, a) .call_text("plan", "lmm_plan", "cands", a)),
+    needs = c("cands", "study"), sets = "plan",
+    run = function(s, a) list(plan = do.call(lmm_plan, c(list(s$state$cands, study = s$state$study), a))),
+    script = function(s, a) .call_text("plan", "lmm_plan", c("cands", "study = study"), a)),
   fit = list(
     needs = "plan", sets = "set",
-    run = function(s, a, progress = NULL) list(set = lmm_fit_all(s$state$plan, s$state$study, progress = progress)),
+    run = function(s, a, progress = NULL, checkpoint = NULL) {
+      list(set = lmm_fit_all(s$state$plan, s$state$study, progress = progress, checkpoint = checkpoint))
+    },
     script = function(s, a) .call_text("set", "lmm_fit_all", c("plan", "study"))),
   compare = list(
     needs = "set", sets = "cmp",
@@ -106,7 +108,7 @@
 #' through the wizard are interchangeable. Actions, in order: `data`, `roles` (arguments of
 #' `lmm_roles()`), `model` (arguments of `lmm_spec()` that all candidates share), `structures`
 #' (`space`, `resid`, `ranef`, `include`, `exclude` of `lmm_candidates()`), `plan` (`engines`,
-#' `max_fits`), `fit`, `compare` (arguments of `lmm_compare()`), `select` (`id`), `diagnose`
+#' `max_fits`, `cohort`), `fit`, `compare` (arguments of `lmm_compare()`), `select` (`id`), `diagnose`
 #' (`group` and the arguments of `lmm_diagnose()`), `plots` (`which`) and `export` (`dir`, `what`).
 #'
 #' `lmm_session_do()` runs one action. Repeating an action with the same arguments changes nothing
@@ -128,6 +130,8 @@
 #' @param action One of the action names above.
 #' @param ... Arguments of the action, as in the corresponding API function.
 #' @param .progress Optional callback for the `fit` action, passed to `lmm_fit_all()`.
+#' @param .checkpoint Optional local checkpoint directory for fitting. It is
+#'   transient and omitted from the journal and generated session script.
 #'   It is transient and is never stored in the session journal.
 #' @param x A session or a journal (list of entries `list(action, args)`).
 #' @param upto Replay only up to and including this action.
@@ -164,13 +168,14 @@ lmm_session <- function(data, name = NULL) {
 
 #' @rdname lmm_session
 #' @export
-lmm_session_do <- function(session, action, ..., .progress = NULL) {
+lmm_session_do <- function(session, action, ..., .progress = NULL, .checkpoint = NULL) {
   .check_session(session)
   if (!is.character(action) || length(action) != 1L || !action %in% .action_order) {
     .abort(paste0("`action` must be one of: ", paste(.action_order, collapse = ", "), "."), "lmmlab_bad_arg")
   }
   def <- .actions[[action]]; args <- .clean_args(list(...)); k <- match(action, .action_order)
   if (!is.null(.progress) && action != "fit") .abort("`.progress` is only available for the `fit` action.", "lmmlab_bad_arg")
+  if (!is.null(.checkpoint) && action != "fit") .abort("`.checkpoint` is only available for the `fit` action.", "lmmlab_bad_arg")
   miss <- setdiff(def$needs, names(session$state))
   if (length(miss)) .abort(paste0("Action '", action, "' needs the result of an earlier step (", paste(miss, collapse = ", "), "); run the earlier actions first."), "lmmlab_session_order")
   at <- vapply(session$journal, function(e) match(e$action, .action_order), 0L)
@@ -182,7 +187,7 @@ lmm_session_do <- function(session, action, ..., .progress = NULL) {
     drop <- names(.action_owner)[match(.action_owner, .action_order) >= k]
     nxt$state[drop] <- NULL
   }
-  upd <- if (action == "fit") def$run(nxt, args, progress = .progress) else def$run(nxt, args)
+  upd <- if (action == "fit") def$run(nxt, args, progress = .progress, checkpoint = .checkpoint) else def$run(nxt, args)
   for (n in names(upd)) nxt$state[[n]] <- upd[[n]]
   nxt$step <- action
   nxt
@@ -200,7 +205,7 @@ lmm_session_journal <- function(session) {
 
 #' @rdname lmm_session
 #' @export
-lmm_session_replay <- function(x, data, upto = NULL, export = FALSE) {
+lmm_session_replay <- function(x, data, upto = NULL, export = FALSE, .checkpoint = NULL) {
   journal <- if (inherits(x, "lmm_session")) x$journal else x
   if (!is.list(journal) || !length(journal) || !identical(journal[[1L]]$action, "data")) .abort("A journal starts with the `data` action.", "lmmlab_bad_arg")
   if (!is.null(upto) && !upto %in% .action_order) .abort("`upto` must be an action name.", "lmmlab_bad_arg")
@@ -208,7 +213,8 @@ lmm_session_replay <- function(x, data, upto = NULL, export = FALSE) {
   for (e in journal[-1L]) {
     if (!is.null(upto) && match(e$action, .action_order) > match(upto, .action_order)) break
     if (identical(e$action, "export") && !export) next
-    s <- do.call(lmm_session_do, c(list(s, e$action), e$args))
+    checkpoint <- if (identical(e$action, "fit")) list(.checkpoint = .checkpoint)
+    s <- do.call(lmm_session_do, c(list(s, e$action), e$args, checkpoint))
   }
   if (inherits(x, "lmm_session")) s$events <- x$events
   s
@@ -227,7 +233,7 @@ lmm_session_save <- function(session, file, include_data = FALSE) {
 
 #' @rdname lmm_session
 #' @export
-lmm_session_load <- function(file, data = NULL, upto = NULL, export = FALSE) {
+lmm_session_load <- function(file, data = NULL, upto = NULL, export = FALSE, .checkpoint = NULL) {
   obj <- readRDS(file)
   if (!is.list(obj) || !identical(obj$schema, .session_schema)) .abort("Not an lmmlab session file (schema mismatch).", "lmmlab_bad_session")
   if (is.null(data)) data <- obj$data
@@ -243,7 +249,7 @@ lmm_session_load <- function(file, data = NULL, upto = NULL, export = FALSE) {
       list(message = paste0("Versions differ from the saved session: ", paste0(diff, " ", ifelse(is.na(was[diff]), "-", was[diff]), " -> ", ifelse(is.na(now[diff]), "-", now[diff]), collapse = "; "),
                             ". Results may differ."), call = NULL)))
   }
-  s <- lmm_session_replay(obj$journal, data, upto = upto, export = export)
+  s <- lmm_session_replay(obj$journal, data, upto = upto, export = export, .checkpoint = .checkpoint)
   s$events <- .dflt(obj$events, list())
   s
 }
@@ -295,6 +301,7 @@ print.lmm_session <- function(x, ...) {
     if (!is.null(st$cands)) csv("tables/candidates.csv", st$cands$table)
     if (!is.null(st$set)) csv("tables/fit-table.csv", lmm_fit_table(st$set))
     if (!is.null(st$cmp)) csv("tables/comparison.csv", st$cmp$table)
+    if (!is.null(st$cmp[["gr"]])) csv("tables/comparison-gr-sensitivity.csv", st$cmp$gr)
     if (!is.null(st$sel)) csv("tables/selection.csv", st$sel$selection)
     if (!is.null(st$diag)) {
       d <- st$diag

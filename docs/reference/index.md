@@ -88,6 +88,8 @@ matrices.
 - [`lmm_coef()`](lmm_coef.md) : Coefficient table of a fit
 - [`lmm_vcov()`](lmm_vcov.md) [`lmm_ranef()`](lmm_vcov.md) :
   Fixed-effect covariance matrix and random-effect predictions of a fit
+- [`lmm_visit_contrast()`](lmm_visit_contrast.md) : Treatment contrast
+  at one MMRM visit
 - [`lmm_residuals()`](lmm_residuals.md) : Residuals of a fit
 
 ## Diagnostics and plots

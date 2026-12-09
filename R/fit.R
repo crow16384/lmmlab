@@ -46,16 +46,21 @@
 }
 
 # Rows of the prepared data that the engine can use (complete model variables).
-.used_rows <- function(data, spec, check_formula = .has_time_overrides(spec)) {
-  vars <- all.vars(stats::as.formula(spec$fixed$formula))
-  vars <- c(vars, spec$roles$subject)
+.fit_variables <- function(spec, engine = NULL) {
+  vars <- c(all.vars(stats::as.formula(spec$fixed$formula)), spec$roles$subject)
   if (!is.null(spec$resid)) {
     rq <- lmm_cov(spec$resid)$requires
     vars <- c(vars, if (rq == "visit_index") spec$time$vis_var else if (rq == "time_coordinate") .correlation_time_var(spec))
   }
   if (!is.null(spec$ranef) && spec$ranef != "RI") vars <- c(vars, .random_time_var(spec))
-  vars <- c(vars, spec$time$variance_by)
-  vars <- unique(vars[vars %in% names(data)])
+  if (identical(engine, "glmmTMB") && identical(spec$resid, "VC") && is.null(spec$time$variance_by)) {
+    vars <- c(vars, if (is.na(spec$time$vis_var)) spec$time$cont_var else spec$time$vis_var)
+  }
+  unique(c(vars, spec$time$variance_by))
+}
+
+.used_rows <- function(data, spec, check_formula = .has_time_overrides(spec), engine = NULL) {
+  vars <- intersect(.fit_variables(spec, engine), names(data))
   keep <- stats::complete.cases(data[, vars, drop = FALSE])
   if (check_formula && any(keep)) {
     mf <- stats::model.frame(stats::as.formula(spec$fixed$formula), data[keep, , drop = FALSE],
@@ -130,6 +135,13 @@
          NULL)
 }
 
+.load_fit_engine <- function(fit) {
+  pkg <- .adapter(fit$engine)$pkg
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    .abort(paste0("Install ", pkg, " to use this fitted model."), "lmmlab_not_available")
+  }
+}
+
 #' Fit a specification with one engine
 #'
 #' Runs the code of [lmm_code()] on the study data and returns a unified record. Engine errors,
@@ -193,10 +205,14 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
 
 # Fit `spec` with `engine` on the data frame `data` (already prepared); the single path used by
 # lmm_fit() and by the leave-one-subject-out refits of the diagnostics.
-.run_fit <- function(spec, data, engine, engine_default, control = NULL) {
+.run_fit <- function(spec, data, engine, engine_default, control = NULL, cohort_rows = NULL) {
   ad <- .adapter(engine)
   if (is.null(ad)) .abort(paste0("The ", engine, " adapter is not implemented yet."), "lmmlab_not_implemented")
   code <- unclass(lmm_code(spec, engine, control = control))
+  if (!is.null(cohort_rows)) {
+    filter <- sprintf("data <- data[rownames(data) %%in%% %s, , drop = FALSE]", .q(cohort_rows))
+    code <- append(code, filter, after = which(startsWith(code, "fit <- "))[1L] - 1L)
+  }
   rec <- structure(list(
     engine = engine, engine_default = engine_default, spec_hash = spec$hash, spec = spec,
     control = control,
@@ -204,6 +220,7 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
       if (requireNamespace(ad$pkg, quietly = TRUE)) as.character(utils::packageVersion(ad$pkg)) else NA_character_, ad$pkg)),
     code = code, estimation = spec$estimation, family = spec$family),
     class = "lmm_fit")
+  if (!is.null(cohort_rows)) rec$cohort_rows <- cohort_rows
   warns <- character(); msgs <- character()
   if (!requireNamespace(ad$pkg, quietly = TRUE)) {
     return(.finish_error(rec, paste0("package '", ad$pkg, "' is not installed"), warns, msgs, 0))

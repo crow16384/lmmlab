@@ -45,29 +45,40 @@
          0.5 * stats::pchisq(stat, d, lower.tail = FALSE)
     return(list(p = p, ref = sprintf("0.5 chisq(%d) + 0.5 chisq(%d), variance component on the boundary", d - 1L, d)))
   }
-  ref <- if (q > 1L) sprintf("chisq(%d), conservative: %d variance components on the boundary", d, q) else sprintf("chisq(%d)", d)
-  list(p = stats::pchisq(stat, d, lower.tail = FALSE), ref = ref)
+  list(p = stats::pchisq(stat, d, lower.tail = FALSE), ref = sprintf("chisq(%d)", d))
+}
+
+.lrt_unavailable <- function(sa, sb, q) {
+  if (identical(sa$resid, "VC") && identical(sb$resid, "ARMA11")) {
+    return("The AR and MA parameters can cancel under independent residuals, leaving the ARMA parameters unidentified.")
+  }
+  if (q > 1L) return("This comparison places multiple variance components on the boundary.")
+  NA_character_
 }
 
 # Same model in two parametrizations (or two candidates that coincide): equal likelihood,
 # equal fixed effects and, for Gaussian models, equal marginal covariance matrices.
+# NA means that the fitted covariance could not be verified.
 .equivalent <- function(fa, fb, tol) {
   if (!identical(fa$npar_cov, fb$npar_cov) || !is.finite(fa$logLik) || !is.finite(fb$logLik)) return(FALSE)
   if (abs(fa$logLik - fb$logLik) > tol) return(FALSE)
   ca <- fa$coef$estimate; cb <- fb$coef$estimate
-  if (length(ca) != length(cb) || max(abs(ca - cb)) > tol * max(1, max(abs(ca)))) return(FALSE)
+  if (length(ca) != length(cb) || any(!is.finite(c(ca, cb))) ||
+      max(abs(ca - cb)) > tol * max(1, max(abs(ca)))) return(FALSE)
   if (identical(fa$family, "gaussian")) {
     ma <- tryCatch(lmm_cov_matrices(fa), error = function(e) NULL)
     mb <- tryCatch(lmm_cov_matrices(fb), error = function(e) NULL)
-    if (!is.null(ma) && !is.null(mb)) {
-      gap <- vapply(names(ma), function(s) {
-        i <- match(ma[[s]]$rows, mb[[s]]$rows)
-        a <- ma[[s]]$V; b <- mb[[s]]$V
-        if (anyNA(i) || length(i) != nrow(b)) return(Inf)
-        max(abs(a - b[i, i, drop = FALSE])) / max(abs(a))
-      }, numeric(1))
-      return(max(gap) <= tol)
-    }
+    if (is.null(ma) || is.null(mb) || !length(ma) || !length(mb)) return(NA)
+    if (!setequal(names(ma), names(mb))) return(FALSE)
+    gap <- vapply(names(ma), function(s) {
+      i <- match(ma[[s]]$rows, mb[[s]]$rows)
+      a <- ma[[s]]$V; b <- mb[[s]]$V
+      if (is.null(a) || is.null(b) || any(!is.finite(a)) || any(!is.finite(b))) return(NA_real_)
+      if (anyNA(i) || length(i) != nrow(a) || length(i) != nrow(b) || anyDuplicated(i)) return(Inf)
+      max(abs(a - b[i, i, drop = FALSE])) / max(abs(a), .Machine$double.xmin)
+    }, numeric(1))
+    if (any(gap > tol, na.rm = TRUE)) return(FALSE)
+    return(if (anyNA(gap)) NA else TRUE)
   }
   TRUE
 }
@@ -87,6 +98,9 @@
 #' `singular` and `error` fits are listed with the reason; `force` puts a fit with finite criteria
 #' back. A fit that duplicates an earlier candidate (equal likelihood, fixed effects and
 #' covariance within `equiv_tol`) is marked `equivalent_to` and neither ranked nor given weight.
+#' A Gaussian candidate remains ranked when its likelihood and fixed effects agree with
+#' another candidate but their covariance agreement cannot be verified.
+#' `equivalence_unverified_with` identifies the earlier candidate in that case.
 #'
 #' `delta` is the criterion minus its minimum in the group; `weight` is `exp(-delta / 2)`
 #' normalised in the group (for BIC an approximate posterior model probability). The `corridor`
@@ -98,7 +112,9 @@
 #' parameter difference as degrees of freedom. When exactly one variance component is tested at
 #' zero (random intercept against random slope) the reference is the mixture
 #' 0.5 chisq(d - 1) + 0.5 chisq(d), and the row says so. The mean model is identical within a
-#' group, so REML likelihoods are valid for these tests.
+#' group, so REML likelihoods can be compared. A nested pair can have an unavailable
+#' p-value, for example when independent residuals are the null model for ARMA(1,1).
+#' The LRT table retains the statistic and gives the reason in `note`.
 #'
 #' @param set An `lmm_fit_set`.
 #' @param criterion `"BIC"` (default), `"AICc"` or `"AIC"`.
@@ -106,11 +122,18 @@
 #' @param force Job ids to rank although their status excludes them.
 #' @param pool_engines Compare Gaussian fits across engines.
 #' @param equiv_tol Tolerance for equivalent candidates.
-#' @return An `lmm_compare` (`$table`, `$groups`, `$lrt`).
+#' @param gr_diagnostics If `TRUE`, compute local G/R sensitivity for supported mixed
+#'   Gaussian fits within the corridor of each group. The diagnostics are advisory.
+#' @return An `lmm_compare` (`$table`, `$groups`, `$lrt`). With `gr_diagnostics = TRUE`,
+#'   the table includes G/R status, joint rank and smallest angle in degrees, and
+#'   `$gr` contains the sensitivity details by job when at least one fit was assessed.
 #' @export
 lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, force = NULL,
-                        pool_engines = FALSE, equiv_tol = 1e-3) {
+                        pool_engines = FALSE, equiv_tol = 1e-3, gr_diagnostics = FALSE) {
   if (!inherits(set, "lmm_fit_set")) .abort("`set` must be an lmm_fit_set.", "lmmlab_bad_arg")
+  if (!is.logical(gr_diagnostics) || length(gr_diagnostics) != 1L || is.na(gr_diagnostics)) {
+    .abort("`gr_diagnostics` must be TRUE or FALSE.", "lmmlab_bad_arg")
+  }
   criterion <- match.arg(criterion)
   if (!is.numeric(corridor) || length(corridor) != 1L || corridor < 0) .abort("`corridor` must be a non-negative number.", "lmmlab_bad_arg")
   t <- set$table
@@ -149,14 +172,20 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
   t$reason[forced & !(t$status %in% c("ok", "warning"))] <- paste0("forced by the user (status ", t$status[forced & !(t$status %in% c("ok", "warning"))], ")")
   t$structure <- .struct_label(t$design, t$resid, t$ranef)
   t$equivalent_to <- NA_character_
+  t$equivalence_unverified_with <- NA_character_
   # equivalent candidates: keep the earliest job, mark the later ones
   for (g in unique(t$group)) {
     ix <- which(t$group == g & t$eligible)
     for (a in seq_along(ix)) for (b in seq_len(a - 1L)) {
       ia <- ix[a]; ib <- ix[b]
-      if (is.na(t$equivalent_to[ib]) && .equivalent(set$fits[[t$job[ib]]], set$fits[[t$job[ia]]], equiv_tol)) {
-        t$equivalent_to[ia] <- t$job[ib]; break
+      if (!is.na(t$equivalent_to[ib])) next
+      equivalent <- .equivalent(set$fits[[t$job[ib]]], set$fits[[t$job[ia]]], equiv_tol)
+      if (isTRUE(equivalent)) {
+        t$equivalent_to[ia] <- t$job[ib]
+        t$equivalence_unverified_with[ia] <- NA_character_
+        break
       }
+      if (is.na(equivalent) && is.na(t$equivalence_unverified_with[ia])) t$equivalence_unverified_with[ia] <- t$job[ib]
     }
   }
   t$ranked <- t$eligible & is.na(t$equivalent_to)
@@ -182,8 +211,11 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
       d <- t$npar_cov[b] - t$npar_cov[a]
       if (is.na(d) || d < 1L) next
       stat <- 2 * (t$logLik[b] - t$logLik[a]); q <- .extra_variances(specs[[a]], specs[[b]])
-      pv <- .lrt_p(stat, d, q)
-      note <- if (stat < -1e-6 * max(1, abs(t$logLik[a]))) "the larger model has the lower likelihood: a fit has probably not reached its optimum" else NA_character_
+      note <- .lrt_unavailable(specs[[a]], specs[[b]], q)
+      if (stat < -1e-6 * max(1, abs(t$logLik[a]))) {
+        note <- paste(c(stats::na.omit(note), "The larger model has the lower likelihood. Check whether both fits reached their optima."), collapse = " ")
+      }
+      pv <- if (is.na(note)) .lrt_p(stat, d, q) else list(p = NA_real_, ref = "unavailable")
       lrt[[length(lrt) + 1L]] <- data.frame(group = g, small = t$job[a], large = t$job[b], df = d,
                                             statistic = max(stat, 0), p.value = pv$p, reference = pv$ref, note = note,
                                             stringsAsFactors = FALSE)
@@ -210,10 +242,27 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
                best = t$job[t$group == g & t$recommended][1L], stringsAsFactors = FALSE)
   }))
   rownames(t) <- NULL
-  keep <- c("job", "cand", "group", "engine", "design", "structure", "status", "eligible", "reason", "equivalent_to",
+  keep <- c("job", "cand", "group", "engine", "design", "structure", "status", "eligible", "reason", "equivalent_to", "equivalence_unverified_with",
             "npar_cov", "logLik", "AIC", "AICc", "BIC", "delta", "weight", "rank", "in_corridor", "recommended")
-  structure(list(table = t[, keep], groups = groups, lrt = lrt, criterion = criterion, corridor = corridor,
-                 force = force, pool_engines = isTRUE(pool_engines), equiv_tol = equiv_tol, set = set), class = "lmm_compare")
+  cmp <- structure(list(table = t[, keep], groups = groups, lrt = lrt, criterion = criterion, corridor = corridor,
+                        force = force, pool_engines = isTRUE(pool_engines), equiv_tol = equiv_tol, set = set, gr = NULL),
+                   class = "lmm_compare")
+  if (gr_diagnostics) {
+    ix <- which(t$in_corridor %in% TRUE & t$family == "gaussian" & t$design == "mixed")
+    gr <- lapply(ix, function(i) {
+      f <- set$fits[[t$job[i]]]
+      if (!.supports_gr(f)) return(NULL)
+      sensitivity <- tryCatch(.gr_sensitivity(f, lmm_cov_matrices(f)), error = .gr_unavailable)
+      data.frame(job = t$job[i], group = t$group[i], sensitivity, stringsAsFactors = FALSE)
+    })
+    gr <- do.call(rbind, gr)
+    cmp["gr"] <- list(gr)
+    at <- match(t$job, gr$job)
+    cmp$table$gr_status <- if (is.null(gr)) NA_character_ else gr$status[at]
+    cmp$table$gr_joint_rank <- if (is.null(gr)) NA_integer_ else gr$joint_rank[at]
+    cmp$table$gr_min_angle_deg <- if (is.null(gr)) NA_real_ else gr$min_gr_angle_deg[at]
+  }
+  cmp
 }
 
 #' @export
@@ -227,11 +276,29 @@ print.lmm_compare <- function(x, ...) {
     r <- t[!is.na(t$rank), ]; r <- r[order(r$rank), ]
     if (nrow(r)) cat(sprintf("  %-1s %2d %-5s %-22s %-6s %3d %10.3f %9.2f %7.3f %s\n", ifelse(r$recommended, "*", " "), r$rank, r$job,
                              r$structure, r$engine, r$npar_cov, r[[x$criterion]], r$delta, r$weight, ifelse(r$in_corridor, "corridor", "")), sep = "")
+    unverified <- which(!is.na(r$equivalence_unverified_with))
+    if (length(unverified)) cat(sprintf("  %s vs %s: equivalence unverified (covariance unavailable)\n",
+                                       r$job[unverified], r$equivalence_unverified_with[unverified]), sep = "")
+    if (!is.null(x[["gr"]])) {
+      gr <- x$gr[x$gr$group == g, ]
+      for (i in seq_len(nrow(gr))) {
+        d <- gr[i, ]
+        label <- if (d$status == "unavailable") "" else paste0(", rank ", d$joint_rank, "/",
+                  d$parameters_g + d$parameters_r, ", angle ", formatC(d$min_gr_angle_deg, digits = 3, format = "g"), " degrees")
+        cat(sprintf("  G/R %s: %s%s%s\n", d$job, d$status, label,
+                    if (is.na(d$detail)) "" else paste0(". ", d$detail)))
+      }
+    }
     o <- t[is.na(t$rank), ]
     if (nrow(o)) cat(sprintf("    - %-5s %-22s %s\n", o$job, o$structure,
                              ifelse(!is.na(o$equivalent_to), paste0("equivalent to ", o$equivalent_to, " (same model, not counted twice)"), o$reason)), sep = "")
     l <- x$lrt[x$lrt$group == g & x$lrt$adjacent, ]
-    if (nrow(l)) cat(sprintf("  LRT %s vs %s: chisq = %.3f, df = %d, p = %.4g  [%s]\n", l$small, l$large, l$statistic, l$df, l$p.value, l$reference), sep = "")
+    if (nrow(l)) {
+      p <- ifelse(is.na(l$p.value), "unavailable", formatC(l$p.value, digits = 4, format = "g"))
+      detail <- ifelse(is.na(l$note), l$reference, l$note)
+      cat(sprintf("  LRT %s vs %s: statistic = %.3f, df = %d, p = %s  [%s]\n",
+                  l$small, l$large, l$statistic, l$df, p, detail), sep = "")
+    }
     if (any(x$lrt$group == g & !x$lrt$adjacent)) cat("  (LRT between non-adjacent nested models are in $lrt)\n")
   }
   if (!x$pool_engines && length(unique(x$groups$engine)) > 1L) {

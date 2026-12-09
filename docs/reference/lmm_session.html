@@ -4,13 +4,13 @@
 through the wizard are interchangeable. Actions, in order: data, roles (arguments of
 lmm_roles()), model (arguments of lmm_spec() that all candidates share), structures
 (space, resid, ranef, include, exclude of lmm_candidates()), plan (engines,
-max_fits), fit, compare (arguments of lmm_compare()), select (id), diagnose
+max_fits, cohort), fit, compare (arguments of lmm_compare()), select (id), diagnose
 (group and the arguments of lmm_diagnose()), plots (which) and export (dir, what)."><meta property="og:description" content="A session holds the data, the journal of actions and the results of every step. The wizard
 (lmm_wizard()) and a script use the same actions, so a session built by hand and one built
 through the wizard are interchangeable. Actions, in order: data, roles (arguments of
 lmm_roles()), model (arguments of lmm_spec() that all candidates share), structures
 (space, resid, ranef, include, exclude of lmm_candidates()), plan (engines,
-max_fits), fit, compare (arguments of lmm_compare()), select (id), diagnose
+max_fits, cohort), fit, compare (arguments of lmm_compare()), select (id), diagnose
 (group and the arguments of lmm_diagnose()), plots (which) and export (dir, what)."><meta property="og:image" content="/logo.png"><meta name="theme-color" content="#070b14"><style>.lmm-lang { margin: .5rem 0 1.2rem; font-size: .9rem; } .lmm-lang a, .lmm-lang strong { margin-right: .55rem; }</style><script>
 document.addEventListener('DOMContentLoaded', function () {
   const pairs = {
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
 through the wizard are interchangeable. Actions, in order: <code>data</code>, <code>roles</code> (arguments of
 <code><a href="lmm_roles.html">lmm_roles()</a></code>), <code>model</code> (arguments of <code><a href="lmm_spec.html">lmm_spec()</a></code> that all candidates share), <code>structures</code>
 (<code>space</code>, <code>resid</code>, <code>ranef</code>, <code>include</code>, <code>exclude</code> of <code><a href="lmm_candidates.html">lmm_candidates()</a></code>), <code>plan</code> (<code>engines</code>,
-<code>max_fits</code>), <code>fit</code>, <code>compare</code> (arguments of <code><a href="lmm_compare.html">lmm_compare()</a></code>), <code>select</code> (<code>id</code>), <code>diagnose</code>
+<code>max_fits</code>, <code>cohort</code>), <code>fit</code>, <code>compare</code> (arguments of <code><a href="lmm_compare.html">lmm_compare()</a></code>), <code>select</code> (<code>id</code>), <code>diagnose</code>
 (<code>group</code> and the arguments of <code><a href="lmm_diagnose.html">lmm_diagnose()</a></code>), <code>plots</code> (<code>which</code>) and <code>export</code> (<code>dir</code>, <code>what</code>).</p>
     </div>
 
@@ -94,15 +94,21 @@ through the wizard are interchangeable. Actions, in order: <code>data</code>, <c
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lmm_session</span><span class="op">(</span><span class="va">data</span>, name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">lmm_session_do</span><span class="op">(</span><span class="va">session</span>, <span class="va">action</span>, <span class="va">...</span>, .progress <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">lmm_session_do</span><span class="op">(</span><span class="va">session</span>, <span class="va">action</span>, <span class="va">...</span>, .progress <span class="op">=</span> <span class="cn">NULL</span>, .checkpoint <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">lmm_session_journal</span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">lmm_session_replay</span><span class="op">(</span><span class="va">x</span>, <span class="va">data</span>, upto <span class="op">=</span> <span class="cn">NULL</span>, export <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu">lmm_session_replay</span><span class="op">(</span><span class="va">x</span>, <span class="va">data</span>, upto <span class="op">=</span> <span class="cn">NULL</span>, export <span class="op">=</span> <span class="cn">FALSE</span>, .checkpoint <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">lmm_session_save</span><span class="op">(</span><span class="va">session</span>, <span class="va">file</span>, include_data <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">lmm_session_load</span><span class="op">(</span><span class="va">file</span>, data <span class="op">=</span> <span class="cn">NULL</span>, upto <span class="op">=</span> <span class="cn">NULL</span>, export <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu">lmm_session_load</span><span class="op">(</span></span>
+<span>  <span class="va">file</span>,</span>
+<span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  upto <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  export <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  .checkpoint <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">lmm_session_script</span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -132,7 +138,12 @@ through the wizard are interchangeable. Actions, in order: <code>data</code>, <c
 
 
 <dt id="arg--progress">.progress<a class="anchor" aria-label="anchor" href="#arg--progress"></a></dt>
-<dd><p>Optional callback for the <code>fit</code> action, passed to <code><a href="lmm_fit_all.html">lmm_fit_all()</a></code>.
+<dd><p>Optional callback for the <code>fit</code> action, passed to <code><a href="lmm_fit_all.html">lmm_fit_all()</a></code>.</p></dd>
+
+
+<dt id="arg--checkpoint">.checkpoint<a class="anchor" aria-label="anchor" href="#arg--checkpoint"></a></dt>
+<dd><p>Optional local checkpoint directory for fitting. It is
+transient and omitted from the journal and generated session script.
 It is transient and is never stored in the session journal.</p></dd>
 
 
@@ -193,7 +204,7 @@ follows as comments. <code>lmm_session_journal()</code> lists the journal as a t
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 4 structures            space = "marginal", resid = c("VC", "SP_EXP")</span>
 <span class="r-in"><span><span class="fu">lmm_session_script</span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # lmmlab analysis script. Data: Loblolly (hash 3cdad3eb).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Built with R 4.6.2, lmmlab 0.0.5, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # `data` must be that data frame.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> library(lmmlab)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

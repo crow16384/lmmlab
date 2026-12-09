@@ -10,7 +10,8 @@ lmm_compare(
   corridor = 2,
   force = NULL,
   pool_engines = FALSE,
-  equiv_tol = 0.001
+  equiv_tol = 0.001,
+  gr_diagnostics = FALSE
 )
 }
 \arguments{
@@ -25,9 +26,14 @@ lmm_compare(
 \item{pool_engines}{Compare Gaussian fits across engines.}
 
 \item{equiv_tol}{Tolerance for equivalent candidates.}
+
+\item{gr_diagnostics}{If \code{TRUE}, compute local G/R sensitivity for supported mixed
+Gaussian fits within the corridor of each group. The diagnostics are advisory.}
 }
 \value{
-An \code{lmm_compare} (\verb{$table}, \verb{$groups}, \verb{$lrt}).
+An \code{lmm_compare} (\verb{$table}, \verb{$groups}, \verb{$lrt}). With \code{gr_diagnostics = TRUE},
+the table includes G/R status, joint rank and smallest angle in degrees, and
+\verb{$gr} contains the sensitivity details by job when at least one fit was assessed.
 }
 \description{
 Builds, for each comparable group of fits, a table with the information criteria, differences,
@@ -44,6 +50,9 @@ Only fits with status \code{ok} or \code{warning} and finite criteria are ranked
 \code{singular} and \code{error} fits are listed with the reason; \code{force} puts a fit with finite criteria
 back. A fit that duplicates an earlier candidate (equal likelihood, fixed effects and
 covariance within \code{equiv_tol}) is marked \code{equivalent_to} and neither ranked nor given weight.
+A Gaussian candidate remains ranked when its likelihood and fixed effects agree with
+another candidate but their covariance agreement cannot be verified.
+\code{equivalence_unverified_with} identifies the earlier candidate in that case.
 
 \code{delta} is the criterion minus its minimum in the group; \code{weight} is \code{exp(-delta / 2)}
 normalised in the group (for BIC an approximate posterior model probability). The \code{corridor}
@@ -55,5 +64,7 @@ Likelihood-ratio tests are made for every nested pair of ranked candidates of th
 parameter difference as degrees of freedom. When exactly one variance component is tested at
 zero (random intercept against random slope) the reference is the mixture
 0.5 chisq(d - 1) + 0.5 chisq(d), and the row says so. The mean model is identical within a
-group, so REML likelihoods are valid for these tests.
+group, so REML likelihoods can be compared. A nested pair can have an unavailable
+p-value, for example when independent residuals are the null model for ARMA(1,1).
+The LRT table retains the statistic and gives the reason in \code{note}.
 }

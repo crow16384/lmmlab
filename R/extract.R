@@ -13,6 +13,7 @@
 lmm_cov_matrices <- function(fit, subjects = NULL) {
   if (!inherits(fit, "lmm_fit")) .abort("`fit` must be an lmm_fit.", "lmmlab_bad_arg")
   if (fit$status == "error") .abort("The fit failed; there are no covariance matrices.", "lmmlab_fit_failed")
+  .load_fit_engine(fit)
   all_s <- .sorted_unique(fit$frame$subject)
   if (is.null(subjects)) subjects <- all_s
   subjects <- as.character(subjects)
@@ -39,6 +40,7 @@ lmm_residuals <- function(fit, type = c("marginal", "conditional", "pearson", "c
   type <- match.arg(type)
   if (!inherits(fit, "lmm_fit")) .abort("`fit` must be an lmm_fit.", "lmmlab_bad_arg")
   if (fit$status == "error") .abort("The fit failed; there are no residuals.", "lmmlab_fit_failed")
+  .load_fit_engine(fit)
   fr <- fit$frame
   out <- fr
   r <- fr$observed - fr$fitted

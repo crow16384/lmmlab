@@ -1,7 +1,7 @@
 Package: lmmlab
 Type: Package
 Title: Deterministic Model Selection for Longitudinal Mixed Models
-Version: 0.0.6
+Version: 0.0.7
 Authors@R: person("Vladimir", "Larchenko", email = "crow16384@gmail.com", role = c("aut", "cre"))
 Description: Guided, reproducible workflow for longitudinal linear and
     generalized linear mixed models: data checks, variable roles, model
@@ -13,7 +13,7 @@ Roxygen: list(markdown = TRUE)
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: stats, utils, tools, nlme, ggplot2, cli
-Suggests: lme4, mmrm, glmmTMB, MASS, shiny, bslib, htmltools, rstudioapi, V8, haven, foreign, png, vdiffr, knitr, rmarkdown, testthat (>= 3.0.0)
+Suggests: lme4, mmrm, glmmTMB, MASS, shiny, bslib, htmltools, rstudioapi, V8, haven, foreign, png, vdiffr, knitr, rmarkdown, emmeans, callr, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2

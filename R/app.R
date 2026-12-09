@@ -230,6 +230,14 @@
   force(initial)
   function(input, output, session) {
     S <- shiny::reactiveVal(initial)
+    fit_task <- shiny::reactiveVal(NULL)
+    fit_count <- shiny::reactiveVal(0L)
+    checkpoint <- tempfile("lmmlab-shiny-")
+    session$onSessionEnded(function() {
+      task <- shiny::isolate(fit_task())
+      if (!is.null(task) && task$process$is_alive()) task$process$kill()
+      unlink(checkpoint, recursive = TRUE)
+    })
     focus <- shiny::reactiveVal(c("cov", "UN"))
     last_struct <- shiny::reactiveVal(NULL)
     st <- function() { s <- S(); if (is.null(s)) list() else s$state }
@@ -293,7 +301,7 @@
 
       restored <- shiny::withProgress(message = "Replaying the session journal", value = 0.5, {
         tryCatch(withCallingHandlers(
-          lmm_session_load(file, data = data, export = FALSE),
+          lmm_session_load(file, data = data, export = FALSE, .checkpoint = checkpoint),
           lmmlab_version_drift = function(w) {
             shiny::showNotification(conditionMessage(w), type = "warning", duration = NULL)
             invokeRestart("muffleWarning")
@@ -544,6 +552,8 @@
             selected = if (is.null(prev$engines)) "first" else "choose"),
           shiny::conditionalPanel("input.p_mode == 'choose'", shiny::checkboxGroupInput("p_engines", NULL, avail, selected = prev$engines %||% avail)),
           shiny::numericInput("p_max", "Largest number of fits allowed", prev$max_fits %||% 200, min = 1),
+          shiny::checkboxInput("p_common_cohort", "Use the same eligible observations for all fits",
+                               identical(prev$cohort, "common")),
           shiny::actionButton("apply_plan", "Make the plan", class = "btn-primary"),
           shiny::uiOutput("fit_button")),
         shiny::tagList(bslib::card(bslib::card_header("Plan"), shiny::uiOutput("plan_out")),
@@ -554,23 +564,66 @@
       if (input$p_mode == "all") a$engines <- intersect(.implemented_engines, unlist(strsplit(st()$cands$table$engines[st()$cands$table$status == "kept"], ",", fixed = TRUE)))
       if (input$p_mode == "choose") { shiny::req(length(input$p_engines) > 0L); a$engines <- input$p_engines }
       if (!is.na(input$p_max) && input$p_max != 200) a$max_fits <- input$p_max
+      if (isTRUE(input$p_common_cohort)) a$cohort <- "common"
       do.call(do, c(list("plan"), a))
     })
     output$plan_out <- shiny::renderUI({ if (!have("plan")) .alert("The plan appears here.", "secondary") else shiny::tags$pre(class = "lmm-code", .printed(st()$plan)) })
     output$fit_button <- shiny::renderUI({
       if (!have("plan")) return(NULL)
       pl <- st()$plan
+      task <- fit_task()
+      if (!is.null(task)) {
+        return(shiny::tagList(shiny::tags$p(sprintf("Background fitting: %d / %d jobs completed",
+                                                   fit_count(), task$total)),
+                              shiny::actionButton("cancel_fit", "Stop fitting", class = "btn-secondary")))
+      }
       shiny::tags$div(class = "mt-3", shiny::actionButton("run_fit", sprintf("Run %d fits", pl$n_fits), class = "btn-warning"),
                       shiny::tags$div(class = "small text-muted mt-1", sprintf("Up to %d optimizer attempts; progress updates after each completed fit.", pl$n_attempts_max)))
     })
     shiny::observeEvent(input$run_fit, {
+      if (!is.null(fit_task())) return()
+      s <- S()
+      shiny::req(s$state$plan)
+      if (s$state$plan$n_fits >= 10L && requireNamespace("callr", quietly = TRUE)) {
+        task <- tryCatch(.app_start_fitting(s, checkpoint), error = function(e) { toast(e); NULL })
+        if (!is.null(task)) {
+          fit_count(0L)
+          fit_task(task)
+        }
+        return()
+      }
       shiny::withProgress(message = "Fitting the candidates", value = 0, {
-        ok <- do("fit", .progress = function(job, fit, completed, total) {
+        ok <- do("fit", .checkpoint = checkpoint, .progress = function(job, fit, completed, total) {
           shiny::setProgress(value = completed / total,
             detail = sprintf("%d/%d: %s (%s, %s)", completed, total, job$job, job$engine, fit$status))
         })
       })
       if (ok) bslib::nav_select("nav", "compare")
+    })
+    shiny::observeEvent(input$cancel_fit, {
+      task <- fit_task()
+      if (is.null(task)) return()
+      if (task$process$is_alive()) task$process$kill()
+      fit_task(NULL)
+      shiny::showNotification("Fitting stopped. Run the same plan to resume.", type = "message")
+    })
+    shiny::observe({
+      task <- fit_task()
+      if (is.null(task)) return()
+      fit_count(length(list.files(task$cache, pattern = "[.]rds$")))
+      if (task$process$is_alive()) {
+        shiny::invalidateLater(400L, session)
+        return()
+      }
+      result <- tryCatch(task$process$get_result(), error = function(e) { toast(e); NULL })
+      fit_task(NULL)
+      if (is.null(result)) return()
+      if (!identical(S(), task$session)) {
+        shiny::showNotification("The analysis changed during fitting. Completed jobs are available when you rerun that plan.", type = "message")
+        return()
+      }
+      S(result)
+      bslib::nav_select("nav", "compare", session = session)
     })
     output$fit_out <- shiny::renderUI({
       if (!have("set")) return(.alert("The fits appear here.", "secondary"))
@@ -587,6 +640,10 @@
           shiny::radioButtons("c_crit", "Information criterion", c("BIC (favours parsimony)" = "BIC", "AICc" = "AICc", "AIC" = "AIC"), selected = if (is.null(prev)) "BIC" else prev$criterion),
           shiny::numericInput("c_corr", "Corridor (criterion units within which models are called comparable)", if (is.null(prev)) 2 else prev$corridor, min = 0),
           if (multi) shiny::checkboxInput("c_pool", "Pool engines for Gaussian models (identical models have the same likelihood)", isTRUE(prev$pool_engines)),
+          if (any(tab$design == "mixed" & tab$family == "gaussian")) {
+            shiny::checkboxInput("c_gr", "Check G/R sensitivity for mixed models within the corridor",
+                                 "gr_status" %in% names(prev$table))
+          },
           shiny::actionButton("apply_compare", "Compare", class = "btn-primary")),
           bslib::card(bslib::card_header("Selection"), shiny::uiOutput("select_ui"))),
         shiny::tagList(bslib::card(bslib::card_header("Candidates by criterion"), shiny::plotOutput("cmp_plot", height = "420px")),
@@ -598,13 +655,19 @@
       if (!identical(input$c_crit, "BIC")) a$criterion <- input$c_crit
       if (!is.na(input$c_corr) && input$c_corr != 2) a$corridor <- input$c_corr
       if (isTRUE(input$c_pool)) a$pool_engines <- TRUE
+      if (isTRUE(input$c_gr)) a$gr_diagnostics <- TRUE
       do.call(do, c(list("compare"), a))
     })
     output$cmp_plot <- shiny::renderPlot({ shiny::req(have("cmp")); plot(st()$cmp) })
     output$cmp_table <- shiny::renderUI({
       if (!have("cmp")) return(.alert("Press Compare to see the table.", "secondary"))
       t <- st()$cmp$table
-      cols <- intersect(c("job", "group", "engine", "structure", "npar_cov", "logLik", "AIC", "AICc", "BIC", "delta", "rank", "in_corridor", "recommended", "reason"), names(t))
+      if (any(!is.na(t$equivalence_unverified_with))) {
+        t$reason <- ifelse(is.na(t$equivalence_unverified_with), t$reason,
+                           paste("Equivalence unverified with", t$equivalence_unverified_with))
+      }
+      cols <- intersect(c("job", "group", "engine", "structure", "npar_cov", "logLik", "AIC", "AICc", "BIC", "delta", "rank", "in_corridor", "recommended",
+                          "gr_status", "gr_joint_rank", "gr_min_angle_deg", "reason"), names(t))
       .html_table(t[order(t$group, t$rank), cols, drop = FALSE])
     })
     output$select_ui <- shiny::renderUI({
@@ -776,6 +839,14 @@
       if (length(files)) shiny::tags$div(class = "small mt-2", paste0("Written: ", paste(files, collapse = ", ")))
     })
   }
+}
+
+.app_start_fitting <- function(session, checkpoint) {
+  process <- callr::r_bg(function(session, checkpoint) {
+    lmmlab::lmm_session_do(session, "fit", .checkpoint = checkpoint)
+  }, args = list(session = session, checkpoint = checkpoint), supervise = TRUE, stdout = NULL, stderr = NULL)
+  list(process = process, session = session, total = session$state$plan$n_fits,
+       cache = .fit_checkpoint_dir(session$state$plan, checkpoint))
 }
 
 `%||%` <- function(a, b) if (is.null(a) || (length(a) == 1L && is.na(a))) b else a

@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@ on the same data give an identical table; elapsed seconds are kept separately (<
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lmm_fit_all</span><span class="op">(</span><span class="va">plan</span>, <span class="va">study</span>, progress <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lmm_fit_all</span><span class="op">(</span><span class="va">plan</span>, <span class="va">study</span>, progress <span class="op">=</span> <span class="cn">NULL</span>, checkpoint <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -99,6 +99,11 @@ on the same data give an identical table; elapsed seconds are kept separately (<
 <dd><p>Optional function called after each fit with the completed job row,
 its fit, the number completed and the total number of planned fits. It does not
 affect the result table or the saved analysis.</p></dd>
+
+
+<dt id="arg-checkpoint">checkpoint<a class="anchor" aria-label="anchor" href="#arg-checkpoint"></a></dt>
+<dd><p>Optional directory for completed fits. A subsequent run with
+matching data, plan and R and engine versions reuses completed jobs.</p></dd>
 
 </dl></div>
     <div class="section level2">

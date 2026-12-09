@@ -45,7 +45,7 @@
     (!is.null(spec$resid) && lmm_cov(spec$resid)$requires == "visit_index")
 }
 
-.code_prelude <- function(spec, engine) {
+.code_prelude <- function(spec, engine, rows_only = FALSE) {
   r <- spec$roles; tm <- spec$time; out <- character()
   out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]])", .q(r$subject), .q(r$subject)))
   tmb_disp <- engine == "glmmTMB" && .tmb_grouped_dispersion(spec$resid, tm$variance_by)
@@ -65,7 +65,7 @@
   if (rq == "none" && engine == "glmmTMB" && !tmb_disp && !is.null(spec$resid) && (is.null(tm$vis_var) || is.na(tm$vis_var)) && !is.na(tm$cont_var)) {
     out <- c(out, sprintf("data$.lmm_visit <- factor(data[[%s]])", .q(tm$cont_var)))
   }
-  if (rq == "time_coordinate" && engine == "glmmTMB") {
+  if (!rows_only && rq == "time_coordinate" && engine == "glmmTMB") {
     out <- c(out, sprintf("data$.lmm_times <- glmmTMB::numFactor(data[[%s]])", .q(.correlation_time_var(spec))))
   }
   if (rq != "none" && engine == "nlme") {   # nlme correlation classes are row-order dependent

@@ -282,8 +282,8 @@ criteria section of [`?lmmlab`](../reference/lmmlab-package.md).
 `#> 3    g3 gaussian identity       REML    1    mmrm`\
 `#>                        mean_model nobs compressed_visit_grid n_fits n_ranked`\
 `#> 1 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     12       10`\
-`#> 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10`\
-`#> 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       10`\
+`#> 2 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       11`\
+`#> 3 FEV1 ~ ARMCD * AVISIT + FEV1_BL  537                 FALSE     11       11`\
 `#>   best`\
 `#> 1 j011`\
 `#> 2 j012`\
@@ -339,11 +339,9 @@ in the column `equivalent_to` and do not compete.
 
 \
 `cmp``$``table``[``!`[`is.na`](https://rdrr.io/r/base/NA.html)`(``cmp``$``table``$``equivalent_to``)``, `[`c`](https://rdrr.io/r/base/c.html)`(``"job"``, ``"structure"``, ``"engine"``, ``"equivalent_to"``)``]`\
-`#>     job structure  engine equivalent_to`\
-`#> 27 j037    SP_EXP    mmrm          j013`\
-`#> 28 j038    SP_EXP    nlme          j014`\
-`#> 29 j039    SP_EXP glmmTMB          j015`\
-`#> 34 j047    SP_LIN    nlme          j044`
+`#>     job structure engine equivalent_to`\
+`#> 28 j038    SP_EXP   nlme          j014`\
+`#> 34 j047    SP_LIN   nlme          j044`
 
 ## Choosing
 
@@ -527,3 +525,25 @@ without lmmlab:
 `#>   reml = TRUE,`\
 `#>   control = mmrm::mmrm_control(method = "Satterthwaite")`\
 `#> )`
+
+## A treatment contrast at a visit
+
+Select an `mmrm` fit for the treatment comparison. The following example
+estimates TRT minus PBO at the last scheduled visit with a pointwise 95%
+interval. The reference grid reports the baseline value and the factor
+frequencies.
+
+\
+`contrast_fit`` ``<-`` `[`lmm_fit`](../reference/lmm_fit.md)`(`[`lmm_spec`](../reference/lmm_spec.md)`(``study``, resid ``=`` ``"CS"``)``, ``study``, ``"mmrm"``)`\
+`visit_result`` ``<-`` `[`lmm_visit_contrast`](../reference/lmm_visit_contrast.md)`(``contrast_fit``, ``"VIS4"``, ``"TRT"``, ``"PBO"``)`\
+`visit_result``$``contrast`\
+`#>   visit treatment reference estimate       se       df    lower    upper`\
+`#> 1  VIS4       TRT       PBO 4.936975 1.168538 518.9253 2.641327 7.232622`\
+`#>        p.value`\
+`#> 1 2.823771e-05`\
+`visit_result``$``df_method`\
+`#> [1] "Satterthwaite"`\
+`visit_result``$``reference_grid`\
+`#>   ARMCD AVISIT  FEV1_BL .wgt.`\
+`#> 1   PBO   VIS4 40.23596    67`\
+`#> 2   TRT   VIS4 40.23596    67`

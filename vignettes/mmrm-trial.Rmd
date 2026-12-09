@@ -295,3 +295,17 @@ lmmlab:
 fit$spec$hash
 lmm_code(fit$spec, fit$engine)
 ```
+
+## A treatment contrast at a visit
+
+Select an `mmrm` fit for the treatment comparison. The following example
+estimates TRT minus PBO at the last scheduled visit with a pointwise 95% interval.
+The reference grid reports the baseline value and the factor frequencies.
+
+```{r visit-contrast, eval = engines_ok && requireNamespace("emmeans", quietly = TRUE)}
+contrast_fit <- lmm_fit(lmm_spec(study, resid = "CS"), study, "mmrm")
+visit_result <- lmm_visit_contrast(contrast_fit, "VIS4", "TRT", "PBO")
+visit_result$contrast
+visit_result$df_method
+visit_result$reference_grid
+```

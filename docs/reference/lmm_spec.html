@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -170,8 +170,9 @@ structure (defaults to the continuous time role).</p></dd>
 
 <dt id="arg-variance-by">variance_by<a class="anchor" aria-label="anchor" href="#arg-variance-by"></a></dt>
 <dd><p>Optional factor, character, or logical column for separate residual
-standard deviations in Gaussian nlme models. Use it with a homogeneous residual
-structure supported by nlme, such as <code>"VC"</code> or <code>"SP_EXP"</code>.</p>
+standard deviations in Gaussian models. nlme supports homogeneous residual
+structures such as <code>"VC"</code> or <code>"SP_EXP"</code>. glmmTMB supports <code>resid = "VC"</code>
+with or without random effects, using a log link for the residual standard deviation.</p>
 <p>With <code>time = "cat"</code>, a visit factor can define the mean while <code>random_time</code>
 defines the slope and <code>correlation_time</code> defines distances in the residual
 correlation. <code>variance_by</code> changes the residual scale, not the correlation
@@ -188,7 +189,7 @@ correlation matrix <code>C</code> and the grouped residual standard deviations i
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Designs: <code>"marginal"</code> (no random effects; residual structure over visits; Gaussian),
 <code>"ranef"</code> (random effects, independent residuals; Gaussian or GLMM), <code>"mixed"</code> (random
-effects plus residual structure; Gaussian, nlme).</p>
+effects plus residual structure; Gaussian, see engine support below).</p>
     </div>
 
     <div class="section level2">

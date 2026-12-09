@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -347,11 +347,11 @@ variance<a class="anchor" aria-label="anchor" href="#combine-random-slope-time-a
 <span><span class="co">#&gt; 2    nlme      native</span></span>
 <span><span class="co">#&gt; 3    lme4 unsupported</span></span>
 <span><span class="co">#&gt; 4 glmmTMB unsupported</span></span>
-<span><span class="co">#&gt;                                                                                                                                                                                                        note</span></span>
-<span><span class="co">#&gt; 1                                 mmrm has no random-effect terms; Separate residual variance groups (variance_by) require nlme.; G+R (random effects plus residual structure) is implemented for nlme only</span></span>
-<span><span class="co">#&gt; 2                                                                                                                                                                                                          </span></span>
-<span><span class="co">#&gt; 3 lme4 has no residual (R-side) covariance structure; G-side only; Separate residual variance groups (variance_by) require nlme.; G+R (random effects plus residual structure) is implemented for nlme only</span></span>
-<span><span class="co">#&gt; 4             Separate residual variance groups (variance_by) require nlme.; G+R (random effects plus residual structure) is implemented for nlme only; &lt;times&gt; must be a glmmTMB::numFactor(&lt;time&gt;) column</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                                                                                                               note</span></span>
+<span><span class="co">#&gt; 1                                 mmrm has no random-effect terms; Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only</span></span>
+<span><span class="co">#&gt; 2                                                                                                                                                                                                                                                                 </span></span>
+<span><span class="co">#&gt; 3 lme4 has no residual (R-side) covariance structure; G-side only; Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only</span></span>
+<span><span class="co">#&gt; 4             Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only; &lt;times&gt; must be a glmmTMB::numFactor(&lt;time&gt;) column</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_fit.html">lmm_fit</a></span><span class="op">(</span><span class="va">spec</span>, <span class="va">study</span>, <span class="st">"nlme"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/lmm_code.html">lmm_code</a></span><span class="op">(</span><span class="va">spec</span>, <span class="st">"nlme"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # lmmlab spec 857cd7ca | mixed | gaussian (identity link) | engine: nlme</span></span>
@@ -408,8 +408,8 @@ and actual day distances in
 <span><span class="va">diagnosis</span><span class="op">$</span><span class="va">gr</span><span class="op">$</span><span class="va">sensitivity</span></span>
 <span><span class="co">#&gt;   parameters_g parameters_r rank_g rank_r joint_rank shared_directions</span></span>
 <span><span class="co">#&gt; 1            3            6      3      6          9                 0</span></span>
-<span><span class="co">#&gt;   relative_smallest_sv    status detail</span></span>
-<span><span class="co">#&gt; 1            0.0377807 full_rank   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;   relative_smallest_sv    status detail min_gr_angle_deg</span></span>
+<span><span class="co">#&gt; 1            0.0377807 full_rank   &lt;NA&gt;         17.71475</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">diagnosis</span><span class="op">$</span><span class="va">gr</span><span class="op">$</span><span class="va">subjects</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   subject n_obs min_eig_r min_eig_v relative_error valid</span></span>
 <span><span class="co">#&gt; 1       1     5 0.6583723 0.3225929              0  TRUE</span></span>

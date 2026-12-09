@@ -63,7 +63,7 @@ test_that("known answers: boundary LRT for the random slope, interior LRT elsewh
   expect_equal(r12$reference, "chisq(1)")
   # REML is valid too: the mean model is identical in the group
   expect_gt(lmm_compare(reml)$lrt$statistic[1L], 40)
-  # R side: every nesting of the registry is interior; spot-check with an independent gls pair
+  # A regular R-side comparison checked against a direct gls pair.
   c2 <- lmm_compare(fset, pool_engines = TRUE); l2 <- c2$lrt
   r <- l2[l2$small == "j003" & l2$large == "j004", ]                  # CS vs CSH
   g1 <- nlme::gls(FEV1 ~ ARMCD * AVISIT + FEV1_BL, data = fev$data_obj$data, method = "REML", na.action = stats::na.omit,
@@ -72,11 +72,24 @@ test_that("known answers: boundary LRT for the random slope, interior LRT elsewh
                   correlation = nlme::corCompSymm(form = ~ as.integer(AVISIT) | USUBJID), weights = nlme::varIdent(form = ~ 1 | AVISIT))
   expect_equal(r$statistic, as.numeric(2 * (logLik(g2) - logLik(g1))), tolerance = 1e-5)
   expect_equal(r$df, 3L); expect_equal(r$reference, "chisq(3)")
-  expect_true(all(l2$reference[!grepl("boundary", l2$reference)] == paste0("chisq(", l2$df[!grepl("boundary", l2$reference)], ")")))
+  regular <- !grepl("boundary", l2$reference) & !is.na(l2$p.value)
+  expect_true(all(l2$reference[regular] == paste0("chisq(", l2$df[regular], ")")))
   # nothing is tested between non-nested structures or across designs
   expect_false(any(l2$small == "j013" | l2$large == "j013"))         # spatial: no nesting in the registry
   expect_false(any(l2$small %in% c("j014", "j015") | l2$large %in% c("j014", "j015")))
-  expect_true(all(l2$statistic >= 0) && all(l2$p.value >= 0 & l2$p.value <= 1))
+  expect_true(all(l2$statistic >= 0) && all(l2$p.value >= 0 & l2$p.value <= 1, na.rm = TRUE))
+})
+
+test_that("independent residuals against ARMA retain the statistic with an unavailable p-value", {
+  set <- fset
+  set$table <- set$table[set$table$resid %in% c("VC", "ARMA11"), ]
+  cmp <- lmm_compare(set, pool_engines = TRUE, force = set$table$job)
+  expect_equal(nrow(cmp$lrt), 1L)
+  expect_equal(cmp$lrt$statistic, max(0, 2 * diff(set$table$logLik)))
+  expect_true(is.na(cmp$lrt$p.value))
+  expect_identical(cmp$lrt$reference, "unavailable")
+  expect_match(cmp$lrt$note, "AR and MA parameters can cancel", fixed = TRUE)
+  expect_output(print(cmp), "p = unavailable")
 })
 
 test_that("adjacent LRT: only the cover relation is printed", {
@@ -94,10 +107,14 @@ test_that("adjacent LRT: only the cover relation is printed", {
 test_that("equivalent candidates are marked, not ranked, and get no weight", {
   c1 <- lmm_compare(fset, pool_engines = TRUE); t <- c1$table
   eq <- t[!is.na(t$equivalent_to), ]
-  expect_setequal(paste(eq$job, eq$equivalent_to), c("j013 j005", "j016 j015"))
+  expect_setequal(paste(eq$job, eq$equivalent_to), "j016 j015")
   expect_true(all(is.na(eq$rank)) && all(is.na(eq$weight)) && all(is.na(eq$delta)))
   expect_equal(sum(t$weight, na.rm = TRUE), 1)
-  expect_output(print(c1), "equivalent to j005")
+  expect_output(print(c1), "equivalent to j015")
+  spatial <- t[t$job == "j013", ]
+  expect_identical(spatial$equivalence_unverified_with, "j005")
+  expect_true(!is.na(spatial$rank) && spatial$weight > 0)
+  expect_output(print(c1), "j013 vs j005: equivalence unverified")
   # different covariance models are never merged
   expect_false("j005" %in% eq$job); expect_false("j014" %in% eq$job)
   # a tolerance of zero keeps every candidate separate
@@ -175,8 +192,8 @@ test_that("selection: recommendation and manual choice side by side", {
   expect_true(m$selection$manual); expect_equal(m$selection$chosen, "j012"); expect_equal(m$selection$recommended, "j004")
   expect_equal(m$selection$delta_to_best, c1$table$BIC[c1$table$job == "j012"] - c1$table$BIC[c1$table$job == "j004"])
   expect_equal(m$fit[[1L]]$logLik, fset$fits[["j012"]]$logLik)
-  e <- lmm_select(c1, "j013")                                          # an equivalent duplicate can be chosen, with a note
-  expect_match(e$selection$note, "equivalent to j005")
+  e <- lmm_select(c1, "j016")                                          # an equivalent duplicate can be chosen, with a note
+  expect_match(e$selection$note, "equivalent to j015")
   expect_output(print(m), "manual choice")
   c2 <- lmm_compare(fset)                                              # two groups: one row each, the choice goes to its group
   s <- lmm_select(c2, "j001")

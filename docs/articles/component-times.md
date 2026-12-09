@@ -210,11 +210,11 @@ also shows how the same covariance model can be written using `corCAR1`.
 `#> 2    nlme      native`\
 `#> 3    lme4 unsupported`\
 `#> 4 glmmTMB unsupported`\
-`#>                                                                                                                                                                                                        note`\
-`#> 1                                 mmrm has no random-effect terms; Separate residual variance groups (variance_by) require nlme.; G+R (random effects plus residual structure) is implemented for nlme only`\
-`#> 2                                                                                                                                                                                                          `\
-`#> 3 lme4 has no residual (R-side) covariance structure; G-side only; Separate residual variance groups (variance_by) require nlme.; G+R (random effects plus residual structure) is implemented for nlme only`\
-`#> 4             Separate residual variance groups (variance_by) require nlme.; G+R (random effects plus residual structure) is implemented for nlme only; <times> must be a glmmTMB::numFactor(<time>) column`\
+`#>                                                                                                                                                                                                                                                               note`\
+`#> 1                                 mmrm has no random-effect terms; Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only`\
+`#> 2                                                                                                                                                                                                                                                                 `\
+`#> 3 lme4 has no residual (R-side) covariance structure; G-side only; Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only`\
+`#> 4             Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only; <times> must be a glmmTMB::numFactor(<time>) column`\
 `fit`` ``<-`` `[`lmm_fit`](../reference/lmm_fit.md)`(``spec``, ``study``, ``"nlme"``)`\
 [`lmm_code`](../reference/lmm_code.md)`(``spec``, ``"nlme"``)`\
 `#> # lmmlab spec 857cd7ca | mixed | gaussian (identity link) | engine: nlme`\
@@ -266,8 +266,8 @@ and actual day distances in $`C_i`$.
 `diagnosis``$``gr``$``sensitivity`\
 `#>   parameters_g parameters_r rank_g rank_r joint_rank shared_directions`\
 `#> 1            3            6      3      6          9                 0`\
-`#>   relative_smallest_sv    status detail`\
-`#> 1            0.0377807 full_rank   <NA>`\
+`#>   relative_smallest_sv    status detail min_gr_angle_deg`\
+`#> 1            0.0377807 full_rank   <NA>         17.71475`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``diagnosis``$``gr``$``subjects``)`\
 `#>   subject n_obs min_eig_r min_eig_v relative_error valid`\
 `#> 1       1     5 0.6583723 0.3225929              0  TRUE`\

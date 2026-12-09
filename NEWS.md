@@ -1,3 +1,17 @@
+# lmmlab 0.0.7
+
+## New features
+
+* Plan eligible observations before fitting and opt into a common analysis cohort in the API or Shiny.
+* Compare mixed models with local G/R sensitivity in the criterion corridor.
+* Estimate treatment contrasts at a specified MMRM visit with the fitted degrees-of-freedom method.
+* Run larger Shiny model grids in the background when callr is installed. Completed jobs can be resumed within the app session.
+
+## Fixes
+
+* Retain Gaussian models in the ranking when covariance equivalence cannot be verified.
+* Report an unavailable LRT p-value when the reference distribution is unsuitable for the comparison.
+
 # lmmlab 0.0.6
 
 ## New features

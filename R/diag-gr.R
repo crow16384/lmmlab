@@ -106,9 +106,19 @@
              status = status, detail = detail, min_gr_angle_deg = angle * 180 / pi, stringsAsFactors = FALSE)
 }
 
+.supports_gr <- function(fit) {
+  identical(fit$spec$design, "mixed") &&
+    (identical(fit$engine, "nlme") || !is.null(fit$varcomp$residual_sd))
+}
+
+.gr_unavailable <- function(e) {
+  data.frame(parameters_g = NA_integer_, parameters_r = NA_integer_, rank_g = NA_integer_, rank_r = NA_integer_,
+             joint_rank = NA_integer_, shared_directions = NA_integer_, relative_smallest_sv = NA_real_,
+             status = "unavailable", detail = conditionMessage(e), min_gr_angle_deg = NA_real_, stringsAsFactors = FALSE)
+}
+
 .diag_gr <- function(fit) {
-  if (!identical(fit$spec$design, "mixed")) return(NULL)
-  if (!identical(fit$engine, "nlme") && is.null(fit$varcomp$residual_sd)) return(NULL)
+  if (!.supports_gr(fit)) return(NULL)
   mats <- lmm_cov_matrices(fit)
   min_cor_eig <- function(A) {
     if (any(!is.finite(A)) || any(diag(A) <= 0)) return(NA_real_)
@@ -124,10 +134,6 @@
                row.names = NULL, stringsAsFactors = FALSE)
   }))
   rownames(subjects) <- NULL
-  sensitivity <- tryCatch(.gr_sensitivity(fit, mats), error = function(e) {
-    data.frame(parameters_g = NA_integer_, parameters_r = NA_integer_, rank_g = NA_integer_, rank_r = NA_integer_,
-               joint_rank = NA_integer_, shared_directions = NA_integer_, relative_smallest_sv = NA_real_,
-               status = "unavailable", detail = conditionMessage(e), min_gr_angle_deg = NA_real_, stringsAsFactors = FALSE)
-  })
+  sensitivity <- tryCatch(.gr_sensitivity(fit, mats), error = .gr_unavailable)
   list(sensitivity = sensitivity, subjects = subjects)
 }

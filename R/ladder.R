@@ -66,7 +66,7 @@ lmm_fit_ladder <- function(spec, study, engine = NULL) {
   i <- 1L
   while (!(fits[[i]]$status %in% .ladder_accept) && i < nrow(rungs)) {
     i <- i + 1L
-    f <- .run_fit(spec, data, eng, FALSE, rungs$control[i])
+    f <- .run_fit(spec, data, eng, FALSE, rungs$control[i], cohort_rows = base$cohort_rows)
     fits[[i]] <- f
     att[[i]] <- .attempt_row(rungs$rung[i], rungs$label[i], rungs$control[i], f)
   }

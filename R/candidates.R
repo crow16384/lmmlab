@@ -145,10 +145,21 @@ print.lmm_candidates <- function(x, ...) {
 #' @param cands An `lmm_candidates`.
 #' @param engines Engines to use, or `NULL` for the default engine of each candidate.
 #' @param max_fits Upper cap on the number of jobs; a larger plan is refused until the cap is raised.
-#' @return An `lmm_plan` (`$jobs`, counts).
+#' @param study Optional original `lmm_study` for previewing the eligible observations of each job.
+#' @param cohort With `"candidate"`, preview the rows each job can use. With `"common"`,
+#'   require `study` and restrict all planned jobs to the intersection of their eligible rows.
+#' @return An `lmm_plan` with `$jobs` and counts. With `study`, the plan also
+#'   includes `$eligible_rows` by job, expected cohort counts and exclusion reasons.
 #' @export
-lmm_plan <- function(cands, engines = NULL, max_fits = 200L) {
+lmm_plan <- function(cands, engines = NULL, max_fits = 200L, study = NULL,
+                     cohort = c("candidate", "common")) {
   if (!inherits(cands, "lmm_candidates")) .abort("`cands` must be an lmm_candidates.", "lmmlab_bad_arg")
+  cohort <- match.arg(cohort)
+  if (is.null(study) && cohort == "common") .abort("A common cohort requires `study`.", "lmmlab_bad_arg")
+  if (!is.null(study) && !inherits(study, "lmm_study")) .spec_abort("`study` must be an lmm_study.", "study")
+  if (!is.null(study) && !identical(cands$study_hash, study$data_obj$hash)) {
+    .abort("The candidates were built from different data than `study` (hash mismatch).", "lmmlab_hash_mismatch")
+  }
   if (!is.null(engines) && (!is.character(engines) || !all(engines %in% .implemented_engines))) {
     .abort(paste0("`engines` must be from: ", paste(.implemented_engines, collapse = ", "), "."), "lmmlab_bad_arg")
   }
@@ -176,8 +187,63 @@ lmm_plan <- function(cands, engines = NULL, max_fits = 200L) {
     .abort(sprintf("The plan has %d fits, above the cap of %d. Narrow the candidates or raise `max_fits`.", nrow(pl), max_fits),
            "lmmlab_plan_cap")
   }
-  structure(list(jobs = jobs, cands = cands, n_fits = nrow(pl), n_attempts_max = sum(pl$rungs), max_fits = max_fits),
-            class = "lmm_plan")
+  plan <- structure(list(jobs = jobs, cands = cands, n_fits = nrow(pl), n_attempts_max = sum(pl$rungs), max_fits = max_fits),
+                    class = "lmm_plan")
+  if (!is.null(study)) plan <- .preview_cohorts(plan, study, cohort)
+  plan
+}
+
+.preview_cohorts <- function(plan, study, cohort) {
+  data <- study$data_obj$data
+  jobs <- plan$jobs
+  jobs$n_eligible <- jobs$n_obs <- jobs$n_subjects <- rep(NA_integer_, nrow(jobs))
+  jobs$cohort_reason <- rep(NA_character_, nrow(jobs))
+  idx <- which(jobs$status == "planned")
+  eligible <- lapply(idx, function(i) {
+    spec <- plan$cands$specs[[jobs$cand[i]]]
+    engine <- jobs$engine[i]
+    env <- list2env(list(data = data), parent = globalenv())
+    tryCatch({
+      eval(parse(text = .code_prelude(spec, engine, rows_only = TRUE)), env)
+      .used_rows(env$data, spec, check_formula = TRUE, engine = engine)
+    }, error = function(e) e)
+  })
+  names(eligible) <- jobs$job[idx]
+  failed <- vapply(eligible, inherits, logical(1), "error")
+  jobs$cohort_reason[idx[failed]] <- vapply(eligible[failed], conditionMessage, "")
+  if (cohort == "common") {
+    if (any(failed)) {
+      .abort(paste0("Cannot determine the common cohort for ", paste(names(eligible)[failed], collapse = ", "),
+                    ": ", jobs$cohort_reason[idx[failed]][1L]), "lmmlab_cohort")
+    }
+    common <- Reduce(intersect, eligible)
+    if (!length(common)) .abort("No observations are eligible for every planned fit.", "lmmlab_cohort")
+    plan$cohort_rows <- rownames(data)[rownames(data) %in% common]
+  }
+  eligible[failed] <- rep(list(NULL), sum(failed))
+  for (i in idx[!failed]) {
+    own <- eligible[[jobs$job[i]]]
+    use <- if (cohort == "common") plan$cohort_rows else own
+    spec <- plan$cands$specs[[jobs$cand[i]]]
+    jobs$n_eligible[i] <- length(own)
+    jobs$n_obs[i] <- length(use)
+    jobs$n_subjects[i] <- length(unique(data[use, spec$roles$subject]))
+    if (length(own) < nrow(data)) {
+      excluded <- data[setdiff(rownames(data), own), intersect(.fit_variables(spec, jobs$engine[i]), names(data)), drop = FALSE]
+      missing <- names(excluded)[vapply(excluded, anyNA, logical(1))]
+      jobs$cohort_reason[i] <- sprintf("%d rows excluded by model completeness (%s)", nrow(excluded),
+                                      if (length(missing)) paste(missing, collapse = ", ") else "prepared model variables")
+    }
+    if (length(use) < length(own)) {
+      jobs$cohort_reason[i] <- paste(c(stats::na.omit(jobs$cohort_reason[i]),
+                                     sprintf("%d more rows excluded by the common cohort", length(own) - length(use))),
+                                   collapse = ". ")
+    }
+  }
+  plan$jobs <- jobs
+  plan$eligible_rows <- eligible
+  plan$cohort <- cohort
+  plan
 }
 
 #' @export
@@ -188,6 +254,16 @@ print.lmm_plan <- function(x, ...) {
   by <- table(x$jobs$engine[x$jobs$status == "planned"])
   if (length(by)) cat("  by engine: ", paste(names(by), by, sep = " = ", collapse = ", "), "\n", sep = "")
   if (nrow(sk)) cat(sprintf("  skipped %s %s: %s\n", sk$job, sk$cand, substr(sk$reason, 1, 80)), sep = "")
+  if (!is.null(x$cohort)) {
+    cat("  cohort: ", x$cohort, "\n", sep = "")
+    planned <- x$jobs[x$jobs$status == "planned", ]
+    for (i in seq_len(nrow(planned))) {
+      j <- planned[i, ]
+      count <- if (is.na(j$n_obs)) "preview unavailable" else sprintf("%d observations, %d subjects", j$n_obs, j$n_subjects)
+      cat(sprintf("  %s %s (%s): %s%s\n", j$job, j$cand, j$engine, count,
+                  if (is.na(j$cohort_reason)) "" else paste0(". ", j$cohort_reason)))
+    }
+  }
   cat("  elapsed time per fit is recorded by lmm_fit_all()\n")
   invisible(x)
 }
@@ -220,6 +296,8 @@ print.lmm_plan <- function(x, ...) {
 #' @param progress Optional function called after each fit with the completed job row,
 #'   its fit, the number completed and the total number of planned fits. It does not
 #'   affect the result table or the saved analysis.
+#' @param checkpoint Optional directory for completed fits. A subsequent run with
+#'   matching data, plan and R and engine versions reuses completed jobs.
 #' @return An `lmm_fit_set`: `$table`, `$fits` (named by job), `$seconds`, `$plan`.
 #' @examples
 #' \donttest{
@@ -235,7 +313,7 @@ print.lmm_plan <- function(x, ...) {
 #' sel
 #' }
 #' @export
-lmm_fit_all <- function(plan, study, progress = NULL) {
+lmm_fit_all <- function(plan, study, progress = NULL, checkpoint = NULL) {
   if (!inherits(plan, "lmm_plan")) .abort("`plan` must be an lmm_plan.", "lmmlab_bad_arg")
   if (!inherits(study, "lmm_study")) .spec_abort("`study` must be an lmm_study.", "study")
   if (!is.null(progress) && !is.function(progress)) .abort("`progress` must be a function or NULL.", "lmmlab_bad_arg")
@@ -243,12 +321,54 @@ lmm_fit_all <- function(plan, study, progress = NULL) {
     .abort("The candidates were built from different data than `study` (hash mismatch).", c("lmmlab_hash_mismatch", "lmmlab_bad_spec"))
   }
   jobs <- plan$jobs[plan$jobs$status == "planned", , drop = FALSE]
+  cache <- if (!is.null(checkpoint)) .fit_checkpoint_dir(plan, checkpoint)
+  if (!is.null(cache) && !dir.exists(cache)) dir.create(cache, recursive = TRUE, showWarnings = FALSE)
+  if (!is.null(cache) && !dir.exists(cache)) {
+    .abort("Cannot create the fitting checkpoint directory.", "lmmlab_bad_arg")
+  }
   fits <- list(); secs <- numeric(); rows <- list()
   for (i in seq_len(nrow(jobs))) {
     j <- jobs[i, ]; sp <- plan$cands$specs[[j$cand]]
+    path <- if (!is.null(cache)) file.path(cache, paste0(j$job, ".rds"))
+    saved <- if (!is.null(path) && file.exists(path)) tryCatch(readRDS(path), error = function(e) NULL)
+    if (is.list(saved) && inherits(saved$fit, "lmm_fit") && identical(saved$fit$spec_hash, sp$hash) &&
+        identical(saved$fit$engine, j$engine)) {
+      f <- saved$fit
+      secs[j$job] <- saved$seconds
+      fits[[j$job]] <- f
+      rows[[i]] <- .fit_row(j, f, sp)
+      if (!is.null(progress)) progress(j, f, i, nrow(jobs))
+      next
+    }
     t0 <- proc.time()[["elapsed"]]
-    f <- lmm_fit_ladder(sp, study, j$engine)
+    if (is.null(plan$cohort_rows)) {
+      f <- lmm_fit_ladder(sp, study, j$engine)
+    } else {
+      data <- study$data_obj$data
+      base <- .run_fit(sp, data, j$engine, FALSE, cohort_rows = plan$cohort_rows)
+      f <- .ladder_core(sp, data, j$engine, FALSE, base)
+    }
+    expected <- if (is.null(plan$cohort_rows)) plan$eligible_rows[[j$job]] else plan$cohort_rows
+    if (!is.null(expected) && f$status != "error" &&
+        (length(expected) != f$nobs || !setequal(expected, f$frame$.row))) {
+      reason <- "The fitted observation IDs differ from the planned cohort."
+      if (!is.null(plan$cohort_rows)) {
+        f <- .finish_error(f, reason, f$warnings, f$messages, f$seconds)
+        f$ic <- NULL
+      } else {
+        f$reasons <- rbind(f$reasons, data.frame(level = "warning", text = reason))
+        f$status <- .worst(f$status, "warning")
+      }
+    }
     secs[j$job] <- proc.time()[["elapsed"]] - t0
+    if (!is.null(path)) {
+      temp <- tempfile(pattern = ".job-", tmpdir = cache)
+      saveRDS(list(fit = f, seconds = unname(secs[j$job])), temp)
+      if (!file.rename(temp, path)) {
+        unlink(temp)
+        .abort("Cannot save the completed fitting job.", "lmmlab_checkpoint")
+      }
+    }
     fits[[j$job]] <- f
     rows[[i]] <- .fit_row(j, f, sp)
     if (!is.null(progress)) progress(j, f, i, nrow(jobs))
@@ -256,6 +376,19 @@ lmm_fit_all <- function(plan, study, progress = NULL) {
   tab <- if (length(rows)) do.call(rbind, rows) else NULL
   if (!is.null(tab)) rownames(tab) <- NULL
   structure(list(table = tab, fits = fits, seconds = secs, plan = plan), class = "lmm_fit_set")
+}
+
+.fit_checkpoint_dir <- function(plan, checkpoint) {
+  if (!is.character(checkpoint) || length(checkpoint) != 1L || is.na(checkpoint) || !nzchar(checkpoint)) {
+    .abort("`checkpoint` must be a directory path.", "lmmlab_bad_arg")
+  }
+  specs <- plan$cands$specs
+  deps <- vapply(c("TMB", "Matrix"), function(pkg) {
+    if (length(find.package(pkg, quiet = TRUE))) as.character(utils::packageVersion(pkg)) else NA_character_
+  }, character(1))
+  key <- .hash_object(list(1L, .versions(), deps, plan$cands$study_hash,
+                           vapply(specs, function(s) s$hash, ""), plan$jobs, plan$cohort_rows))
+  file.path(checkpoint, key)
 }
 
 #' Result table and single fits of a fit set

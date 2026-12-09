@@ -16,6 +16,42 @@
 
 .time_study <- function(d) lmm_roles(d, response = "Y", subject = "ID", time_cat = "VISIT")
 
+test_that("a common cohort is previewed, fitted on the stated IDs, and replayed", {
+  d <- .time_components_data()
+  d$ADY[c(2L, 11L)] <- NA_real_
+  st <- .time_study(d)
+  opts <- list(space = "marginal", resid = c("VC", "SP_EXP"), correlation_time = c(SP_EXP = "ADY"))
+  cands <- do.call(lmm_candidates, c(list(st), opts))
+  separate <- lmm_plan(cands, engines = "nlme", study = st)
+  expect_equal(separate$jobs$n_obs, c(500L, 498L))
+  expect_equal(separate$jobs$n_subjects, c(100L, 100L))
+  expect_match(separate$jobs$cohort_reason[2L], "ADY")
+  expect_setequal(setdiff(separate$eligible_rows[[1L]], separate$eligible_rows[[2L]]), c("2", "11"))
+  expect_error(lmm_plan(cands, cohort = "common"), class = "lmmlab_bad_arg")
+
+  session <- lmm_session(d)
+  session <- lmm_session_do(session, "roles", response = "Y", subject = "ID", time_cat = "VISIT")
+  session <- lmm_session_do(session, "model", time = "cat")
+  session <- do.call(lmm_session_do, c(list(session, "structures"), opts))
+  session <- lmm_session_do(session, "plan", engines = "nlme", cohort = "common")
+  plan <- session$state$plan
+  expect_equal(plan$jobs$n_eligible, c(500L, 498L))
+  expect_equal(plan$jobs$n_obs, c(498L, 498L))
+  expect_match(plan$jobs$cohort_reason[1L], "2 more rows excluded by the common cohort")
+  expect_identical(plan$cohort_rows, setdiff(rownames(d), c("2", "11")))
+  expect_identical(lmm_session_replay(session, d)$state$plan, plan)
+
+  set <- lmm_fit_all(plan, st)
+  for (fit in set$fits) {
+    expect_true(is.finite(fit$logLik), info = paste(fit$reasons$text, collapse = " "))
+    expect_setequal(fit$frame$.row, plan$cohort_rows)
+    env <- list2env(list(data = d))
+    eval(parse(text = fit$code), env)
+    expect_equal(as.numeric(logLik(env$fit)), fit$logLik)
+  }
+  expect_equal(nrow(lmm_compare(set)$groups), 1L)
+})
+
 test_that("independent G/R coordinates and variance groups match native nlme", {
   d <- .time_components_data()
   d$WEEK[2] <- NA
@@ -183,15 +219,39 @@ test_that("a positive definite covariance can still have confounded G/R paramete
   d <- subset(.time_components_data(), VISIT %in% c(1, 2))
   d$VISIT <- droplevels(d$VISIT)
   d$ADY <- 7 * d$WEEK
-  st <- .time_study(d)
-  fit <- lmm_fit_ladder(lmm_spec(st, ranef = "RI", resid = "SP_EXP",
-                                 time = "cat", correlation_time = "ADY"), st, "nlme")
+  s <- lmm_session(d)
+  s <- lmm_session_do(s, "roles", response = "Y", subject = "ID", time_cat = "VISIT")
+  s <- lmm_session_do(s, "model", time = "cat")
+  s <- lmm_session_do(s, "structures", space = "mixed", ranef = "RI", resid = c("VC", "SP_EXP"),
+                      correlation_time = c(SP_EXP = "ADY"))
+  s <- lmm_session_do(s, "plan", engines = "nlme")
+  s <- lmm_session_do(s, "fit")
+  set <- s$state$set
+  spatial_job <- set$table$job[set$table$resid == "SP_EXP"]
+  fit <- set$fits[[spatial_job]]
   dg <- lmm_diagnose(fit, influence = "no")
   expect_true(all(dg$gr$subjects$valid))
   expect_identical(dg$gr$sensitivity$status, "rank_deficient")
   expect_equal(dg$gr$sensitivity$joint_rank, 2)
   expect_equal(dg$gr$sensitivity$shared_directions, 1)
   expect_lt(dg$gr$sensitivity$min_gr_angle_deg, 1e-4)
+
+  baseline <- lmm_compare(set, corridor = 1e6, force = spatial_job)
+  expect_null(baseline$gr)
+  s <- lmm_session_do(s, "compare", corridor = 1e6, force = spatial_job, gr_diagnostics = TRUE)
+  cmp <- s$state$cmp
+  expect_identical(cmp$table[, names(baseline$table)], baseline$table)
+  expect_identical(lmm_select(cmp)$selection, lmm_select(baseline)$selection)
+  expect_equal(cmp$table$gr_joint_rank[cmp$table$job == spatial_job], 2L)
+  expect_equal(cmp$gr$min_gr_angle_deg[cmp$gr$job == spatial_job], dg$gr$sensitivity$min_gr_angle_deg)
+  expect_output(print(cmp), "rank_deficient")
+  narrow <- lmm_compare(set, corridor = 0, gr_diagnostics = TRUE)
+  expect_setequal(narrow$gr$job, narrow$table$job[narrow$table$in_corridor %in% TRUE])
+  export <- tempfile()
+  lmm_session_do(s, "export", dir = export, what = "tables")
+  csv <- utils::read.csv(file.path(export, "tables", "comparison-gr-sensitivity.csv"))
+  expect_equal(csv$joint_rank, cmp$gr$joint_rank)
+  expect_identical(csv$status, cmp$gr$status)
 })
 
 test_that("clustered visits and long residual correlation ranges can nearly confound G and R", {
