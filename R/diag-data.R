@@ -86,6 +86,7 @@ lmm_ranef <- function(fit) {
   }
   gauss <- identical(fit$family, "gaussian")
   scale <- if (gauss && !is.null(vc$sigma) && is.finite(vc$sigma)) vc$sigma^2 else 1
+  if (!is.null(vc$residual_sd)) scale <- mean(vc$residual_sd^2)
   if (!is.null(vc$G)) {
     G <- vc$G; sd <- sqrt(pmax(diag(G), 0))
     for (i in seq_along(sd)) {
@@ -101,6 +102,9 @@ lmm_ranef <- function(fit) {
     }
   }
   if (!is.null(vc$sigma) && is.finite(vc$sigma)) add(if (gauss) "sd(residual)" else "dispersion parameter (sigma)", vc$sigma)
+  for (group in names(vc$residual_sd)) {
+    add(paste0("sd(residual: ", group, ")"), vc$residual_sd[[group]])
+  }
   if (is.null(vc$G) && !is.null(vc$visit_cov)) {
     V <- vc$visit_cov; sdv <- sqrt(pmax(diag(V), 0)); lv <- if (!is.null(rownames(V))) rownames(V) else if (length(fit$spec$time$levels) == length(sdv)) fit$spec$time$levels else seq_along(sdv)
     if (length(sdv) <= 8L) for (i in seq_along(sdv)) add(paste0("sd(", lv[i], ")"), sdv[i])

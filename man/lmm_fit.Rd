@@ -25,7 +25,8 @@ the worst applicable one) with \code{reasons}, \code{warnings} and \code{message
 \code{estimation} and \code{family}; \code{npar_fixed}, \code{npar_cov} and \code{ic} (AIC, AICc and BIC, computed by the rule
 in \code{ic_rule}; full convention and the difference from \code{stats::AIC()} on the engine object:
 the Information criteria section of \code{?lmmlab}); \code{coef} (coefficient table, see \code{\link[=lmm_coef]{lmm_coef()}}); \code{varcomp} (\code{G}, the covariance matrix of
-the random effects, and \code{sigma}, the residual or dispersion scale, where the model has them);
+the random effects, and \code{sigma}, the residual or dispersion scale, where the model has them.
+For glmmTMB with \code{variance_by}, \code{varcomp$residual_sd} gives the standard deviation of each fitted group);
 \code{frame} (one row per used observation: \code{.row}, \code{subject}, \code{visit}, \code{time}, \code{observed}, \code{fitted};
 \code{time} is the visit index when the model has no numeric time); \code{code} (the code of the fit, see
 \code{\link[=lmm_code]{lmm_code()}}); \code{optimizer} and \code{seconds}; \code{native} (the fitted object of the engine). \code{status} is

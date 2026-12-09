@@ -165,7 +165,7 @@
     cols <- .time_component_columns(.st(ctx)$study$data_obj$data)
     prompts <- c(random_time = "Column for the random slope time?",
                  correlation_time = "Column for spatial correlation time?",
-                 variance_by = "Group residual variances by which column? (nlme only)")
+                 variance_by = "Group residual variances by which column? (nlme or glmmTMB with VC)")
     for (arg in if (gauss) overrides else "random_time") {
       choices <- c("", cols[[arg]])
       value <- .ask(ctx, .Q(paste0("structures.", arg), prompts[[arg]], "choice", choices,

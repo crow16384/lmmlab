@@ -121,6 +121,10 @@ lmm_family_list <- function() .families_tbl()
 }
 
 # Per-engine support of one specification: engine, status (native/emulated/unsupported), note.
+.tmb_grouped_dispersion <- function(resid, variance_by) {
+  identical(resid, "VC") && !is.null(variance_by)
+}
+
 .engine_support <- function(family, design, resid, ranef, variance_by = NULL) {
   engines <- c("mmrm", "nlme", "lme4", "glmmTMB")
   fam <- .families_tbl(); fr <- fam[fam$family == family, , drop = FALSE]
@@ -145,11 +149,12 @@ lmm_family_list <- function() .families_tbl()
       if (g$status == "unsupported") why <- c(why, g$note)
       else if (nzchar(g$note)) notes <- c(notes, g$note)
     }
-    if (!is.null(variance_by) && e != "nlme") {
-      why <- c(why, "Separate residual variance groups (variance_by) require nlme.")
+    tmb_disp <- e == "glmmTMB" && .tmb_grouped_dispersion(resid, variance_by)
+    if (!is.null(variance_by) && e != "nlme" && !tmb_disp) {
+      why <- c(why, "Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.")
     }
-    if (design == "mixed" && e != "nlme") {
-      why <- c(why, "G+R (random effects plus residual structure) is implemented for nlme only")
+    if (design == "mixed" && e != "nlme" && !tmb_disp) {
+      why <- c(why, "G+R (random effects plus residual structure) for this specification is implemented for nlme only")
     }
     data.frame(engine = e,
                status = if (length(why)) "unsupported" else if (emu) "emulated" else "native",
@@ -165,7 +170,7 @@ lmm_family_list <- function() .families_tbl()
 #'
 #' Designs: `"marginal"` (no random effects; residual structure over visits; Gaussian),
 #' `"ranef"` (random effects, independent residuals; Gaussian or GLMM), `"mixed"` (random
-#' effects plus residual structure; Gaussian, nlme).
+#' effects plus residual structure; Gaussian, see engine support below).
 #'
 #' @param study An `lmm_study` without blocking errors (see [lmm_roles()]).
 #' @param family Response family, see [lmm_family_list()]. Default: the first candidate of the
@@ -190,8 +195,9 @@ lmm_family_list <- function() .families_tbl()
 #' @param correlation_time Optional numeric column for a spatial residual correlation
 #'   structure (defaults to the continuous time role).
 #' @param variance_by Optional factor, character, or logical column for separate residual
-#'   standard deviations in Gaussian nlme models. Use it with a homogeneous residual
-#'   structure supported by nlme, such as `"VC"` or `"SP_EXP"`.
+#'   standard deviations in Gaussian models. nlme supports homogeneous residual
+#'   structures such as `"VC"` or `"SP_EXP"`. glmmTMB supports `resid = "VC"`
+#'   with or without random effects, using a log link for the residual standard deviation.
 #'
 #' With `time = "cat"`, a visit factor can define the mean while `random_time`
 #' defines the slope and `correlation_time` defines distances in the residual

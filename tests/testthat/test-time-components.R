@@ -58,6 +58,47 @@ test_that("independent G/R coordinates and variance groups match native nlme", {
   expect_equal(as.numeric(logLik(exported$fit)), fit$logLik)
 })
 
+test_that("glmmTMB estimates grouped independent residual variances with or without random effects", {
+  skip_if_not_installed("glmmTMB")
+  d <- .time_components_data()
+  d$VAR <- ifelse(d$VISIT %in% c("1", "3"), "early", "late")
+  d$VAR[c(1, 2)] <- c("removed", NA)
+  d$Y[1] <- NA
+  d$WEEK[3] <- NA
+  d <- d[sample(nrow(d)), ]
+  st <- .time_study(d)
+  for (mixed in c(FALSE, TRUE)) {
+    spec <- lmm_spec(st, time = "cat", resid = "VC", variance_by = "VAR",
+                     ranef = if (mixed) "RI_SLOPE_UN", random_time = if (mixed) "WEEK",
+                     estimation = if (mixed) "ML" else "REML")
+    expect_identical(spec$engines$engine[spec$engines$status != "unsupported"], c("nlme", "glmmTMB"))
+    fit <- lmm_fit(spec, st, "glmmTMB")
+    expect_identical(fit$status, "ok", info = paste(fit$reasons$text, collapse = " "))
+    ref <- lmm_fit(spec, st, "nlme")
+    expect_identical(ref$status, "ok", info = paste(ref$reasons$text, collapse = " "))
+    expect_equal(fit$logLik, ref$logLik, tolerance = 1e-7)
+    expect_equal(fit$coef$estimate, ref$coef$estimate, tolerance = 1e-4)
+    expect_equal(fit$npar_cov, if (mixed) 5L else 2L)
+    expect_equal(fit$npar_cov_registry, fit$npar_cov)
+    expect_identical(fit$frame$.row, ref$frame$.row)
+    expect_equal(fit$nobs, nrow(d) - if (mixed) 3L else 2L)
+    expect_identical(names(fit$varcomp$residual_sd), c("early", "late"))
+
+    exported <- list2env(list(data = d))
+    eval(parse(text = fit$code), exported)
+    expect_equal(as.numeric(logLik(exported$fit)), fit$logLik)
+    m <- lmm_cov_matrices(fit, "1")[[1L]]
+    n <- lmm_cov_matrices(ref, "1")[[1L]]
+    expect_identical(m$rows, n$rows)
+    expect_equal(m$R, n$R, tolerance = 1e-4)
+    expect_equal(m$V, n$V, tolerance = 1e-4)
+    if (mixed) expect_equal(m$Z[, "WEEK"], d[m$rows, "WEEK"])
+    dg <- lmm_diagnose(fit, influence = "no")
+    expect_true(all(is.finite(dg$residuals$cholesky)))
+    expect_true(all(c("sd(residual: early)", "sd(residual: late)") %in% dg$boundary$component))
+  }
+})
+
 test_that("component validation uses the fitted observations", {
   d <- .time_components_data()
   d$ADY[2] <- d$ADY[1]

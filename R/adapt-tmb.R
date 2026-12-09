@@ -33,8 +33,22 @@
   if (!isTRUE(fit$sdr$pdHess)) add("nonconverged", "Hessian is not positive definite (pdHess = FALSE)")
   ll <- stats::logLik(fit)
   blocks <- .tmb_blocks(fit)
-  sig <- if (gauss && !marginal) stats::sigma(fit) else NA_real_
-  scale <- if (!is.na(sig)) sig^2 else 1
+  grouped <- .tmb_grouped_dispersion(spec$resid, spec$time$variance_by)
+  sig <- if (gauss && !marginal && !grouped) stats::sigma(fit) else NA_real_
+  residual_sd <- NULL
+  if (grouped) {
+    if (!identical(rows, .used_rows(data, spec))) stop("row alignment failed (engine rows differ from complete cases)")
+    Xd <- stats::model.matrix(fit, component = "disp")
+    bd <- glmmTMB::fixef(fit)$disp
+    if (!identical(colnames(Xd), names(bd)) || nrow(Xd) != length(rows)) {
+      stop("dispersion design does not match the fitted coefficients or observations")
+    }
+    sd <- exp(drop(Xd %*% bd))
+    groups <- as.character(data[rows, spec$time$variance_by])
+    residual_sd <- vapply(split(sd, groups), function(x) x[1L], numeric(1))
+    if (any(!is.finite(residual_sd) | residual_sd <= 0)) stop("invalid fitted residual standard deviation")
+  }
+  scale <- if (grouped) mean(residual_sd^2) else if (!is.na(sig)) sig^2 else 1
   for (b in blocks) {
     v <- diag(b) / scale
     if (any(!is.finite(v)) || any(v < .sing_tol)) add("singular", "a random-effect variance is at the boundary (relative variance < 1e-8)")
@@ -45,26 +59,37 @@
   # Use levels from the fitted factor, including synthetic visits for numeric time.
   # The engine may have dropped a whole visit while removing incomplete rows.
   time_levels <- NULL
-  if (marginal && lmm_cov(spec$resid)$requires != "time_coordinate") {
+  if (marginal && !grouped && lmm_cov(spec$resid)$requires != "time_coordinate") {
     pv <- .tmb_visit_factor(fit, spec)
     time_levels <- levels(pv)
     frame$visit <- as.character(pv)
     if (length(time_levels) != nrow(blocks[[1L]])) stop("visit levels do not match fitted covariance")
   }
   G <- if (!marginal && length(blocks)) blocks[[1L]] else NULL
+  varcomp <- list(G = G, sigma = sig, visit_cov = if (marginal && length(blocks)) blocks[[1L]] else NULL)
+  if (grouped) varcomp$residual_sd <- residual_sd
   list(logLik = as.numeric(ll), npar_fixed = ncol(X), npar_cov = as.integer(attr(ll, "df")) - ncol(X),
        nobs = length(rows), n_subjects = length(unique(frame$subject)), rank = qr(X)$rank,
        converged = conv, reasons = reasons,
        coef = .coef_table(rownames(sm), sm[, "Estimate"], sm[, "Std. Error"], NA, sm[, "z value"], sm[, "Pr(>|z|)"]),
        df_method = "Wald z (no df)",
        optimizer = if (identical(glmmTMB::glmmTMBControl()$optimizer, stats::nlminb)) "nlminb (glmmTMB default)" else "glmmTMB default",
-       varcomp = list(G = G, sigma = sig, visit_cov = if (marginal && length(blocks)) blocks[[1L]] else NULL),
+       varcomp = varcomp,
        frame = frame, time_levels = time_levels)
 }
 
 .cov_tmb <- function(rec, subject) {
   spec <- rec$spec
   fr <- rec$frame[rec$frame$subject == subject, , drop = FALSE]
+  if (!is.null(rec$varcomp$residual_sd)) {
+    R <- diag(unname(rec$varcomp$residual_sd[fr$variance_group])^2, nrow(fr))
+    G <- rec$varcomp$G
+    Z <- if (!is.null(G)) .Z_for(spec, fr)
+    V <- if (is.null(G)) R else Z %*% G %*% t(Z) + R
+    lab <- if (!all(is.na(fr$visit))) fr$visit else format(fr$time)
+    dimnames(R) <- dimnames(V) <- list(lab, lab)
+    return(list(subject = subject, rows = fr$.row, V = V, R = R, G = G, Z = Z))
+  }
   if (spec$design == "marginal") {
     if (lmm_cov(spec$resid)$requires == "time_coordinate") {
       .abort("Per-subject covariance is not available for glmmTMB spatial structures; fit the spec with engine = \"nlme\".", "lmmlab_not_available")

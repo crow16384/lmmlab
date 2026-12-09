@@ -3,6 +3,10 @@
 # Covariance parameters as one numeric vector, comparable between a fit and its refits.
 .cov_summary <- function(fit) {
   vc <- fit$varcomp
+  if (!is.null(vc$residual_sd)) {
+    G <- vc$G
+    return(c(if (!is.null(G)) G[lower.tri(G, diag = TRUE)], vc$residual_sd^2))
+  }
   if (!is.null(vc$G)) {
     G <- vc$G
     sg <- if (is.null(vc$sigma) || !is.finite(vc$sigma)) NULL else c(sigma2 = vc$sigma^2)

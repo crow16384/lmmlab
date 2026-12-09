@@ -136,7 +136,8 @@
 #'   `estimation` and `family`; `npar_fixed`, `npar_cov` and `ic` (AIC, AICc and BIC, computed by the rule
 #'   in `ic_rule`; full convention and the difference from `stats::AIC()` on the engine object:
 #'   the Information criteria section of `?lmmlab`); `coef` (coefficient table, see [lmm_coef()]); `varcomp` (`G`, the covariance matrix of
-#'   the random effects, and `sigma`, the residual or dispersion scale, where the model has them);
+#'   the random effects, and `sigma`, the residual or dispersion scale, where the model has them.
+#'   For glmmTMB with `variance_by`, `varcomp$residual_sd` gives the standard deviation of each fitted group);
 #'   `frame` (one row per used observation: `.row`, `subject`, `visit`, `time`, `observed`, `fitted`;
 #'   `time` is the visit index when the model has no numeric time); `code` (the code of the fit, see
 #'   [lmm_code()]); `optimizer` and `seconds`; `native` (the fitted object of the engine). `status` is

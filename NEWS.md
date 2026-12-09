@@ -1,3 +1,10 @@
+# lmmlab 0.0.6
+
+## New features
+
+* Gaussian `glmmTMB` models with `resid = "VC"` can estimate a separate residual standard deviation for each `variance_by` group, with optional subject-level random effects.
+* Shiny improves session recovery and navigation through fitted models and diagnostic plots.
+
 # lmmlab 0.0.5
 
 ## New features

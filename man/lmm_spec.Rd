@@ -62,8 +62,9 @@ continuous time role). Requires a random slope structure.}
 structure (defaults to the continuous time role).}
 
 \item{variance_by}{Optional factor, character, or logical column for separate residual
-standard deviations in Gaussian nlme models. Use it with a homogeneous residual
-structure supported by nlme, such as \code{"VC"} or \code{"SP_EXP"}.
+standard deviations in Gaussian models. nlme supports homogeneous residual
+structures such as \code{"VC"} or \code{"SP_EXP"}. glmmTMB supports \code{resid = "VC"}
+with or without random effects, using a log link for the residual standard deviation.
 
 With \code{time = "cat"}, a visit factor can define the mean while \code{random_time}
 defines the slope and \code{correlation_time} defines distances in the residual
@@ -82,7 +83,7 @@ is guessed silently: every default that was applied is recorded in \verb{$defaul
 \details{
 Designs: \code{"marginal"} (no random effects; residual structure over visits; Gaussian),
 \code{"ranef"} (random effects, independent residuals; Gaussian or GLMM), \code{"mixed"} (random
-effects plus residual structure; Gaussian, nlme).
+effects plus residual structure; Gaussian, see engine support below).
 }
 \examples{
 trees <- as.data.frame(datasets::Loblolly)

@@ -453,7 +453,7 @@
               time_input("s_random_time", "random_time", "Random slope time", "Use continuous time role"),
               if (gauss) shiny::tagList(
                 time_input("s_correlation_time", "correlation_time", "Spatial correlation time", "Use continuous time role"),
-                time_input("s_variance_by", "variance_by", "Residual variance by (nlme)", "Use residual structure default")),
+                time_input("s_variance_by", "variance_by", "Residual variance by (nlme or glmmTMB with VC)", "Use residual structure default")),
               shiny::tags$p(class = "small text-muted",
                 "Spatial correlation time applies to spatial candidates. AR1 uses the visit index. The candidate list shows which engines can fit each model."))),
           shiny::actionButton("apply_struct", "Build the candidate list", class = "btn-primary")),

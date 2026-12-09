@@ -48,17 +48,21 @@
 .code_prelude <- function(spec, engine) {
   r <- spec$roles; tm <- spec$time; out <- character()
   out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]])", .q(r$subject), .q(r$subject)))
-  if (.needs_visit(spec) || (engine == "glmmTMB" && identical(spec$resid, "VC") && !is.na(tm$vis_var))) {
+  tmb_disp <- engine == "glmmTMB" && .tmb_grouped_dispersion(spec$resid, tm$variance_by)
+  if (.needs_visit(spec) || (engine == "glmmTMB" && identical(spec$resid, "VC") && !tmb_disp && !is.na(tm$vis_var))) {
     out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]], levels = %s)", .q(tm$vis_var), .q(tm$cat_var), .q(tm$levels)))
   }
   if (!is.null(tm$variance_by)) {
     out <- c(out, sprintf("data[[%s]] <- factor(data[[%s]])", .q(tm$variance_by), .q(tm$variance_by)))
   }
+  if (tmb_disp && is.null(spec$ranef)) {
+    out <- c(out, sprintf("data <- data[!is.na(data[[%s]]), , drop = FALSE]", .q(r$subject)))
+  }
   rq <- if (!is.null(spec$resid)) lmm_cov(spec$resid)$requires else "none"
   if (rq == "visit_index" && engine == "nlme") {
     out <- c(out, sprintf("data$.lmm_index <- as.integer(data[[%s]])", .q(tm$vis_var)))
   }
-  if (rq == "none" && engine == "glmmTMB" && !is.null(spec$resid) && (is.null(tm$vis_var) || is.na(tm$vis_var)) && !is.na(tm$cont_var)) {
+  if (rq == "none" && engine == "glmmTMB" && !tmb_disp && !is.null(spec$resid) && (is.null(tm$vis_var) || is.na(tm$vis_var)) && !is.na(tm$cont_var)) {
     out <- c(out, sprintf("data$.lmm_visit <- factor(data[[%s]])", .q(tm$cont_var)))
   }
   if (rq == "time_coordinate" && engine == "glmmTMB") {
@@ -178,11 +182,13 @@ lmm_code <- function(spec, engine = NULL, control = NULL) {
     glmmTMB = {
       terms <- character(); extra <- character()
       if (!is.null(spec$ranef)) terms <- c(terms, .ranef_row(spec, "glmmTMB")$syntax)
-      if (!is.null(spec$resid)) {
+      if (.tmb_grouped_dispersion(spec$resid, spec$time$variance_by)) {
+        extra <- c(sprintf("dispformula = ~ %s", .bq(spec$time$variance_by)), "na.action = stats::na.omit")
+      } else if (!is.null(spec$resid)) {
         rs <- .resid_syntax(spec, "glmmTMB"); terms <- c(terms, rs$syntax)
         if (nzchar(rs$args)) extra <- c(extra, sub(";.*$", "", rs$args))   # `dispformula = ~ 0`
       }
-      lines <- c(sprintf("  formula = %s + %s", F, paste(terms, collapse = " + ")), "  data = data")
+      lines <- c(paste0("  formula = ", paste(c(F, terms), collapse = " + ")), "  data = data")
       if (!gauss) lines <- c(lines, sprintf("  family = %s", .family_arg(spec, "glmmTMB")))
       if (gauss) lines <- c(lines, sprintf("  REML = %s", if (reml) "TRUE" else "FALSE"))
       if (length(extra)) lines <- c(lines, paste0("  ", extra))
