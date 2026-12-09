@@ -46,7 +46,7 @@
 }
 
 # Rows of the prepared data that the engine can use (complete model variables).
-.used_rows <- function(data, spec) {
+.used_rows <- function(data, spec, check_formula = .has_time_overrides(spec)) {
   vars <- all.vars(stats::as.formula(spec$fixed$formula))
   vars <- c(vars, spec$roles$subject)
   if (!is.null(spec$resid)) {
@@ -57,7 +57,7 @@
   vars <- c(vars, spec$time$variance_by)
   vars <- unique(vars[vars %in% names(data)])
   keep <- stats::complete.cases(data[, vars, drop = FALSE])
-  if (.has_time_overrides(spec) && any(keep)) {
+  if (check_formula && any(keep)) {
     mf <- stats::model.frame(stats::as.formula(spec$fixed$formula), data[keep, , drop = FALSE],
                              na.action = stats::na.pass)
     keep[keep] <- stats::complete.cases(mf)
@@ -65,12 +65,25 @@
   rownames(data)[keep]
 }
 
-.validate_time_fit <- function(data, spec) {
-  d <- data[.used_rows(data, spec), , drop = FALSE]
+.validate_fit_data <- function(data, spec) {
+  d <- data[.used_rows(data, spec, check_formula = TRUE), , drop = FALSE]
   if (!nrow(d)) stop("No complete observations for the model.")
+  subject <- d[[spec$roles$subject]]
+  gaussian <- identical(spec$family, "gaussian")
+  if (gaussian && !is.null(spec$ranef) && !anyDuplicated(subject)) {
+    stop("Random-intercept variance and residual variance cannot be estimated separately: every subject has one observation on the fitted rows.")
+  }
+  if (gaussian && identical(spec$ranef, "RI_SLOPE_UN") && (is.null(spec$resid) || identical(spec$resid, "VC"))) {
+    time <- d[[.random_time_var(spec)]]
+    # At two times, an unrestricted G can absorb a common shift of the residual
+    # variances unless there are separate observations at the same subject and time.
+    if (length(unique(time)) == 2L && !anyDuplicated(data.frame(subject, time))) {
+      stop("Random intercept and slope covariance cannot be separated from independent residual variance with only two fitted slope times and no repeats at the same subject and time.")
+    }
+  }
+  if (!.has_time_overrides(spec)) return(invisible(NULL))
   X <- stats::model.matrix(stats::as.formula(spec$fixed$formula), droplevels(d))
   if (qr(X)$rank < ncol(X)) stop("Fixed-effects design matrix is rank deficient on the fitted rows.")
-  subject <- d[[spec$roles$subject]]
   if (!is.null(spec$ranef) && spec$ranef != "RI") {
     slopes <- split(d[[.random_time_var(spec)]], subject, drop = TRUE)
     if (!any(vapply(slopes, function(x) length(unique(x)) > 1L, logical(1)))) {
@@ -122,6 +135,8 @@
 #' Runs the code of [lmm_code()] on the study data and returns a unified record. Engine errors,
 #' non-convergence and boundary fits do not raise R errors; they set `status` and `reasons`.
 #' Only the study that produced the spec can be used (data hash is checked).
+#' Gaussian random-effect fits require repeated observations for at least one subject
+#' among the retained observations.
 #'
 #' @param spec An `lmm_spec`.
 #' @param study The `lmm_study` the spec was built from.
@@ -198,10 +213,10 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   err <- tryCatch({
     withCallingHandlers({
       exprs <- parse(text = code)
-      if (.has_time_overrides(spec)) {
+      if (.has_time_overrides(spec) || (identical(spec$family, "gaussian") && !is.null(spec$ranef))) {
         # The final expression is the engine call; validate after the same preparation.
         eval(exprs[-length(exprs)], env)
-        .validate_time_fit(env$data, spec)
+        .validate_fit_data(env$data, spec)
         eval(exprs[[length(exprs)]], env)
       } else eval(exprs, env)
     },

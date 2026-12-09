@@ -34,10 +34,13 @@ An \code{lmm_diagnosis}.
 }
 \description{
 Collects the numeric diagnostics that the printed report and the plots are built from.
-For mixed Gaussian nlme models, \code{gr} reports local covariance sensitivity and
-per-subject checks of positive definiteness of R and V and the identity
+For mixed Gaussian models fitted with nlme or with glmmTMB and grouped independent residuals,
+\code{gr} reports local covariance sensitivity and per-subject checks of positive
+definiteness of R and V and the identity
 \verb{V = Z G Z' + R}. The joint rank and shared directions summarize local
 separation of covariance parameters, without testing global identifiability.
+A small angle between the G and R derivative subspaces indicates that their
+parameters can have similar effects on the covariance of the observed data.
 }
 \details{
 The object is deterministic: refits for the influence analysis run in sorted subject order with the

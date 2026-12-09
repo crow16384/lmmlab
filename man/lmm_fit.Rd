@@ -37,6 +37,8 @@ evaluated.
 Runs the code of \code{\link[=lmm_code]{lmm_code()}} on the study data and returns a unified record. Engine errors,
 non-convergence and boundary fits do not raise R errors; they set \code{status} and \code{reasons}.
 Only the study that produced the spec can be used (data hash is checked).
+Gaussian random-effect fits require repeated observations for at least one subject
+among the retained observations.
 }
 \examples{
 trees <- as.data.frame(datasets::Loblolly)

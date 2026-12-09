@@ -14,15 +14,19 @@
 }
 
 .gr_sensitivity <- function(fit, mats) {
-  cor <- fit$native$modelStruct$corStruct
-  var <- fit$native$modelStruct$varStruct
-  cor_par <- if (is.null(cor)) numeric() else stats::coef(cor)
-  var_groups <- if (is.null(var)) character() else names(stats::coef(var, unconstrained = FALSE))
+  cor <- NULL
+  var_groups <- names(fit$varcomp$residual_sd)[-1L]  # remaining group effects relative to a common scale
+  if (identical(fit$engine, "nlme")) {
+    cor <- fit$native$modelStruct$corStruct
+    var <- fit$native$modelStruct$varStruct
+    var_groups <- if (is.null(var)) character() else names(stats::coef(var, unconstrained = FALSE))
+  }
   z <- mats[[1L]]$Z
   g_pairs <- which(if (identical(fit$spec$ranef, "RI_SLOPE_UN")) lower.tri(crossprod(z), diag = TRUE)
                    else diag(TRUE, ncol(z)), arr.ind = TRUE)
   ng <- nrow(g_pairs)
-  nr <- 1L + length(var_groups) + length(cor_par)
+  n_cor <- if (is.null(cor)) 0L else length(stats::coef(cor))
+  nr <- 1L + length(var_groups) + n_cor
   p <- ng + nr
   if (p != fit$npar_cov) stop("The native covariance parameter layout could not be matched.")
   n_cells <- sum(vapply(mats, function(m) as.double(nrow(m$R))^2, numeric(1)))
@@ -62,27 +66,49 @@
   norms <- sqrt(diag(gram))
   norms[norms == 0] <- 1
   gram <- gram / tcrossprod(norms)
-  relative_sv <- function(A) {
-    sv <- sqrt(pmax(eigen(A, symmetric = TRUE, only.values = TRUE)$values, 0))
-    ref <- max(sv)
-    if (ref > 0) sv / ref else sv
+  singular_values <- function(values) sqrt(pmax(values, 0))
+  relative <- function(sv) if (max(sv) > 0) sv / max(sv) else sv
+  tol <- 1e-6
+  near_tol <- 1e-3
+  basis <- function(indices) {
+    e <- eigen(gram[indices, indices, drop = FALSE], symmetric = TRUE)
+    sv <- singular_values(e$values)
+    keep <- relative(sv) > tol
+    sweep(e$vectors[, keep, drop = FALSE], 2L, sv[keep], "/")
   }
   g <- seq_len(ng)
   r <- seq.int(ng + 1L, p)
-  sr <- relative_sv(gram)
-  tol <- 1e-6
+  sr <- relative(singular_values(eigen(gram, symmetric = TRUE, only.values = TRUE)$values))
   rank <- sum(sr > tol)
-  rank_g <- sum(relative_sv(gram[g, g, drop = FALSE]) > tol)
-  rank_r <- sum(relative_sv(gram[r, r, drop = FALSE]) > tol)
+  bg <- basis(g)
+  br <- basis(r)
+  rank_g <- ncol(bg)
+  rank_r <- ncol(br)
+  # In the retained orthonormal bases the largest singular value is the cosine
+  # of the smallest angle between the two derivative subspaces.
+  angle <- NA_real_
+  if (rank_g && rank_r) {
+    cross <- crossprod(bg, gram[g, r, drop = FALSE]) %*% br
+    cosine <- min(1, svd(cross, nu = 0, nv = 0)$d[1L])
+    angle <- acos(cosine)
+  }
+  shared <- max(0L, rank_g + rank_r - rank)
+  status <- if (rank < p) "rank_deficient" else if (min(sr) < near_tol) "near_dependent" else "full_rank"
+  detail <- if (shared > 0L) {
+    "G and R share covariance directions on the fitted schedules."
+  } else if (isTRUE(sin(angle) < near_tol)) {
+    "G and R can produce nearly the same covariance change on the fitted schedules."
+  } else if (status != "full_rank") {
+    "Some covariance parameters have dependent or nearly dependent effects on the fitted schedules."
+  } else NA_character_
   data.frame(parameters_g = ng, parameters_r = nr, rank_g = rank_g, rank_r = rank_r,
-             joint_rank = rank, shared_directions = max(0L, rank_g + rank_r - rank),
-             relative_smallest_sv = min(sr),
-             status = if (rank < p) "rank_deficient" else if (min(sr) < 1e-3) "near_dependent" else "full_rank",
-             detail = NA_character_, stringsAsFactors = FALSE)
+             joint_rank = rank, shared_directions = shared, relative_smallest_sv = min(sr),
+             status = status, detail = detail, min_gr_angle_deg = angle * 180 / pi, stringsAsFactors = FALSE)
 }
 
 .diag_gr <- function(fit) {
-  if (!identical(fit$engine, "nlme") || !identical(fit$spec$design, "mixed")) return(NULL)
+  if (!identical(fit$spec$design, "mixed")) return(NULL)
+  if (!identical(fit$engine, "nlme") && is.null(fit$varcomp$residual_sd)) return(NULL)
   mats <- lmm_cov_matrices(fit)
   min_cor_eig <- function(A) {
     if (any(!is.finite(A)) || any(diag(A) <= 0)) return(NA_real_)
@@ -101,7 +127,7 @@
   sensitivity <- tryCatch(.gr_sensitivity(fit, mats), error = function(e) {
     data.frame(parameters_g = NA_integer_, parameters_r = NA_integer_, rank_g = NA_integer_, rank_r = NA_integer_,
                joint_rank = NA_integer_, shared_directions = NA_integer_, relative_smallest_sv = NA_real_,
-               status = "unavailable", detail = conditionMessage(e), stringsAsFactors = FALSE)
+               status = "unavailable", detail = conditionMessage(e), min_gr_angle_deg = NA_real_, stringsAsFactors = FALSE)
   })
   list(sensitivity = sensitivity, subjects = subjects)
 }

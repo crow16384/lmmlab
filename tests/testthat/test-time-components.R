@@ -96,7 +96,51 @@ test_that("glmmTMB estimates grouped independent residual variances with or with
     dg <- lmm_diagnose(fit, influence = "no")
     expect_true(all(is.finite(dg$residuals$cholesky)))
     expect_true(all(c("sd(residual: early)", "sd(residual: late)") %in% dg$boundary$component))
+    if (mixed) {
+      expect_true(all(dg$gr$subjects$valid))
+      expect_equal(dg$gr$sensitivity$joint_rank, 5L)
+      expect_equal(dg$gr$sensitivity$shared_directions, 0L)
+    }
   }
+})
+
+test_that("a Gaussian random intercept needs repeats among the retained observations", {
+  d <- .time_components_data()
+  d$Y[d$VISIT != "1"] <- NA_real_
+  d$VAR <- as.integer(d$ID) %% 2L == 0L
+  st <- .time_study(d)
+  msg <- "Random-intercept variance and residual variance cannot be estimated separately"
+  ordinary <- lmm_spec(st, fixed = ~ 1, ranef = "RI")
+  grouped <- lmm_spec(st, fixed = ~ 1, ranef = "RI", resid = "VC", variance_by = "VAR")
+  expect_match(lmm_fit(ordinary, st, "nlme")$reasons$text, msg, fixed = TRUE)
+  expect_match(lmm_fit(grouped, st, "nlme")$reasons$text, msg, fixed = TRUE)
+  if (requireNamespace("glmmTMB", quietly = TRUE)) {
+    expect_match(lmm_fit(grouped, st, "glmmTMB")$reasons$text, msg, fixed = TRUE)
+  }
+  marginal <- lmm_spec(st, fixed = ~ 1, resid = "VC")
+  expect_identical(lmm_fit(marginal, st, "nlme")$status, "ok")
+})
+
+test_that("two common slope times confound unrestricted G and independent R without replication", {
+  d <- .time_components_data()
+  d$Y[!d$VISIT %in% c("1", "5")] <- NA_real_
+  st <- lmm_roles(d, response = "Y", subject = "ID", time_cont = "WEEK")
+  ordinary <- lmm_spec(st, ranef = "RI_SLOPE_UN")
+  msg <- "only two fitted slope times and no repeats"
+  expect_match(lmm_fit(ordinary, st, "nlme")$reasons$text, msg, fixed = TRUE)
+
+  st <- .time_study(d)
+  grouped <- lmm_spec(st, fixed = ~ 1, ranef = "RI_SLOPE_UN", random_time = "WEEK",
+                      resid = "VC", variance_by = "VISIT")
+  expect_match(lmm_fit(grouped, st, "nlme")$reasons$text, msg, fixed = TRUE)
+  if (requireNamespace("glmmTMB", quietly = TRUE)) {
+    expect_match(lmm_fit(grouped, st, "glmmTMB")$reasons$text, msg, fixed = TRUE)
+  }
+
+  # Same-time replication gives an off-diagonal entry that a residual variance cannot change.
+  d$WEEK[d$VISIT == "2"] <- 0
+  d$Y[d$VISIT == "2"] <- d$Y[d$VISIT == "1"] + rnorm(100L)
+  expect_no_error(.validate_fit_data(d, ordinary))
 })
 
 test_that("component validation uses the fitted observations", {
@@ -147,6 +191,37 @@ test_that("a positive definite covariance can still have confounded G/R paramete
   expect_identical(dg$gr$sensitivity$status, "rank_deficient")
   expect_equal(dg$gr$sensitivity$joint_rank, 2)
   expect_equal(dg$gr$sensitivity$shared_directions, 1)
+  expect_lt(dg$gr$sensitivity$min_gr_angle_deg, 1e-4)
+})
+
+test_that("clustered visits and long residual correlation ranges can nearly confound G and R", {
+  sensitivity <- function(schedule, range) {
+    d <- do.call(rbind, lapply(seq_len(12L), function(i) {
+      time <- switch(schedule,
+        sparse = c(0, 1.8, 5.1, 10.6)[-((i %% 4L) + 1L)],
+        clustered = c(0, 0.002 + i / 1e5, 10.6)[if (i %% 3L == 0L) c(1L, 3L) else 1:3])
+      data.frame(ID = i, time = time)
+    }))
+    cor <- nlme::Initialize(nlme::corExp(value = range, form = ~ time | ID), data = d)
+    mats <- lapply(split(d, d$ID), function(s) {
+      list(subject = as.character(s$ID[1L]), rows = rownames(s),
+           Z = cbind(1, s$time), R = exp(-abs(outer(s$time, s$time, "-")) / range))
+    })
+    fit <- list(engine = "nlme", native = list(modelStruct = list(corStruct = cor)),
+                spec = list(ranef = "RI_SLOPE_UN"), frame = data.frame(.row = rownames(d)), npar_cov = 5L)
+    .gr_sensitivity(fit, mats)
+  }
+  sparse <- sensitivity("sparse", 2)
+  expect_identical(sparse$status, "full_rank")
+  expect_gt(sparse$min_gr_angle_deg, 10)
+  expect_true(is.na(sparse$detail))
+  for (s in list(sensitivity("clustered", 2), sensitivity("sparse", 100))) {
+    expect_identical(s$status, "near_dependent")
+    expect_equal(s$joint_rank, 5)
+    expect_equal(s$shared_directions, 0)
+    expect_lt(s$min_gr_angle_deg, 0.06)
+    expect_match(s$detail, "G and R can produce nearly the same covariance change", fixed = TRUE)
+  }
 })
 
 test_that("wizard and app pass component options to the same candidate specifications", {

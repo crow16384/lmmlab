@@ -53,10 +53,13 @@
 #' Diagnostics of a fitted model
 #'
 #' Collects the numeric diagnostics that the printed report and the plots are built from.
-#' For mixed Gaussian nlme models, `gr` reports local covariance sensitivity and
-#' per-subject checks of positive definiteness of R and V and the identity
+#' For mixed Gaussian models fitted with nlme or with glmmTMB and grouped independent residuals,
+#' `gr` reports local covariance sensitivity and per-subject checks of positive
+#' definiteness of R and V and the identity
 #' `V = Z G Z' + R`. The joint rank and shared directions summarize local
 #' separation of covariance parameters, without testing global identifiability.
+#' A small angle between the G and R derivative subspaces indicates that their
+#' parameters can have similar effects on the covariance of the observed data.
 #'
 #' The object is deterministic: refits for the influence analysis run in sorted subject order with the
 #' same engine and settings, simulations use a seed derived from the specification hash, and
@@ -188,9 +191,15 @@ print.lmm_diagnosis <- function(x, ...) {
     g <- x$gr$sensitivity
     cat("\nG/R covariance sensitivity (local to this fit)\n")
     if (g$status == "unavailable") cat("  unavailable: ", g$detail, "\n", sep = "")
-    else cat(sprintf("  %s; joint rank %d of %d, shared directions %d, relative smallest singular value %.3g\n",
-                     g$status, g$joint_rank, g$parameters_g + g$parameters_r,
-                     g$shared_directions, g$relative_smallest_sv))
+    else {
+      cat(sprintf("  %s; joint rank %d of %d, shared directions %d, relative smallest singular value %.3g\n",
+                  g$status, g$joint_rank, g$parameters_g + g$parameters_r,
+                  g$shared_directions, g$relative_smallest_sv))
+      if (isTRUE(is.finite(g$min_gr_angle_deg))) {
+        cat(sprintf("  smallest G/R subspace angle: %.3g degrees\n", g$min_gr_angle_deg))
+      }
+      if (!is.na(g$detail)) cat("  diagnostic: ", g$detail, "\n", sep = "")
+    }
     cat(sprintf("  covariance checks passed for %d of %d subjects\n",
                 sum(x$gr$subjects$valid), nrow(x$gr$subjects)))
   }
