@@ -124,7 +124,7 @@ restarted.</p>
 <li>
 <strong>Data.</strong> Choose a data frame of the R session, a file
 (csv, tsv, txt, rds or xpt) or an example. A preview shows what will be
-used.</li>
+used. <strong>Restore a session</strong> reopens a saved journal.</li>
 <li>
 <strong>Roles.</strong> The roles are proposed from the data and can
 be changed: response, subject, visit factor, numeric time, group,
@@ -139,7 +139,9 @@ full, with every default.</li>
 <strong>Structures.</strong> Tick the covariance structures to try.
 Clicking a name shows its explanation: formula, number of parameters,
 when to use it, what to watch for. The candidate list shows what was
-kept and why anything was dropped.</li>
+kept and why anything was dropped. Open <strong>Step-by-step examples:
+visit and time</strong> for five separate model guides and a
+comparison.</li>
 <li>
 <strong>Plan and fit.</strong> The engines and the number of fits
 are shown before anything is fitted. The progress bar reports each
@@ -160,6 +162,24 @@ covariance matrix is reported with the reason.</li>
 <strong>Script and export.</strong> The analysis as an R script, the
 session journal for replay, and an export to a folder.</li>
 </ol>
+<p>The <a href="component-times.html#build-the-models-in-the-gui">visit
+and time walkthrough</a> uses a built-in example and gives the exact
+inputs for each model, from <strong>Data</strong> to <strong>Compare and
+select</strong>. The discrete and continuous residual models each have
+their own guide. A separate guide compares them in one plan.</p>
+<div class="section level3">
+<h3 id="roles-and-the-fixed-effects-formula">Roles and the fixed-effects formula<a class="anchor" aria-label="anchor" href="#roles-and-the-fixed-effects-formula"></a>
+</h3>
+<p>When <strong>Fixed-effects formula</strong> is empty, the app builds
+the formula from the assigned roles and the interaction controls. A
+formula you enter explicitly defines the fixed effects, including
+interactions. For example, in
+<code>Y ~ BASE * VISIT + ACTARM * VISIT + TIMEDEV</code>, the term
+<code>ACTARM * VISIT</code> allows treatment differences to vary by
+visit. You can also set <strong>Roles → Group (treatment,
+exposure)</strong> to <code>ACTARM</code> to enable diagnostic profiles
+by treatment arm. Keep the explicit formula as entered.</p>
+</div>
 <div class="section level3">
 <h3 id="use-the-panels-as-a-sequence-not-a-scorecard">Use the panels as a sequence, not a scorecard<a class="anchor" aria-label="anchor" href="#use-the-panels-as-a-sequence-not-a-scorecard"></a>
 </h3>
@@ -208,6 +228,29 @@ application builds is a session:</p>
 application, and the journal can be loaded again with
 <code><a href="../reference/lmm_session.html">lmm_session_load()</a></code>. Changing an earlier step drops the
 results that depend on it, as in the API.</p>
+</div>
+<div class="section level2">
+<h2 id="save-and-restore-a-session-in-the-app">Save and restore a session in the app<a class="anchor" aria-label="anchor" href="#save-and-restore-a-session-in-the-app"></a>
+</h2>
+<ol style="list-style-type: decimal">
+<li>In <strong>Script and export</strong>, click <strong>Session journal
+(.rds)</strong>. Tick <strong>Include the analysis data in the
+journal</strong> before downloading if you want to open the file without
+supplying the data separately.</li>
+<li>In <strong>1 Data → Restore a session</strong>, select the
+downloaded <code>.rds</code> file.</li>
+<li>Under <strong>Data for replay</strong>, select <strong>Data included
+in the journal</strong> if you saved the data. For an older journal or a
+download without data, choose the original data frame, file or example
+under <strong>Source</strong>, then select <strong>Data selected under
+Source</strong>. If the original data are already active, choose
+<strong>Data currently in use</strong>.</li>
+<li>Click <strong>Restore session</strong>. The app verifies the data
+and rebuilds the saved steps, including any fits and diagnostics. It
+opens the tab where you can continue. If the file or data do not match,
+you can correct the choice and retry while the current analysis stays
+open.</li>
+</ol>
 </div>
 <div class="section level2">
 <h2 id="the-atlas-without-the-application">The atlas without the application<a class="anchor" aria-label="anchor" href="#the-atlas-without-the-application"></a>

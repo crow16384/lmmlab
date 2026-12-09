@@ -231,7 +231,7 @@ lmm_session_load <- function(file, data = NULL, upto = NULL, export = FALSE) {
   obj <- readRDS(file)
   if (!is.list(obj) || !identical(obj$schema, .session_schema)) .abort("Not an lmmlab session file (schema mismatch).", "lmmlab_bad_session")
   if (is.null(data)) data <- obj$data
-  if (is.null(data)) .abort("The file holds no data; pass `data`.", "lmmlab_bad_session")
+  if (is.null(data)) .abort("The file holds no data; pass `data`.", c("lmmlab_session_needs_data", "lmmlab_bad_session"))
   h <- lmm_data(data, name = obj$data_name)$hash
   if (!identical(h, obj$data_hash)) {
     .abort(paste0("The data differ from the saved session (hash ", substr(h, 1L, 8L), " against ", substr(obj$data_hash, 1L, 8L), ")."), "lmmlab_hash_mismatch")

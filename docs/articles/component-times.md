@@ -7,6 +7,9 @@ residual correlation depend on the number of days between assessments.
 This example also lets each planned visit have its own residual standard
 deviation.
 
+To build these models in the application, follow the [GUI
+walkthrough](#build-the-models-in-the-gui) using the built-in example.
+
 | Model component | Column | Interpretation |
 |----|----|----|
 | Fixed mean | `VISIT` | Separate expected mean for each scheduled visit |
@@ -16,32 +19,34 @@ deviation.
 
 ## Simulate a study
 
+The example has a treatment arm and a baseline measurement, both
+constant within subject. The GUI uses the same simulated data and adds
+`TIMEDEV`.
+
 \
 [`set.seed`](https://rdrr.io/r/base/Random.html)`(``184``)`\
 `trial`` ``<-`` `[`expand.grid`](https://rdrr.io/r/base/expand.grid.html)`(``VISIT ``=`` `[`factor`](https://rdrr.io/r/base/factor.html)`(``1``:``5``)``, ID ``=`` `[`factor`](https://rdrr.io/r/base/factor.html)`(``1``:``100``)``)`\
 `visit_index`` ``<-`` `[`as.integer`](https://rdrr.io/r/base/integer.html)`(``trial``$``VISIT``)`\
 `trial``$``WEEK`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``1``, ``2``, ``4``, ``8``)``[``visit_index``]`\
-`trial``$``ADY`` ``<-`` ``7`` ``*`` ``trial``$``WEEK`` ``+`` `[`runif`](https://rdrr.io/r/stats/Uniform.html)`(`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``trial``)``, ``-``1.6``, ``1.6``)`\
+`trial``$``ADY`` ``<-`` ``7`` ``*`` ``trial``$``WEEK`` ``+`` ``stats``::`[`runif`](https://rdrr.io/r/stats/Uniform.html)`(`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``trial``)``, ``-``1.6``, ``1.6``)`\
 `sd_visit`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``.7``, ``1.1``, ``.9``, ``1.4``, ``1.2``)`\
 `trial``$``Y`` ``<-`` `[`unlist`](https://rdrr.io/r/base/unlist.html)`(`[`lapply`](https://rdrr.io/r/base/lapply.html)`(`[`split`](https://rdrr.io/r/base/split.html)`(``trial``, ``trial``$``ID``)``, ``function``(``d``)`` ``{`\
 `  ``D`` ``<-`` `[`diag`](https://rdrr.io/r/base/diag.html)`(``sd_visit``[`[`as.integer`](https://rdrr.io/r/base/integer.html)`(``d``$``VISIT``)``]``)`\
 `  ``C`` ``<-`` ``.82``^`[`abs`](https://rdrr.io/r/base/MathFun.html)`(`[`outer`](https://rdrr.io/r/base/outer.html)`(``d``$``ADY``, ``d``$``ADY``, ``"-"``)``)`\
-`  ``mean`` ``<-`` ``.4`` ``*`` ``d``$``WEEK`` ``+`` `[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(``1``)`` ``+`` `[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(``1``, sd ``=`` ``.2``)`` ``*`` ``d``$``WEEK`\
-`  ``mean`` ``+`` `[`drop`](https://rdrr.io/r/base/drop.html)`(`[`t`](https://rdrr.io/r/base/t.html)`(`[`chol`](https://rdrr.io/r/base/chol.html)`(``D`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` ``C`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` ``D``)``)`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` `[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``d``)``)``)`\
-`}``)``, use.names ``=`` ``FALSE``)`
+`  ``mean`` ``<-`` ``.4`` ``*`` ``d``$``WEEK`` ``+`` ``stats``::`[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(``1``)`` ``+`` ``stats``::`[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(``1``, sd ``=`` ``.2``)`` ``*`` ``d``$``WEEK`\
+`  ``mean`` ``+`` `[`drop`](https://rdrr.io/r/base/drop.html)`(`[`t`](https://rdrr.io/r/base/t.html)`(`[`chol`](https://rdrr.io/r/base/chol.html)`(``D`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` ``C`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` ``D``)``)`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` ``stats``::`[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``d``)``)``)`\
+`}``)``, use.names ``=`` ``FALSE``)`\
+`trial``$``ACTARM`` ``<-`` `[`factor`](https://rdrr.io/r/base/factor.html)`(`[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(`[`as.integer`](https://rdrr.io/r/base/integer.html)`(``trial``$``ID``)`` `[`%%`](https://rdrr.io/r/base/Arithmetic.html)` ``2L``, ``"Control"``, ``"Treatment"``)``)`\
+`trial``$``BASE`` ``<-`` ``stats``::`[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(`[`nlevels`](https://rdrr.io/r/base/nlevels.html)`(``trial``$``ID``)``)``[`[`as.integer`](https://rdrr.io/r/base/integer.html)`(``trial``$``ID``)``]`\
+`trial``$``PLANNED_DAY`` ``<-`` ``7`` ``*`` ``trial``$``WEEK`\
+`trial``$``Y`` ``<-`` ``trial``$``Y`` ``+`` ``.4`` ``*`` ``trial``$``BASE`` ``+`` ``.08`` ``*`` ``(``trial``$``ADY`` ``-`` ``trial``$``PLANNED_DAY``)`
 
 ## Visit means and a random slope by nominal week
 
-Add a treatment arm and a baseline measurement, both constant within
-subject. Here the mean is allowed to vary freely by visit and treatment
-arm. The individual deviation from that mean has a random intercept and
-a linear slope in nominal weeks.
+The mean is allowed to vary freely by visit and treatment arm. The
+individual deviation from that mean has a random intercept and a linear
+slope in nominal weeks.
 
-\
-`trial``$``ACTARM`` ``<-`` `[`factor`](https://rdrr.io/r/base/factor.html)`(`[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(`[`as.integer`](https://rdrr.io/r/base/integer.html)`(``trial``$``ID``)`` `[`%%`](https://rdrr.io/r/base/Arithmetic.html)` ``2L``, ``"Control"``, ``"Treatment"``)``)`\
-`trial``$``BASE`` ``<-`` `[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(`[`nlevels`](https://rdrr.io/r/base/nlevels.html)`(``trial``$``ID``)``)``[`[`as.integer`](https://rdrr.io/r/base/integer.html)`(``trial``$``ID``)``]`\
-`trial``$``PLANNED_DAY`` ``<-`` ``7`` ``*`` ``trial``$``WEEK`\
-`trial``$``Y`` ``<-`` ``trial``$``Y`` ``+`` ``.4`` ``*`` ``trial``$``BASE`` ``+`` ``.08`` ``*`` ``(``trial``$``ADY`` ``-`` ``trial``$``PLANNED_DAY``)`\
 \
 `study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(``trial``, response ``=`` ``"Y"``, subject ``=`` ``"ID"``, time_cat ``=`` ``"VISIT"``,`\
 `                   group ``=`` ``"ACTARM"``, baseline ``=`` ``"BASE"``)`\
@@ -281,8 +286,453 @@ dependence. Full rank is a local check and does not establish that each
 parameter is precisely estimated. A positive definite $`V_i`$ alone is
 insufficient to separate $`G`$ from $`R`$.
 
-In the app, open **Time and variance by model component** in the
-Structures tab. In the console wizard, use
-`lmm_wizard(advanced_times = TRUE)` to show these questions. The
-candidate list identifies eligible engines and explains why incompatible
-structures were excluded.
+## Build the models in the GUI
+
+Start the application with [`lmm_run()`](../reference/lmm_app.md). Open
+**4 Structures → Step-by-step examples: visit and time** and pick one
+model guide. Each guide lists its own inputs, expected candidates and
+checks. The final guide fits the discrete and continuous models together
+for comparison.
+
+Open one guide below. Each starts with the built-in data and lists the
+fields to set through fitting. Start again from **1 Data** when
+following a different guide.
+
+**Treatment group and fixed effects.** When you enter a **Fixed-effects
+formula**, the formula determines the fixed effects. `ACTARM * VISIT`
+includes `ACTARM`, `VISIT` and `ACTARM:VISIT`, so treatment differences
+can vary by visit. In guides whose formula includes `ACTARM`, you can
+also set **Group (treatment, exposure)** to `ACTARM` for diagnostic
+profiles by treatment arm. Keep the same formula. When the formula field
+is empty, the app uses the assigned roles to build the formula.
+
+Visit means with a random slope by nominal week
+
+The mean and treatment contrast can vary by scheduled visit. Each
+subject has a random intercept and a random slope in nominal weeks, with
+an estimated correlation between them.
+
+#### 1 Data
+
+Select **An example**. In **Example**, choose **Visit and time (lmmlab):
+scheduled and actual assessments**. Click **Use these data**.
+
+#### 2 Roles
+
+| Field | Value |
+|----|----|
+| Response | `Y` |
+| Subject | `ID` |
+| How is time recorded? | A visit factor |
+| Visit factor | `VISIT` |
+| Group (treatment, exposure) and Baseline value of the response | (none) in both fields |
+| Covariates | Clear the field |
+
+Click **Apply roles**. The formula in the next tab supplies the fixed
+effects.
+
+#### 3 Model
+
+| Field                 | Value                       |
+|-----------------------|-----------------------------|
+| Family                | `gaussian`                  |
+| Estimation            | REML                        |
+| Fixed-effects formula | `Y ~ BASE + ACTARM * VISIT` |
+
+Click **Apply model**.
+
+#### 4 Structures
+
+Clear the other model spaces. Expand **Time and variance by model
+component** for the last three fields.
+
+| Field | Value |
+|----|----|
+| Model spaces to search | **Random effects** only |
+| Random-effects structures (G side) | Click **none**, then tick `RI_SLOPE_UN` |
+| Residual structures (R side) | Click **none** |
+| Random slope time | `WEEK` |
+| Spatial correlation time | Use continuous time role |
+| Residual variance by (nlme) | Use residual structure default |
+
+Click **Build the candidate list** and check **Candidates**. **One kept
+candidate: `RI_SLOPE_UN` (random effects).**
+
+If the reason says a random slope needs numeric time, set **Random slope
+time** to `WEEK`. Keep **How is time recorded?** on **A visit factor**.
+
+#### 5 Plan and fit
+
+Choose **Choose the engines** and tick only `nlme`. Leave **Largest
+number of fits allowed** at `200`. Click **Make the plan**, verify the
+plan lists 1 fit, then click **Run 1 fits**.
+
+#### 6 Compare and select
+
+Set **Information criterion** to **BIC**, leave **Corridor** at `2` and
+click **Compare**. Select the fit and click **Choose this model**. In
+**Chosen model**, check that the fixed formula uses `VISIT` and the
+random term uses `WEEK` within `ID`.
+
+Adjust the visit means for early or late assessment
+
+The demo includes `TIMEDEV = ADY - PLANNED_DAY` in days. Zero denotes an
+on-time assessment. Its coefficient is the adjusted mean change per day
+later than planned, shared across visits and arms. `RI` allows a
+subject-specific intercept.
+
+The formula below includes the treatment effects through
+`ACTARM * VISIT`. Set **Group (treatment, exposure)** to `ACTARM` if you
+want diagnostic profiles by treatment arm. The same formula applies with
+either group setting.
+
+#### 1 Data
+
+Select **An example**. In **Example**, choose **Visit and time (lmmlab):
+scheduled and actual assessments**. Click **Use these data**.
+
+#### 2 Roles
+
+| Field | Value |
+|----|----|
+| Response | `Y` |
+| Subject | `ID` |
+| How is time recorded? | A visit factor |
+| Visit factor | `VISIT` |
+| Group (treatment, exposure) and Baseline value of the response | (none) in both fields |
+| Covariates | Clear the field |
+
+Click **Apply roles**. The formula in the next tab supplies the fixed
+effects.
+
+#### 3 Model
+
+| Field                 | Value                                         |
+|-----------------------|-----------------------------------------------|
+| Family                | `gaussian`                                    |
+| Estimation            | REML                                          |
+| Fixed-effects formula | `Y ~ BASE * VISIT + ACTARM * VISIT + TIMEDEV` |
+
+Click **Apply model**.
+
+#### 4 Structures
+
+Clear the other model spaces. Expand **Time and variance by model
+component** for the last three fields.
+
+| Field                              | Value                          |
+|------------------------------------|--------------------------------|
+| Model spaces to search             | **Random effects** only        |
+| Random-effects structures (G side) | Click **none**, then tick `RI` |
+| Residual structures (R side)       | Click **none**                 |
+| Random slope time                  | Use continuous time role       |
+| Spatial correlation time           | Use continuous time role       |
+| Residual variance by (nlme)        | Use residual structure default |
+
+Click **Build the candidate list** and check **Candidates**. **One kept
+candidate: `RI` (random effects).**
+
+If the reason says `random_time` requires a random slope, reset **Random
+slope time** to **Use continuous time role**. With your own data,
+compute `TIMEDEV` before loading, check for variation within visits, and
+check the rank of the fixed-effects design.
+
+#### 5 Plan and fit
+
+Choose **Choose the engines** and tick only `nlme`. Leave **Largest
+number of fits allowed** at `200`. Click **Make the plan**, verify the
+plan lists 1 fit, then click **Run 1 fits**.
+
+#### 6 Compare and select
+
+Set **Information criterion** to **BIC**, leave **Corridor** at `2` and
+click **Compare**. Select the fit and click **Choose this model**. In
+**Chosen model**, check the fixed term `TIMEDEV` and the random
+intercept within `ID`.
+
+AR1 on scheduled visits
+
+This marginal model uses a discrete AR(1) correlation. Adjacent
+scheduled visits have the same residual correlation even when their
+actual day gaps differ. Each visit has its own residual variance.
+
+#### 1 Data
+
+Select **An example**. In **Example**, choose **Visit and time (lmmlab):
+scheduled and actual assessments**. Click **Use these data**.
+
+#### 2 Roles
+
+| Field | Value |
+|----|----|
+| Response | `Y` |
+| Subject | `ID` |
+| How is time recorded? | A visit factor |
+| Visit factor | `VISIT` |
+| Group (treatment, exposure) and Baseline value of the response | (none) in both fields |
+| Covariates | Clear the field |
+
+Click **Apply roles**. The formula in the next tab supplies the fixed
+effects.
+
+#### 3 Model
+
+| Field                 | Value                               |
+|-----------------------|-------------------------------------|
+| Family                | `gaussian`                          |
+| Estimation            | REML                                |
+| Fixed-effects formula | `Y ~ BASE * VISIT + ACTARM * VISIT` |
+
+Click **Apply model**.
+
+#### 4 Structures
+
+Clear the other model spaces. Expand **Time and variance by model
+component** for the last three fields.
+
+| Field | Value |
+|----|----|
+| Model spaces to search | **Marginal (residual structures across visits)** only |
+| Random-effects structures (G side) | Click **none** |
+| Residual structures (R side) | Click **none**, then tick `AR1` |
+| Random slope time | Use continuous time role |
+| Spatial correlation time | Use continuous time role |
+| Residual variance by (nlme) | `VISIT` |
+
+Click **Build the candidate list** and check **Candidates**. **One kept
+candidate: `AR1` (marginal).**
+
+If the reason says `AR1` needs a visit index, check the **Visit factor**
+in **2 Roles**. If your own data provoke the equal-spacing message, keep
+`AR1` only if the scheduled visit-index assumption is appropriate.
+
+#### 5 Plan and fit
+
+Choose **Choose the engines** and tick only `nlme`. Leave **Largest
+number of fits allowed** at `200`. Click **Make the plan**, verify the
+plan lists 1 fit, then click **Run 1 fits**.
+
+#### 6 Compare and select
+
+Set **Information criterion** to **BIC**, leave **Corridor** at `2` and
+click **Compare**. Select the fit and click **Choose this model**. In
+**Chosen model**, check for `corAR1` on the visit index and `varIdent`
+grouped by `VISIT`.
+
+SP_EXP on actual assessment days
+
+This marginal model uses an exponential residual correlation that decays
+with the actual day gap between assessments of the same subject. Each
+scheduled visit has its own residual variance.
+
+#### 1 Data
+
+Select **An example**. In **Example**, choose **Visit and time (lmmlab):
+scheduled and actual assessments**. Click **Use these data**.
+
+#### 2 Roles
+
+| Field | Value |
+|----|----|
+| Response | `Y` |
+| Subject | `ID` |
+| How is time recorded? | A visit factor |
+| Visit factor | `VISIT` |
+| Group (treatment, exposure) and Baseline value of the response | (none) in both fields |
+| Covariates | Clear the field |
+
+Click **Apply roles**. The formula in the next tab supplies the fixed
+effects.
+
+#### 3 Model
+
+| Field                 | Value                               |
+|-----------------------|-------------------------------------|
+| Family                | `gaussian`                          |
+| Estimation            | REML                                |
+| Fixed-effects formula | `Y ~ BASE * VISIT + ACTARM * VISIT` |
+
+Click **Apply model**.
+
+#### 4 Structures
+
+Clear the other model spaces. Expand **Time and variance by model
+component** for the last three fields.
+
+| Field | Value |
+|----|----|
+| Model spaces to search | **Marginal (residual structures across visits)** only |
+| Random-effects structures (G side) | Click **none** |
+| Residual structures (R side) | Click **none**, then tick `SP_EXP` |
+| Random slope time | Use continuous time role |
+| Spatial correlation time | `ADY` |
+| Residual variance by (nlme) | `VISIT` |
+
+Click **Build the candidate list** and check **Candidates**. **One kept
+candidate: `SP_EXP` (marginal).**
+
+If the reason says `SP_EXP` needs a time coordinate, set **Spatial
+correlation time** to `ADY`. With your own data, check that `ADY` is
+numeric and that retained assessments within a subject have distinct
+times.
+
+#### 5 Plan and fit
+
+Choose **Choose the engines** and tick only `nlme`. Leave **Largest
+number of fits allowed** at `200`. Click **Make the plan**, verify the
+plan lists 1 fit, then click **Run 1 fits**.
+
+#### 6 Compare and select
+
+Set **Information criterion** to **BIC**, leave **Corridor** at `2` and
+click **Compare**. Select the fit and click **Choose this model**. In
+**Chosen model**, check for `corExp` on `ADY` within `ID` and `varIdent`
+grouped by `VISIT`.
+
+Random slope, actual residual time and visit-specific variance
+
+This mixed model estimates a mean per scheduled visit, a
+subject-specific intercept and slope in nominal weeks, and residual
+correlation by actual day gap. Residual variance can differ by scheduled
+visit.
+
+#### 1 Data
+
+Select **An example**. In **Example**, choose **Visit and time (lmmlab):
+scheduled and actual assessments**. Click **Use these data**.
+
+#### 2 Roles
+
+| Field | Value |
+|----|----|
+| Response | `Y` |
+| Subject | `ID` |
+| How is time recorded? | A visit factor |
+| Visit factor | `VISIT` |
+| Group (treatment, exposure) and Baseline value of the response | (none) in both fields |
+| Covariates | Clear the field |
+
+Click **Apply roles**. The formula in the next tab supplies the fixed
+effects.
+
+#### 3 Model
+
+| Field                 | Value       |
+|-----------------------|-------------|
+| Family                | `gaussian`  |
+| Estimation            | REML        |
+| Fixed-effects formula | `Y ~ VISIT` |
+
+Click **Apply model**.
+
+#### 4 Structures
+
+Clear the other model spaces. Expand **Time and variance by model
+component** for the last three fields.
+
+| Field | Value |
+|----|----|
+| Model spaces to search | **Random effects with a residual structure** only |
+| Random-effects structures (G side) | Click **none**, then tick `RI_SLOPE_UN` |
+| Residual structures (R side) | Click **none**, then tick `SP_EXP` |
+| Random slope time | `WEEK` |
+| Spatial correlation time | `ADY` |
+| Residual variance by (nlme) | `VISIT` |
+
+Click **Build the candidate list** and check **Candidates**. **One kept
+candidate: `RI_SLOPE_UN` + `SP_EXP` (mixed), with `nlme`.**
+
+If every row is excluded, check that the mixed space is the only one
+selected and that both `RI_SLOPE_UN` and `SP_EXP` are ticked. Recheck
+the three component fields against the entries in the table.
+
+#### 5 Plan and fit
+
+Choose **Choose the engines** and tick only `nlme`. Leave **Largest
+number of fits allowed** at `200`. Click **Make the plan**, verify the
+plan lists 1 fit, then click **Run 1 fits**.
+
+#### 6 Compare and select
+
+Set **Information criterion** to **BIC**, leave **Corridor** at `2` and
+click **Compare**. Select the fit and click **Choose this model**. In
+**Chosen model**, check for a random slope on `WEEK`, `corExp` on `ADY`,
+and `varIdent` by `VISIT`. In **7 Diagnose**, set
+**Leave-one-subject-out influence** to **No** and click **Diagnose**. In
+**G/R covariance sensitivity**, shared directions indicate overlapping
+changes in fitted covariance from the G and R components.
+
+Compare AR1 and SP_EXP in one plan
+
+Fit both marginal models on the same rows, using the same fixed formula
+and visit-specific residual variances. With your own data, prepare a
+single complete analysis cohort that includes completeness on `ADY` as
+well as the variables in the fixed formula, subject ID and variance
+grouping.
+
+#### 1 Data
+
+Select **An example**. In **Example**, choose **Visit and time (lmmlab):
+scheduled and actual assessments**. Click **Use these data**.
+
+#### 2 Roles
+
+| Field | Value |
+|----|----|
+| Response | `Y` |
+| Subject | `ID` |
+| How is time recorded? | A visit factor |
+| Visit factor | `VISIT` |
+| Group (treatment, exposure) and Baseline value of the response | (none) in both fields |
+| Covariates | Clear the field |
+
+Click **Apply roles**. The formula in the next tab supplies the fixed
+effects.
+
+#### 3 Model
+
+| Field                 | Value                               |
+|-----------------------|-------------------------------------|
+| Family                | `gaussian`                          |
+| Estimation            | REML                                |
+| Fixed-effects formula | `Y ~ BASE * VISIT + ACTARM * VISIT` |
+
+Click **Apply model**.
+
+#### 4 Structures
+
+Clear the other model spaces. Expand **Time and variance by model
+component** for the last three fields.
+
+| Field | Value |
+|----|----|
+| Model spaces to search | **Marginal (residual structures across visits)** only |
+| Random-effects structures (G side) | Click **none** |
+| Residual structures (R side) | Click **none**, then tick `AR1` and `SP_EXP` |
+| Random slope time | Use continuous time role |
+| Spatial correlation time | `ADY` |
+| Residual variance by (nlme) | `VISIT` |
+
+Click **Build the candidate list** and check **Candidates**. **Two kept
+candidates: `AR1` and `SP_EXP`. Only `SP_EXP` uses `ADY`. Both use
+`VISIT` for residual variance.**
+
+If only one row is kept, read the other row’s **reason**. Verify that
+**Visit factor** is `VISIT`, that both residual checkboxes are selected
+and that **Spatial correlation time** is `ADY`.
+
+#### 5 Plan and fit
+
+Choose **Choose the engines** and tick only `nlme`. Leave **Largest
+number of fits allowed** at `200`. Click **Make the plan**, verify the
+plan lists 2 fits, then click **Run 2 fits**.
+
+#### 6 Compare and select
+
+Set **Information criterion** to **BIC**, leave **Corridor** at `2` and
+click **Compare**.
+
+      In <strong>Table</strong>, compare the two BIC values within the same <strong>group</strong>. Separate groups call for a check that both fits used the same rows. Select the model to inspect and click <strong>Choose this model</strong>.</p>
+
+In the console wizard, `lmm_wizard(advanced_times = TRUE)` shows the
+same component fields.

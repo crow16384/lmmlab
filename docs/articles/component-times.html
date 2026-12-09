@@ -110,6 +110,8 @@ allow individuals to differ in their trend per nominal week, and let
 residual correlation depend on the number of days between assessments.
 This example also lets each planned visit have its own residual standard
 deviation.</p>
+<p>To build these models in the application, follow the <a href="#build-the-models-in-the-gui">GUI walkthrough</a> using the
+built-in example.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -147,34 +149,35 @@ deviation.</p>
 <div class="section level2">
 <h2 id="simulate-a-study">Simulate a study<a class="anchor" aria-label="anchor" href="#simulate-a-study"></a>
 </h2>
+<p>The example has a treatment arm and a baseline measurement, both
+constant within subject. The GUI uses the same simulated data and adds
+<code>TIMEDEV</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">184</span><span class="op">)</span></span>
 <span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>VISIT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>, ID <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">visit_index</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">VISIT</span><span class="op">)</span></span>
 <span><span class="va">trial</span><span class="op">$</span><span class="va">WEEK</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">8</span><span class="op">)</span><span class="op">[</span><span class="va">visit_index</span><span class="op">]</span></span>
-<span><span class="va">trial</span><span class="op">$</span><span class="va">ADY</span> <span class="op">&lt;-</span> <span class="fl">7</span> <span class="op">*</span> <span class="va">trial</span><span class="op">$</span><span class="va">WEEK</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span>, <span class="op">-</span><span class="fl">1.6</span>, <span class="fl">1.6</span><span class="op">)</span></span>
+<span><span class="va">trial</span><span class="op">$</span><span class="va">ADY</span> <span class="op">&lt;-</span> <span class="fl">7</span> <span class="op">*</span> <span class="va">trial</span><span class="op">$</span><span class="va">WEEK</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span>, <span class="op">-</span><span class="fl">1.6</span>, <span class="fl">1.6</span><span class="op">)</span></span>
 <span><span class="va">sd_visit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.7</span>, <span class="fl">1.1</span>, <span class="fl">.9</span>, <span class="fl">1.4</span>, <span class="fl">1.2</span><span class="op">)</span></span>
 <span><span class="va">trial</span><span class="op">$</span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">trial</span>, <span class="va">trial</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">sd_visit</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">VISIT</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">C</span> <span class="op">&lt;-</span> <span class="fl">.82</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">ADY</span>, <span class="va">d</span><span class="op">$</span><span class="va">ADY</span>, <span class="st">"-"</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">mean</span> <span class="op">&lt;-</span> <span class="fl">.4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">WEEK</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span>, sd <span class="op">=</span> <span class="fl">.2</span><span class="op">)</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">WEEK</span></span>
-<span>  <span class="va">mean</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">D</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">C</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">D</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span>, use.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="va">mean</span> <span class="op">&lt;-</span> <span class="fl">.4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">WEEK</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span>, sd <span class="op">=</span> <span class="fl">.2</span><span class="op">)</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">WEEK</span></span>
+<span>  <span class="va">mean</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">D</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">C</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">D</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span>, use.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">trial</span><span class="op">$</span><span class="va">ACTARM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">2L</span>, <span class="st">"Control"</span>, <span class="st">"Treatment"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">trial</span><span class="op">$</span><span class="va">BASE</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nlevels.html" class="external-link">nlevels</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">trial</span><span class="op">$</span><span class="va">PLANNED_DAY</span> <span class="op">&lt;-</span> <span class="fl">7</span> <span class="op">*</span> <span class="va">trial</span><span class="op">$</span><span class="va">WEEK</span></span>
+<span><span class="va">trial</span><span class="op">$</span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="va">trial</span><span class="op">$</span><span class="va">Y</span> <span class="op">+</span> <span class="fl">.4</span> <span class="op">*</span> <span class="va">trial</span><span class="op">$</span><span class="va">BASE</span> <span class="op">+</span> <span class="fl">.08</span> <span class="op">*</span> <span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ADY</span> <span class="op">-</span> <span class="va">trial</span><span class="op">$</span><span class="va">PLANNED_DAY</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="visit-means-and-a-random-slope-by-nominal-week">Visit means and a random slope by nominal week<a class="anchor" aria-label="anchor" href="#visit-means-and-a-random-slope-by-nominal-week"></a>
 </h2>
-<p>Add a treatment arm and a baseline measurement, both constant within
-subject. Here the mean is allowed to vary freely by visit and treatment
-arm. The individual deviation from that mean has a random intercept and
-a linear slope in nominal weeks.</p>
+<p>The mean is allowed to vary freely by visit and treatment arm. The
+individual deviation from that mean has a random intercept and a linear
+slope in nominal weeks.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">trial</span><span class="op">$</span><span class="va">ACTARM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">2L</span>, <span class="st">"Control"</span>, <span class="st">"Treatment"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">trial</span><span class="op">$</span><span class="va">BASE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nlevels.html" class="external-link">nlevels</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">trial</span><span class="op">$</span><span class="va">PLANNED_DAY</span> <span class="op">&lt;-</span> <span class="fl">7</span> <span class="op">*</span> <span class="va">trial</span><span class="op">$</span><span class="va">WEEK</span></span>
-<span><span class="va">trial</span><span class="op">$</span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="va">trial</span><span class="op">$</span><span class="va">Y</span> <span class="op">+</span> <span class="fl">.4</span> <span class="op">*</span> <span class="va">trial</span><span class="op">$</span><span class="va">BASE</span> <span class="op">+</span> <span class="fl">.08</span> <span class="op">*</span> <span class="op">(</span><span class="va">trial</span><span class="op">$</span><span class="va">ADY</span> <span class="op">-</span> <span class="va">trial</span><span class="op">$</span><span class="va">PLANNED_DAY</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="va">trial</span>, response <span class="op">=</span> <span class="st">"Y"</span>, subject <span class="op">=</span> <span class="st">"ID"</span>, time_cat <span class="op">=</span> <span class="st">"VISIT"</span>,</span>
+<code class="sourceCode R"><span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="va">trial</span>, response <span class="op">=</span> <span class="st">"Y"</span>, subject <span class="op">=</span> <span class="st">"ID"</span>, time_cat <span class="op">=</span> <span class="st">"VISIT"</span>,</span>
 <span>                   group <span class="op">=</span> <span class="st">"ACTARM"</span>, baseline <span class="op">=</span> <span class="st">"BASE"</span><span class="op">)</span></span>
 <span><span class="va">slope_spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_spec.html">lmm_spec</a></span><span class="op">(</span><span class="va">study</span>, time <span class="op">=</span> <span class="st">"cat"</span>, fixed <span class="op">=</span> <span class="op">~</span> <span class="va">BASE</span> <span class="op">+</span> <span class="va">ACTARM</span> <span class="op">*</span> <span class="va">VISIT</span>,</span>
 <span>                       ranef <span class="op">=</span> <span class="st">"RI_SLOPE_UN"</span>, random_time <span class="op">=</span> <span class="st">"WEEK"</span><span class="op">)</span></span>
@@ -433,13 +436,1387 @@ alone is insufficient to separate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
 from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>.</p>
-<p>In the app, open <strong>Time and variance by model
-component</strong> in the Structures tab. In the console wizard, use
-<code>lmm_wizard(advanced_times = TRUE)</code> to show these questions.
-The candidate list identifies eligible engines and explains why
-incompatible structures were excluded.</p>
 </div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+<div class="section level2">
+<h2 id="build-the-models-in-the-gui">Build the models in the GUI<a class="anchor" aria-label="anchor" href="#build-the-models-in-the-gui"></a>
+</h2>
+<p>Start the application with <code><a href="../reference/lmm_app.html">lmm_run()</a></code>. Open <strong>4
+Structures → Step-by-step examples: visit and time</strong> and pick one
+model guide. Each guide lists its own inputs, expected candidates and
+checks. The final guide fits the discrete and continuous models together
+for comparison.</p>
+<div class="lmm-component-guide">
+<p>
+Open one guide below. Each starts with the built-in data and lists the
+fields to set through fitting. Start again from <strong>1 Data</strong>
+when following a different guide.
+</p>
+<p>
+<strong>Treatment group and fixed effects.</strong> When you enter a
+<strong>Fixed-effects formula</strong>, the formula determines the fixed
+effects. <code>ACTARM * VISIT</code> includes <code>ACTARM</code>,
+<code>VISIT</code> and <code>ACTARM:VISIT</code>, so treatment
+differences can vary by visit. In guides whose formula includes
+<code>ACTARM</code>, you can also set <strong>Group (treatment,
+exposure)</strong> to <code>ACTARM</code> for diagnostic profiles by
+treatment arm. Keep the same formula. When the formula field is empty,
+the app uses the assigned roles to build the formula.
+</p>
+<details class="mb-3" name="component-time-models" id="visit-random-slope"><summary class="fw-semibold">
+Visit means with a random slope by nominal week
+</summary><p>
+The mean and treatment contrast can vary by scheduled visit. Each
+subject has a random intercept and a random slope in nominal weeks, with
+an estimated correlation between them.
+</p>
+<h4 class="h6">
+1 Data
+</h4>
+<p>
+Select <strong>An example</strong>. In <strong>Example</strong>, choose
+<strong>Visit and time (lmmlab): scheduled and actual
+assessments</strong>. Click <strong>Use these data</strong>.
+</p>
+<h4 class="h6">
+2 Roles
+</h4>
+<table class="table table table-sm" aria-label="Roles">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Response
+</th>
+<td>
+<code>Y</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Subject
+</th>
+<td>
+<code>ID</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+How is time recorded?
+</th>
+<td>
+A visit factor
+</td>
+</tr>
+<tr>
+<th scope="row">
+Visit factor
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Group (treatment, exposure) and Baseline value of the response
+</th>
+<td>
+(none) in both fields
+</td>
+</tr>
+<tr>
+<th scope="row">
+Covariates
+</th>
+<td>
+Clear the field
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply roles</strong>. The formula in the next tab supplies
+the fixed effects.
+</p>
+<h4 class="h6">
+3 Model
+</h4>
+<table class="table table table-sm" aria-label="Model">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Family
+</th>
+<td>
+<code>gaussian</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Estimation
+</th>
+<td>
+REML
+</td>
+</tr>
+<tr>
+<th scope="row">
+Fixed-effects formula
+</th>
+<td>
+<code>Y ~ BASE + ACTARM * VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply model</strong>.
+</p>
+<h4 class="h6">
+4 Structures
+</h4>
+<p>
+Clear the other model spaces. Expand <strong>Time and variance by model
+component</strong> for the last three fields.
+</p>
+<table class="table table table-sm" aria-label="Structures">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Model spaces to search
+</th>
+<td>
+<strong>Random effects</strong> only
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random-effects structures (G side)
+</th>
+<td>
+Click <strong>none</strong>, then tick <code>RI_SLOPE_UN</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual structures (R side)
+</th>
+<td>
+Click <strong>none</strong>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random slope time
+</th>
+<td>
+<code>WEEK</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Spatial correlation time
+</th>
+<td>
+Use continuous time role
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual variance by (nlme)
+</th>
+<td>
+Use residual structure default
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Build the candidate list</strong> and check
+<strong>Candidates</strong>. <strong>One kept candidate:
+<code>RI_SLOPE_UN</code> (random effects).</strong>
+</p>
+<p>
+If the reason says a random slope needs numeric time, set <strong>Random
+slope time</strong> to <code>WEEK</code>. Keep <strong>How is time
+recorded?</strong> on <strong>A visit factor</strong>.
+</p>
+<h4 class="h6">
+5 Plan and fit
+</h4>
+<p>
+Choose <strong>Choose the engines</strong> and tick only
+<code>nlme</code>. Leave <strong>Largest number of fits allowed</strong>
+at <code>200</code>. Click <strong>Make the plan</strong>, verify the
+plan lists 1 fit, then click <strong>Run 1 fits</strong>.
+</p>
+<h4 class="h6">
+6 Compare and select
+</h4>
+<p>
+Set <strong>Information criterion</strong> to <strong>BIC</strong>,
+leave <strong>Corridor</strong> at <code>2</code> and click
+<strong>Compare</strong>. Select the fit and click <strong>Choose this
+model</strong>. In <strong>Chosen model</strong>, check that the fixed
+formula uses <code>VISIT</code> and the random term uses
+<code>WEEK</code> within <code>ID</code>.
+</p>
+</details><details class="mb-3" name="component-time-models" id="visit-timing-adjustment"><summary class="fw-semibold">
+Adjust the visit means for early or late assessment
+</summary><p>
+The demo includes <code>TIMEDEV = ADY - PLANNED_DAY</code> in days. Zero
+denotes an on-time assessment. Its coefficient is the adjusted mean
+change per day later than planned, shared across visits and arms.
+<code>RI</code> allows a subject-specific intercept.
+</p>
+<p>
+The formula below includes the treatment effects through <code>ACTARM *
+VISIT</code>. Set <strong>Group (treatment, exposure)</strong> to
+<code>ACTARM</code> if you want diagnostic profiles by treatment arm.
+The same formula applies with either group setting.
+</p>
+<h4 class="h6">
+1 Data
+</h4>
+<p>
+Select <strong>An example</strong>. In <strong>Example</strong>, choose
+<strong>Visit and time (lmmlab): scheduled and actual
+assessments</strong>. Click <strong>Use these data</strong>.
+</p>
+<h4 class="h6">
+2 Roles
+</h4>
+<table class="table table table-sm" aria-label="Roles">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Response
+</th>
+<td>
+<code>Y</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Subject
+</th>
+<td>
+<code>ID</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+How is time recorded?
+</th>
+<td>
+A visit factor
+</td>
+</tr>
+<tr>
+<th scope="row">
+Visit factor
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Group (treatment, exposure) and Baseline value of the response
+</th>
+<td>
+(none) in both fields
+</td>
+</tr>
+<tr>
+<th scope="row">
+Covariates
+</th>
+<td>
+Clear the field
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply roles</strong>. The formula in the next tab supplies
+the fixed effects.
+</p>
+<h4 class="h6">
+3 Model
+</h4>
+<table class="table table table-sm" aria-label="Model">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Family
+</th>
+<td>
+<code>gaussian</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Estimation
+</th>
+<td>
+REML
+</td>
+</tr>
+<tr>
+<th scope="row">
+Fixed-effects formula
+</th>
+<td>
+<code>Y ~ BASE * VISIT + ACTARM * VISIT + TIMEDEV</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply model</strong>.
+</p>
+<h4 class="h6">
+4 Structures
+</h4>
+<p>
+Clear the other model spaces. Expand <strong>Time and variance by model
+component</strong> for the last three fields.
+</p>
+<table class="table table table-sm" aria-label="Structures">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Model spaces to search
+</th>
+<td>
+<strong>Random effects</strong> only
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random-effects structures (G side)
+</th>
+<td>
+Click <strong>none</strong>, then tick <code>RI</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual structures (R side)
+</th>
+<td>
+Click <strong>none</strong>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random slope time
+</th>
+<td>
+Use continuous time role
+</td>
+</tr>
+<tr>
+<th scope="row">
+Spatial correlation time
+</th>
+<td>
+Use continuous time role
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual variance by (nlme)
+</th>
+<td>
+Use residual structure default
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Build the candidate list</strong> and check
+<strong>Candidates</strong>. <strong>One kept candidate: <code>RI</code>
+(random effects).</strong>
+</p>
+<p>
+If the reason says <code>random_time</code> requires a random slope,
+reset <strong>Random slope time</strong> to <strong>Use continuous time
+role</strong>. With your own data, compute <code>TIMEDEV</code> before
+loading, check for variation within visits, and check the rank of the
+fixed-effects design.
+</p>
+<h4 class="h6">
+5 Plan and fit
+</h4>
+<p>
+Choose <strong>Choose the engines</strong> and tick only
+<code>nlme</code>. Leave <strong>Largest number of fits allowed</strong>
+at <code>200</code>. Click <strong>Make the plan</strong>, verify the
+plan lists 1 fit, then click <strong>Run 1 fits</strong>.
+</p>
+<h4 class="h6">
+6 Compare and select
+</h4>
+<p>
+Set <strong>Information criterion</strong> to <strong>BIC</strong>,
+leave <strong>Corridor</strong> at <code>2</code> and click
+<strong>Compare</strong>. Select the fit and click <strong>Choose this
+model</strong>. In <strong>Chosen model</strong>, check the fixed term
+<code>TIMEDEV</code> and the random intercept within <code>ID</code>.
+</p>
+</details><details class="mb-3" name="component-time-models" id="discrete-ar1"><summary class="fw-semibold">
+AR1 on scheduled visits
+</summary><p>
+This marginal model uses a discrete AR(1) correlation. Adjacent
+scheduled visits have the same residual correlation even when their
+actual day gaps differ. Each visit has its own residual variance.
+</p>
+<h4 class="h6">
+1 Data
+</h4>
+<p>
+Select <strong>An example</strong>. In <strong>Example</strong>, choose
+<strong>Visit and time (lmmlab): scheduled and actual
+assessments</strong>. Click <strong>Use these data</strong>.
+</p>
+<h4 class="h6">
+2 Roles
+</h4>
+<table class="table table table-sm" aria-label="Roles">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Response
+</th>
+<td>
+<code>Y</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Subject
+</th>
+<td>
+<code>ID</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+How is time recorded?
+</th>
+<td>
+A visit factor
+</td>
+</tr>
+<tr>
+<th scope="row">
+Visit factor
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Group (treatment, exposure) and Baseline value of the response
+</th>
+<td>
+(none) in both fields
+</td>
+</tr>
+<tr>
+<th scope="row">
+Covariates
+</th>
+<td>
+Clear the field
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply roles</strong>. The formula in the next tab supplies
+the fixed effects.
+</p>
+<h4 class="h6">
+3 Model
+</h4>
+<table class="table table table-sm" aria-label="Model">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Family
+</th>
+<td>
+<code>gaussian</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Estimation
+</th>
+<td>
+REML
+</td>
+</tr>
+<tr>
+<th scope="row">
+Fixed-effects formula
+</th>
+<td>
+<code>Y ~ BASE * VISIT + ACTARM * VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply model</strong>.
+</p>
+<h4 class="h6">
+4 Structures
+</h4>
+<p>
+Clear the other model spaces. Expand <strong>Time and variance by model
+component</strong> for the last three fields.
+</p>
+<table class="table table table-sm" aria-label="Structures">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Model spaces to search
+</th>
+<td>
+<strong>Marginal (residual structures across visits)</strong> only
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random-effects structures (G side)
+</th>
+<td>
+Click <strong>none</strong>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual structures (R side)
+</th>
+<td>
+Click <strong>none</strong>, then tick <code>AR1</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random slope time
+</th>
+<td>
+Use continuous time role
+</td>
+</tr>
+<tr>
+<th scope="row">
+Spatial correlation time
+</th>
+<td>
+Use continuous time role
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual variance by (nlme)
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Build the candidate list</strong> and check
+<strong>Candidates</strong>. <strong>One kept candidate:
+<code>AR1</code> (marginal).</strong>
+</p>
+<p>
+If the reason says <code>AR1</code> needs a visit index, check the
+<strong>Visit factor</strong> in <strong>2 Roles</strong>. If your own
+data provoke the equal-spacing message, keep <code>AR1</code> only if
+the scheduled visit-index assumption is appropriate.
+</p>
+<h4 class="h6">
+5 Plan and fit
+</h4>
+<p>
+Choose <strong>Choose the engines</strong> and tick only
+<code>nlme</code>. Leave <strong>Largest number of fits allowed</strong>
+at <code>200</code>. Click <strong>Make the plan</strong>, verify the
+plan lists 1 fit, then click <strong>Run 1 fits</strong>.
+</p>
+<h4 class="h6">
+6 Compare and select
+</h4>
+<p>
+Set <strong>Information criterion</strong> to <strong>BIC</strong>,
+leave <strong>Corridor</strong> at <code>2</code> and click
+<strong>Compare</strong>. Select the fit and click <strong>Choose this
+model</strong>. In <strong>Chosen model</strong>, check for
+<code>corAR1</code> on the visit index and <code>varIdent</code> grouped
+by <code>VISIT</code>.
+</p>
+</details><details class="mb-3" name="component-time-models" id="continuous-sp-exp"><summary class="fw-semibold">
+SP_EXP on actual assessment days
+</summary><p>
+This marginal model uses an exponential residual correlation that decays
+with the actual day gap between assessments of the same subject. Each
+scheduled visit has its own residual variance.
+</p>
+<h4 class="h6">
+1 Data
+</h4>
+<p>
+Select <strong>An example</strong>. In <strong>Example</strong>, choose
+<strong>Visit and time (lmmlab): scheduled and actual
+assessments</strong>. Click <strong>Use these data</strong>.
+</p>
+<h4 class="h6">
+2 Roles
+</h4>
+<table class="table table table-sm" aria-label="Roles">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Response
+</th>
+<td>
+<code>Y</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Subject
+</th>
+<td>
+<code>ID</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+How is time recorded?
+</th>
+<td>
+A visit factor
+</td>
+</tr>
+<tr>
+<th scope="row">
+Visit factor
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Group (treatment, exposure) and Baseline value of the response
+</th>
+<td>
+(none) in both fields
+</td>
+</tr>
+<tr>
+<th scope="row">
+Covariates
+</th>
+<td>
+Clear the field
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply roles</strong>. The formula in the next tab supplies
+the fixed effects.
+</p>
+<h4 class="h6">
+3 Model
+</h4>
+<table class="table table table-sm" aria-label="Model">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Family
+</th>
+<td>
+<code>gaussian</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Estimation
+</th>
+<td>
+REML
+</td>
+</tr>
+<tr>
+<th scope="row">
+Fixed-effects formula
+</th>
+<td>
+<code>Y ~ BASE * VISIT + ACTARM * VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply model</strong>.
+</p>
+<h4 class="h6">
+4 Structures
+</h4>
+<p>
+Clear the other model spaces. Expand <strong>Time and variance by model
+component</strong> for the last three fields.
+</p>
+<table class="table table table-sm" aria-label="Structures">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Model spaces to search
+</th>
+<td>
+<strong>Marginal (residual structures across visits)</strong> only
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random-effects structures (G side)
+</th>
+<td>
+Click <strong>none</strong>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual structures (R side)
+</th>
+<td>
+Click <strong>none</strong>, then tick <code>SP_EXP</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random slope time
+</th>
+<td>
+Use continuous time role
+</td>
+</tr>
+<tr>
+<th scope="row">
+Spatial correlation time
+</th>
+<td>
+<code>ADY</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual variance by (nlme)
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Build the candidate list</strong> and check
+<strong>Candidates</strong>. <strong>One kept candidate:
+<code>SP_EXP</code> (marginal).</strong>
+</p>
+<p>
+If the reason says <code>SP_EXP</code> needs a time coordinate, set
+<strong>Spatial correlation time</strong> to <code>ADY</code>. With your
+own data, check that <code>ADY</code> is numeric and that retained
+assessments within a subject have distinct times.
+</p>
+<h4 class="h6">
+5 Plan and fit
+</h4>
+<p>
+Choose <strong>Choose the engines</strong> and tick only
+<code>nlme</code>. Leave <strong>Largest number of fits allowed</strong>
+at <code>200</code>. Click <strong>Make the plan</strong>, verify the
+plan lists 1 fit, then click <strong>Run 1 fits</strong>.
+</p>
+<h4 class="h6">
+6 Compare and select
+</h4>
+<p>
+Set <strong>Information criterion</strong> to <strong>BIC</strong>,
+leave <strong>Corridor</strong> at <code>2</code> and click
+<strong>Compare</strong>. Select the fit and click <strong>Choose this
+model</strong>. In <strong>Chosen model</strong>, check for
+<code>corExp</code> on <code>ADY</code> within <code>ID</code> and
+<code>varIdent</code> grouped by <code>VISIT</code>.
+</p>
+</details><details class="mb-3" name="component-time-models" id="mixed-visit-time"><summary class="fw-semibold">
+Random slope, actual residual time and visit-specific variance
+</summary><p>
+This mixed model estimates a mean per scheduled visit, a
+subject-specific intercept and slope in nominal weeks, and residual
+correlation by actual day gap. Residual variance can differ by scheduled
+visit.
+</p>
+<h4 class="h6">
+1 Data
+</h4>
+<p>
+Select <strong>An example</strong>. In <strong>Example</strong>, choose
+<strong>Visit and time (lmmlab): scheduled and actual
+assessments</strong>. Click <strong>Use these data</strong>.
+</p>
+<h4 class="h6">
+2 Roles
+</h4>
+<table class="table table table-sm" aria-label="Roles">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Response
+</th>
+<td>
+<code>Y</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Subject
+</th>
+<td>
+<code>ID</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+How is time recorded?
+</th>
+<td>
+A visit factor
+</td>
+</tr>
+<tr>
+<th scope="row">
+Visit factor
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Group (treatment, exposure) and Baseline value of the response
+</th>
+<td>
+(none) in both fields
+</td>
+</tr>
+<tr>
+<th scope="row">
+Covariates
+</th>
+<td>
+Clear the field
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply roles</strong>. The formula in the next tab supplies
+the fixed effects.
+</p>
+<h4 class="h6">
+3 Model
+</h4>
+<table class="table table table-sm" aria-label="Model">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Family
+</th>
+<td>
+<code>gaussian</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Estimation
+</th>
+<td>
+REML
+</td>
+</tr>
+<tr>
+<th scope="row">
+Fixed-effects formula
+</th>
+<td>
+<code>Y ~ VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply model</strong>.
+</p>
+<h4 class="h6">
+4 Structures
+</h4>
+<p>
+Clear the other model spaces. Expand <strong>Time and variance by model
+component</strong> for the last three fields.
+</p>
+<table class="table table table-sm" aria-label="Structures">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Model spaces to search
+</th>
+<td>
+<strong>Random effects with a residual structure</strong> only
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random-effects structures (G side)
+</th>
+<td>
+Click <strong>none</strong>, then tick <code>RI_SLOPE_UN</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual structures (R side)
+</th>
+<td>
+Click <strong>none</strong>, then tick <code>SP_EXP</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random slope time
+</th>
+<td>
+<code>WEEK</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Spatial correlation time
+</th>
+<td>
+<code>ADY</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual variance by (nlme)
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Build the candidate list</strong> and check
+<strong>Candidates</strong>. <strong>One kept candidate:
+<code>RI_SLOPE_UN</code> + <code>SP_EXP</code> (mixed), with
+<code>nlme</code>.</strong>
+</p>
+<p>
+If every row is excluded, check that the mixed space is the only one
+selected and that both <code>RI_SLOPE_UN</code> and <code>SP_EXP</code>
+are ticked. Recheck the three component fields against the entries in
+the table.
+</p>
+<h4 class="h6">
+5 Plan and fit
+</h4>
+<p>
+Choose <strong>Choose the engines</strong> and tick only
+<code>nlme</code>. Leave <strong>Largest number of fits allowed</strong>
+at <code>200</code>. Click <strong>Make the plan</strong>, verify the
+plan lists 1 fit, then click <strong>Run 1 fits</strong>.
+</p>
+<h4 class="h6">
+6 Compare and select
+</h4>
+<p>
+Set <strong>Information criterion</strong> to <strong>BIC</strong>,
+leave <strong>Corridor</strong> at <code>2</code> and click
+<strong>Compare</strong>. Select the fit and click <strong>Choose this
+model</strong>. In <strong>Chosen model</strong>, check for a random
+slope on <code>WEEK</code>, <code>corExp</code> on <code>ADY</code>, and
+<code>varIdent</code> by <code>VISIT</code>. In <strong>7
+Diagnose</strong>, set <strong>Leave-one-subject-out influence</strong>
+to <strong>No</strong> and click <strong>Diagnose</strong>. In
+<strong>G/R covariance sensitivity</strong>, shared directions indicate
+overlapping changes in fitted covariance from the G and R components.
+</p>
+</details><details class="mb-3" name="component-time-models" id="compare-residual-times"><summary class="fw-semibold">
+Compare AR1 and SP_EXP in one plan
+</summary><p>
+Fit both marginal models on the same rows, using the same fixed formula
+and visit-specific residual variances. With your own data, prepare a
+single complete analysis cohort that includes completeness on
+<code>ADY</code> as well as the variables in the fixed formula, subject
+ID and variance grouping.
+</p>
+<h4 class="h6">
+1 Data
+</h4>
+<p>
+Select <strong>An example</strong>. In <strong>Example</strong>, choose
+<strong>Visit and time (lmmlab): scheduled and actual
+assessments</strong>. Click <strong>Use these data</strong>.
+</p>
+<h4 class="h6">
+2 Roles
+</h4>
+<table class="table table table-sm" aria-label="Roles">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Response
+</th>
+<td>
+<code>Y</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Subject
+</th>
+<td>
+<code>ID</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+How is time recorded?
+</th>
+<td>
+A visit factor
+</td>
+</tr>
+<tr>
+<th scope="row">
+Visit factor
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Group (treatment, exposure) and Baseline value of the response
+</th>
+<td>
+(none) in both fields
+</td>
+</tr>
+<tr>
+<th scope="row">
+Covariates
+</th>
+<td>
+Clear the field
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply roles</strong>. The formula in the next tab supplies
+the fixed effects.
+</p>
+<h4 class="h6">
+3 Model
+</h4>
+<table class="table table table-sm" aria-label="Model">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Family
+</th>
+<td>
+<code>gaussian</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Estimation
+</th>
+<td>
+REML
+</td>
+</tr>
+<tr>
+<th scope="row">
+Fixed-effects formula
+</th>
+<td>
+<code>Y ~ BASE * VISIT + ACTARM * VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Apply model</strong>.
+</p>
+<h4 class="h6">
+4 Structures
+</h4>
+<p>
+Clear the other model spaces. Expand <strong>Time and variance by model
+component</strong> for the last three fields.
+</p>
+<table class="table table table-sm" aria-label="Structures">
+<thead><tr>
+<th scope="col">
+Field
+</th>
+<th scope="col">
+Value
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">
+Model spaces to search
+</th>
+<td>
+<strong>Marginal (residual structures across visits)</strong> only
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random-effects structures (G side)
+</th>
+<td>
+Click <strong>none</strong>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual structures (R side)
+</th>
+<td>
+Click <strong>none</strong>, then tick <code>AR1</code> and
+<code>SP_EXP</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Random slope time
+</th>
+<td>
+Use continuous time role
+</td>
+</tr>
+<tr>
+<th scope="row">
+Spatial correlation time
+</th>
+<td>
+<code>ADY</code>
+</td>
+</tr>
+<tr>
+<th scope="row">
+Residual variance by (nlme)
+</th>
+<td>
+<code>VISIT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>
+Click <strong>Build the candidate list</strong> and check
+<strong>Candidates</strong>. <strong>Two kept candidates:
+<code>AR1</code> and <code>SP_EXP</code>. Only <code>SP_EXP</code> uses
+<code>ADY</code>. Both use <code>VISIT</code> for residual
+variance.</strong>
+</p>
+<p>
+If only one row is kept, read the other row’s <strong>reason</strong>.
+Verify that <strong>Visit factor</strong> is <code>VISIT</code>, that
+both residual checkboxes are selected and that <strong>Spatial
+correlation time</strong> is <code>ADY</code>.
+</p>
+<h4 class="h6">
+5 Plan and fit
+</h4>
+<p>
+Choose <strong>Choose the engines</strong> and tick only
+<code>nlme</code>. Leave <strong>Largest number of fits allowed</strong>
+at <code>200</code>. Click <strong>Make the plan</strong>, verify the
+plan lists 2 fits, then click <strong>Run 2 fits</strong>.
+</p>
+<h4 class="h6">
+6 Compare and select
+</h4>
+<p>
+</p>
+<p>Set <strong>Information criterion</strong> to <strong>BIC</strong>,
+leave <strong>Corridor</strong> at <code>2</code> and click
+<strong>Compare</strong>.</p>
+<pre><code>  In &lt;strong&gt;Table&lt;/strong&gt;, compare the two BIC values within the same &lt;strong&gt;group&lt;/strong&gt;. Separate groups call for a check that both fits used the same rows. Select the model to inspect and click &lt;strong&gt;Choose this model&lt;/strong&gt;.&lt;/p&gt;</code></pre>
+</details>
+</div>
+<p>In the console wizard, <code>lmm_wizard(advanced_times = TRUE)</code>
+shows the same component fields.</p>
+</div>
+</main>
+</div>
+  <aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
 
@@ -454,11 +1831,5 @@ incompatible structures were excluded.</p>
 </div>
 
     </footer>
-</div>
-
-
-
-
-
-  </body>
+</body>
 </html>

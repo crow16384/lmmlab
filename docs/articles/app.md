@@ -18,6 +18,7 @@ addins to the menu after RStudio is restarted.
 
 1.  **Data.** Choose a data frame of the R session, a file (csv, tsv,
     txt, rds or xpt) or an example. A preview shows what will be used.
+    **Restore a session** reopens a saved journal.
 2.  **Roles.** The roles are proposed from the data and can be changed:
     response, subject, visit factor, numeric time, group, baseline,
     covariates. The findings (errors, warnings and notes with their
@@ -28,7 +29,8 @@ addins to the menu after RStudio is restarted.
 4.  **Structures.** Tick the covariance structures to try. Clicking a
     name shows its explanation: formula, number of parameters, when to
     use it, what to watch for. The candidate list shows what was kept
-    and why anything was dropped.
+    and why anything was dropped. Open **Step-by-step examples: visit
+    and time** for five separate model guides and a comparison.
 5.  **Plan and fit.** The engines and the number of fits are shown
     before anything is fitted. The progress bar reports each completed
     fit, its engine and status.
@@ -43,6 +45,24 @@ addins to the menu after RStudio is restarted.
     covariance matrix is reported with the reason.
 9.  **Script and export.** The analysis as an R script, the session
     journal for replay, and an export to a folder.
+
+The [visit and time
+walkthrough](component-times.html#build-the-models-in-the-gui) uses a
+built-in example and gives the exact inputs for each model, from
+**Data** to **Compare and select**. The discrete and continuous residual
+models each have their own guide. A separate guide compares them in one
+plan.
+
+### Roles and the fixed-effects formula
+
+When **Fixed-effects formula** is empty, the app builds the formula from
+the assigned roles and the interaction controls. A formula you enter
+explicitly defines the fixed effects, including interactions. For
+example, in `Y ~ BASE * VISIT + ACTARM * VISIT + TIMEDEV`, the term
+`ACTARM * VISIT` allows treatment differences to vary by visit. You can
+also set **Roles → Group (treatment, exposure)** to `ACTARM` to enable
+diagnostic profiles by treatment arm. Keep the explicit formula as
+entered.
 
 ### Use the panels as a sequence, not a scorecard
 
@@ -93,6 +113,24 @@ The last tab shows exactly this text for the analysis built in the
 application, and the journal can be loaded again with
 [`lmm_session_load()`](../reference/lmm_session.md). Changing an earlier
 step drops the results that depend on it, as in the API.
+
+## Save and restore a session in the app
+
+1.  In **Script and export**, click **Session journal (.rds)**. Tick
+    **Include the analysis data in the journal** before downloading if
+    you want to open the file without supplying the data separately.
+2.  In **1 Data → Restore a session**, select the downloaded `.rds`
+    file.
+3.  Under **Data for replay**, select **Data included in the journal**
+    if you saved the data. For an older journal or a download without
+    data, choose the original data frame, file or example under
+    **Source**, then select **Data selected under Source**. If the
+    original data are already active, choose **Data currently in use**.
+4.  Click **Restore session**. The app verifies the data and rebuilds
+    the saved steps, including any fits and diagnostics. It opens the
+    tab where you can continue. If the file or data do not match, you
+    can correct the choice and retry while the current analysis stays
+    open.
 
 ## The atlas without the application
 

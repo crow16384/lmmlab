@@ -1,0 +1,403 @@
+<div class="lmm-component-guide">
+  <p>Open one guide below. Each starts with the built-in data and lists the fields to set through fitting.
+    Start again from <strong>1 Data</strong> when following a different guide.</p>
+  <p><strong>Treatment group and fixed effects.</strong> When you enter a <strong>Fixed-effects formula</strong>,
+    the formula determines the fixed effects. <code>ACTARM * VISIT</code> includes <code>ACTARM</code>,
+    <code>VISIT</code> and <code>ACTARM:VISIT</code>, so treatment differences can vary by visit.
+    In guides whose formula includes <code>ACTARM</code>, you can also set <strong>Group (treatment, exposure)</strong>
+    to <code>ACTARM</code> for diagnostic profiles by treatment arm. Keep the same formula.
+    When the formula field is empty, the app uses the assigned roles to build the formula.</p>
+
+  <details class="mb-3" name="component-time-models" id="visit-random-slope">
+    <summary class="fw-semibold">Visit means with a random slope by nominal week</summary>
+    <p>The mean and treatment contrast can vary by scheduled visit. Each subject has a random intercept and a random slope in nominal weeks, with an estimated correlation between them.</p>
+
+    <h4 class="h6">1 Data</h4>
+    <p>Select <strong>An example</strong>. In <strong>Example</strong>, choose
+      <strong>Visit and time (lmmlab): scheduled and actual assessments</strong>.
+      Click <strong>Use these data</strong>.</p>
+
+    <h4 class="h6">2 Roles</h4>
+    <table class="table table-sm" aria-label="Roles">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Response</th><td><code>Y</code></td></tr>
+        <tr><th scope="row">Subject</th><td><code>ID</code></td></tr>
+        <tr><th scope="row">How is time recorded?</th><td>A visit factor</td></tr>
+        <tr><th scope="row">Visit factor</th><td><code>VISIT</code></td></tr>
+        <tr><th scope="row">Group (treatment, exposure) and Baseline value of the response</th><td>(none) in both fields</td></tr>
+        <tr><th scope="row">Covariates</th><td>Clear the field</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply roles</strong>. The formula in the next tab supplies the fixed effects.</p>
+
+    <h4 class="h6">3 Model</h4>
+    <table class="table table-sm" aria-label="Model">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Family</th><td><code>gaussian</code></td></tr>
+        <tr><th scope="row">Estimation</th><td>REML</td></tr>
+        <tr><th scope="row">Fixed-effects formula</th><td><code>Y ~ BASE + ACTARM * VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply model</strong>.</p>
+
+    <h4 class="h6">4 Structures</h4>
+    <p>Clear the other model spaces. Expand <strong>Time and variance by model component</strong>
+      for the last three fields.</p>
+    <table class="table table-sm" aria-label="Structures">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model spaces to search</th><td><strong>Random effects</strong> only</td></tr>
+        <tr><th scope="row">Random-effects structures (G side)</th><td>Click <strong>none</strong>, then tick <code>RI_SLOPE_UN</code></td></tr>
+        <tr><th scope="row">Residual structures (R side)</th><td>Click <strong>none</strong></td></tr>
+        <tr><th scope="row">Random slope time</th><td><code>WEEK</code></td></tr>
+        <tr><th scope="row">Spatial correlation time</th><td>Use continuous time role</td></tr>
+        <tr><th scope="row">Residual variance by (nlme)</th><td>Use residual structure default</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Build the candidate list</strong> and check <strong>Candidates</strong>.
+      <strong>One kept candidate: <code>RI_SLOPE_UN</code> (random effects).</strong></p>
+    <p>If the reason says a random slope needs numeric time, set <strong>Random slope time</strong> to <code>WEEK</code>. Keep <strong>How is time recorded?</strong> on <strong>A visit factor</strong>.</p>
+
+    <h4 class="h6">5 Plan and fit</h4>
+    <p>Choose <strong>Choose the engines</strong> and tick only <code>nlme</code>.
+      Leave <strong>Largest number of fits allowed</strong> at <code>200</code>.
+      Click <strong>Make the plan</strong>, verify the plan lists 1 fit,
+      then click <strong>Run 1 fits</strong>.</p>
+
+    <h4 class="h6">6 Compare and select</h4>
+    <p>Set <strong>Information criterion</strong> to <strong>BIC</strong>, leave
+      <strong>Corridor</strong> at <code>2</code> and click <strong>Compare</strong>.
+      Select the fit and click <strong>Choose this model</strong>.
+      In <strong>Chosen model</strong>, check that the fixed formula uses <code>VISIT</code> and the random term uses <code>WEEK</code> within <code>ID</code>.</p>
+  </details>
+
+  <details class="mb-3" name="component-time-models" id="visit-timing-adjustment">
+    <summary class="fw-semibold">Adjust the visit means for early or late assessment</summary>
+    <p>The demo includes <code>TIMEDEV = ADY - PLANNED_DAY</code> in days. Zero denotes an on-time assessment. Its coefficient is the adjusted mean change per day later than planned, shared across visits and arms. <code>RI</code> allows a subject-specific intercept.</p>
+    <p>The formula below includes the treatment effects through <code>ACTARM * VISIT</code>.
+      Set <strong>Group (treatment, exposure)</strong> to <code>ACTARM</code> if you want
+      diagnostic profiles by treatment arm. The same formula applies with either group setting.</p>
+
+    <h4 class="h6">1 Data</h4>
+    <p>Select <strong>An example</strong>. In <strong>Example</strong>, choose
+      <strong>Visit and time (lmmlab): scheduled and actual assessments</strong>.
+      Click <strong>Use these data</strong>.</p>
+
+    <h4 class="h6">2 Roles</h4>
+    <table class="table table-sm" aria-label="Roles">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Response</th><td><code>Y</code></td></tr>
+        <tr><th scope="row">Subject</th><td><code>ID</code></td></tr>
+        <tr><th scope="row">How is time recorded?</th><td>A visit factor</td></tr>
+        <tr><th scope="row">Visit factor</th><td><code>VISIT</code></td></tr>
+        <tr><th scope="row">Group (treatment, exposure) and Baseline value of the response</th><td>(none) in both fields</td></tr>
+        <tr><th scope="row">Covariates</th><td>Clear the field</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply roles</strong>. The formula in the next tab supplies the fixed effects.</p>
+
+    <h4 class="h6">3 Model</h4>
+    <table class="table table-sm" aria-label="Model">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Family</th><td><code>gaussian</code></td></tr>
+        <tr><th scope="row">Estimation</th><td>REML</td></tr>
+        <tr><th scope="row">Fixed-effects formula</th><td><code>Y ~ BASE * VISIT + ACTARM * VISIT + TIMEDEV</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply model</strong>.</p>
+
+    <h4 class="h6">4 Structures</h4>
+    <p>Clear the other model spaces. Expand <strong>Time and variance by model component</strong>
+      for the last three fields.</p>
+    <table class="table table-sm" aria-label="Structures">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model spaces to search</th><td><strong>Random effects</strong> only</td></tr>
+        <tr><th scope="row">Random-effects structures (G side)</th><td>Click <strong>none</strong>, then tick <code>RI</code></td></tr>
+        <tr><th scope="row">Residual structures (R side)</th><td>Click <strong>none</strong></td></tr>
+        <tr><th scope="row">Random slope time</th><td>Use continuous time role</td></tr>
+        <tr><th scope="row">Spatial correlation time</th><td>Use continuous time role</td></tr>
+        <tr><th scope="row">Residual variance by (nlme)</th><td>Use residual structure default</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Build the candidate list</strong> and check <strong>Candidates</strong>.
+      <strong>One kept candidate: <code>RI</code> (random effects).</strong></p>
+    <p>If the reason says <code>random_time</code> requires a random slope, reset <strong>Random slope time</strong> to <strong>Use continuous time role</strong>. With your own data, compute <code>TIMEDEV</code> before loading, check for variation within visits, and check the rank of the fixed-effects design.</p>
+
+    <h4 class="h6">5 Plan and fit</h4>
+    <p>Choose <strong>Choose the engines</strong> and tick only <code>nlme</code>.
+      Leave <strong>Largest number of fits allowed</strong> at <code>200</code>.
+      Click <strong>Make the plan</strong>, verify the plan lists 1 fit,
+      then click <strong>Run 1 fits</strong>.</p>
+
+    <h4 class="h6">6 Compare and select</h4>
+    <p>Set <strong>Information criterion</strong> to <strong>BIC</strong>, leave
+      <strong>Corridor</strong> at <code>2</code> and click <strong>Compare</strong>.
+      Select the fit and click <strong>Choose this model</strong>.
+      In <strong>Chosen model</strong>, check the fixed term <code>TIMEDEV</code> and the random intercept within <code>ID</code>.</p>
+  </details>
+
+  <details class="mb-3" name="component-time-models" id="discrete-ar1">
+    <summary class="fw-semibold">AR1 on scheduled visits</summary>
+    <p>This marginal model uses a discrete AR(1) correlation. Adjacent scheduled visits have the same residual correlation even when their actual day gaps differ. Each visit has its own residual variance.</p>
+
+    <h4 class="h6">1 Data</h4>
+    <p>Select <strong>An example</strong>. In <strong>Example</strong>, choose
+      <strong>Visit and time (lmmlab): scheduled and actual assessments</strong>.
+      Click <strong>Use these data</strong>.</p>
+
+    <h4 class="h6">2 Roles</h4>
+    <table class="table table-sm" aria-label="Roles">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Response</th><td><code>Y</code></td></tr>
+        <tr><th scope="row">Subject</th><td><code>ID</code></td></tr>
+        <tr><th scope="row">How is time recorded?</th><td>A visit factor</td></tr>
+        <tr><th scope="row">Visit factor</th><td><code>VISIT</code></td></tr>
+        <tr><th scope="row">Group (treatment, exposure) and Baseline value of the response</th><td>(none) in both fields</td></tr>
+        <tr><th scope="row">Covariates</th><td>Clear the field</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply roles</strong>. The formula in the next tab supplies the fixed effects.</p>
+
+    <h4 class="h6">3 Model</h4>
+    <table class="table table-sm" aria-label="Model">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Family</th><td><code>gaussian</code></td></tr>
+        <tr><th scope="row">Estimation</th><td>REML</td></tr>
+        <tr><th scope="row">Fixed-effects formula</th><td><code>Y ~ BASE * VISIT + ACTARM * VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply model</strong>.</p>
+
+    <h4 class="h6">4 Structures</h4>
+    <p>Clear the other model spaces. Expand <strong>Time and variance by model component</strong>
+      for the last three fields.</p>
+    <table class="table table-sm" aria-label="Structures">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model spaces to search</th><td><strong>Marginal (residual structures across visits)</strong> only</td></tr>
+        <tr><th scope="row">Random-effects structures (G side)</th><td>Click <strong>none</strong></td></tr>
+        <tr><th scope="row">Residual structures (R side)</th><td>Click <strong>none</strong>, then tick <code>AR1</code></td></tr>
+        <tr><th scope="row">Random slope time</th><td>Use continuous time role</td></tr>
+        <tr><th scope="row">Spatial correlation time</th><td>Use continuous time role</td></tr>
+        <tr><th scope="row">Residual variance by (nlme)</th><td><code>VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Build the candidate list</strong> and check <strong>Candidates</strong>.
+      <strong>One kept candidate: <code>AR1</code> (marginal).</strong></p>
+    <p>If the reason says <code>AR1</code> needs a visit index, check the <strong>Visit factor</strong> in <strong>2 Roles</strong>. If your own data provoke the equal-spacing message, keep <code>AR1</code> only if the scheduled visit-index assumption is appropriate.</p>
+
+    <h4 class="h6">5 Plan and fit</h4>
+    <p>Choose <strong>Choose the engines</strong> and tick only <code>nlme</code>.
+      Leave <strong>Largest number of fits allowed</strong> at <code>200</code>.
+      Click <strong>Make the plan</strong>, verify the plan lists 1 fit,
+      then click <strong>Run 1 fits</strong>.</p>
+
+    <h4 class="h6">6 Compare and select</h4>
+    <p>Set <strong>Information criterion</strong> to <strong>BIC</strong>, leave
+      <strong>Corridor</strong> at <code>2</code> and click <strong>Compare</strong>.
+      Select the fit and click <strong>Choose this model</strong>.
+      In <strong>Chosen model</strong>, check for <code>corAR1</code> on the visit index and <code>varIdent</code> grouped by <code>VISIT</code>.</p>
+  </details>
+
+  <details class="mb-3" name="component-time-models" id="continuous-sp-exp">
+    <summary class="fw-semibold">SP_EXP on actual assessment days</summary>
+    <p>This marginal model uses an exponential residual correlation that decays with the actual day gap between assessments of the same subject. Each scheduled visit has its own residual variance.</p>
+
+    <h4 class="h6">1 Data</h4>
+    <p>Select <strong>An example</strong>. In <strong>Example</strong>, choose
+      <strong>Visit and time (lmmlab): scheduled and actual assessments</strong>.
+      Click <strong>Use these data</strong>.</p>
+
+    <h4 class="h6">2 Roles</h4>
+    <table class="table table-sm" aria-label="Roles">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Response</th><td><code>Y</code></td></tr>
+        <tr><th scope="row">Subject</th><td><code>ID</code></td></tr>
+        <tr><th scope="row">How is time recorded?</th><td>A visit factor</td></tr>
+        <tr><th scope="row">Visit factor</th><td><code>VISIT</code></td></tr>
+        <tr><th scope="row">Group (treatment, exposure) and Baseline value of the response</th><td>(none) in both fields</td></tr>
+        <tr><th scope="row">Covariates</th><td>Clear the field</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply roles</strong>. The formula in the next tab supplies the fixed effects.</p>
+
+    <h4 class="h6">3 Model</h4>
+    <table class="table table-sm" aria-label="Model">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Family</th><td><code>gaussian</code></td></tr>
+        <tr><th scope="row">Estimation</th><td>REML</td></tr>
+        <tr><th scope="row">Fixed-effects formula</th><td><code>Y ~ BASE * VISIT + ACTARM * VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply model</strong>.</p>
+
+    <h4 class="h6">4 Structures</h4>
+    <p>Clear the other model spaces. Expand <strong>Time and variance by model component</strong>
+      for the last three fields.</p>
+    <table class="table table-sm" aria-label="Structures">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model spaces to search</th><td><strong>Marginal (residual structures across visits)</strong> only</td></tr>
+        <tr><th scope="row">Random-effects structures (G side)</th><td>Click <strong>none</strong></td></tr>
+        <tr><th scope="row">Residual structures (R side)</th><td>Click <strong>none</strong>, then tick <code>SP_EXP</code></td></tr>
+        <tr><th scope="row">Random slope time</th><td>Use continuous time role</td></tr>
+        <tr><th scope="row">Spatial correlation time</th><td><code>ADY</code></td></tr>
+        <tr><th scope="row">Residual variance by (nlme)</th><td><code>VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Build the candidate list</strong> and check <strong>Candidates</strong>.
+      <strong>One kept candidate: <code>SP_EXP</code> (marginal).</strong></p>
+    <p>If the reason says <code>SP_EXP</code> needs a time coordinate, set <strong>Spatial correlation time</strong> to <code>ADY</code>. With your own data, check that <code>ADY</code> is numeric and that retained assessments within a subject have distinct times.</p>
+
+    <h4 class="h6">5 Plan and fit</h4>
+    <p>Choose <strong>Choose the engines</strong> and tick only <code>nlme</code>.
+      Leave <strong>Largest number of fits allowed</strong> at <code>200</code>.
+      Click <strong>Make the plan</strong>, verify the plan lists 1 fit,
+      then click <strong>Run 1 fits</strong>.</p>
+
+    <h4 class="h6">6 Compare and select</h4>
+    <p>Set <strong>Information criterion</strong> to <strong>BIC</strong>, leave
+      <strong>Corridor</strong> at <code>2</code> and click <strong>Compare</strong>.
+      Select the fit and click <strong>Choose this model</strong>.
+      In <strong>Chosen model</strong>, check for <code>corExp</code> on <code>ADY</code> within <code>ID</code> and <code>varIdent</code> grouped by <code>VISIT</code>.</p>
+  </details>
+
+  <details class="mb-3" name="component-time-models" id="mixed-visit-time">
+    <summary class="fw-semibold">Random slope, actual residual time and visit-specific variance</summary>
+    <p>This mixed model estimates a mean per scheduled visit, a subject-specific intercept and slope in nominal weeks, and residual correlation by actual day gap. Residual variance can differ by scheduled visit.</p>
+
+    <h4 class="h6">1 Data</h4>
+    <p>Select <strong>An example</strong>. In <strong>Example</strong>, choose
+      <strong>Visit and time (lmmlab): scheduled and actual assessments</strong>.
+      Click <strong>Use these data</strong>.</p>
+
+    <h4 class="h6">2 Roles</h4>
+    <table class="table table-sm" aria-label="Roles">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Response</th><td><code>Y</code></td></tr>
+        <tr><th scope="row">Subject</th><td><code>ID</code></td></tr>
+        <tr><th scope="row">How is time recorded?</th><td>A visit factor</td></tr>
+        <tr><th scope="row">Visit factor</th><td><code>VISIT</code></td></tr>
+        <tr><th scope="row">Group (treatment, exposure) and Baseline value of the response</th><td>(none) in both fields</td></tr>
+        <tr><th scope="row">Covariates</th><td>Clear the field</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply roles</strong>. The formula in the next tab supplies the fixed effects.</p>
+
+    <h4 class="h6">3 Model</h4>
+    <table class="table table-sm" aria-label="Model">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Family</th><td><code>gaussian</code></td></tr>
+        <tr><th scope="row">Estimation</th><td>REML</td></tr>
+        <tr><th scope="row">Fixed-effects formula</th><td><code>Y ~ VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply model</strong>.</p>
+
+    <h4 class="h6">4 Structures</h4>
+    <p>Clear the other model spaces. Expand <strong>Time and variance by model component</strong>
+      for the last three fields.</p>
+    <table class="table table-sm" aria-label="Structures">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model spaces to search</th><td><strong>Random effects with a residual structure</strong> only</td></tr>
+        <tr><th scope="row">Random-effects structures (G side)</th><td>Click <strong>none</strong>, then tick <code>RI_SLOPE_UN</code></td></tr>
+        <tr><th scope="row">Residual structures (R side)</th><td>Click <strong>none</strong>, then tick <code>SP_EXP</code></td></tr>
+        <tr><th scope="row">Random slope time</th><td><code>WEEK</code></td></tr>
+        <tr><th scope="row">Spatial correlation time</th><td><code>ADY</code></td></tr>
+        <tr><th scope="row">Residual variance by (nlme)</th><td><code>VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Build the candidate list</strong> and check <strong>Candidates</strong>.
+      <strong>One kept candidate: <code>RI_SLOPE_UN</code> + <code>SP_EXP</code> (mixed), with <code>nlme</code>.</strong></p>
+    <p>If every row is excluded, check that the mixed space is the only one selected and that both <code>RI_SLOPE_UN</code> and <code>SP_EXP</code> are ticked. Recheck the three component fields against the entries in the table.</p>
+
+    <h4 class="h6">5 Plan and fit</h4>
+    <p>Choose <strong>Choose the engines</strong> and tick only <code>nlme</code>.
+      Leave <strong>Largest number of fits allowed</strong> at <code>200</code>.
+      Click <strong>Make the plan</strong>, verify the plan lists 1 fit,
+      then click <strong>Run 1 fits</strong>.</p>
+
+    <h4 class="h6">6 Compare and select</h4>
+    <p>Set <strong>Information criterion</strong> to <strong>BIC</strong>, leave
+      <strong>Corridor</strong> at <code>2</code> and click <strong>Compare</strong>.
+      Select the fit and click <strong>Choose this model</strong>.
+      In <strong>Chosen model</strong>, check for a random slope on <code>WEEK</code>, <code>corExp</code> on <code>ADY</code>, and <code>varIdent</code> by <code>VISIT</code>. In <strong>7 Diagnose</strong>, set <strong>Leave-one-subject-out influence</strong> to <strong>No</strong> and click <strong>Diagnose</strong>. In <strong>G/R covariance sensitivity</strong>, shared directions indicate overlapping changes in fitted covariance from the G and R components.</p>
+  </details>
+
+  <details class="mb-3" name="component-time-models" id="compare-residual-times">
+    <summary class="fw-semibold">Compare AR1 and SP_EXP in one plan</summary>
+    <p>Fit both marginal models on the same rows, using the same fixed formula and visit-specific residual variances. With your own data, prepare a single complete analysis cohort that includes completeness on <code>ADY</code> as well as the variables in the fixed formula, subject ID and variance grouping.</p>
+
+    <h4 class="h6">1 Data</h4>
+    <p>Select <strong>An example</strong>. In <strong>Example</strong>, choose
+      <strong>Visit and time (lmmlab): scheduled and actual assessments</strong>.
+      Click <strong>Use these data</strong>.</p>
+
+    <h4 class="h6">2 Roles</h4>
+    <table class="table table-sm" aria-label="Roles">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Response</th><td><code>Y</code></td></tr>
+        <tr><th scope="row">Subject</th><td><code>ID</code></td></tr>
+        <tr><th scope="row">How is time recorded?</th><td>A visit factor</td></tr>
+        <tr><th scope="row">Visit factor</th><td><code>VISIT</code></td></tr>
+        <tr><th scope="row">Group (treatment, exposure) and Baseline value of the response</th><td>(none) in both fields</td></tr>
+        <tr><th scope="row">Covariates</th><td>Clear the field</td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply roles</strong>. The formula in the next tab supplies the fixed effects.</p>
+
+    <h4 class="h6">3 Model</h4>
+    <table class="table table-sm" aria-label="Model">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Family</th><td><code>gaussian</code></td></tr>
+        <tr><th scope="row">Estimation</th><td>REML</td></tr>
+        <tr><th scope="row">Fixed-effects formula</th><td><code>Y ~ BASE * VISIT + ACTARM * VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Apply model</strong>.</p>
+
+    <h4 class="h6">4 Structures</h4>
+    <p>Clear the other model spaces. Expand <strong>Time and variance by model component</strong>
+      for the last three fields.</p>
+    <table class="table table-sm" aria-label="Structures">
+      <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model spaces to search</th><td><strong>Marginal (residual structures across visits)</strong> only</td></tr>
+        <tr><th scope="row">Random-effects structures (G side)</th><td>Click <strong>none</strong></td></tr>
+        <tr><th scope="row">Residual structures (R side)</th><td>Click <strong>none</strong>, then tick <code>AR1</code> and <code>SP_EXP</code></td></tr>
+        <tr><th scope="row">Random slope time</th><td>Use continuous time role</td></tr>
+        <tr><th scope="row">Spatial correlation time</th><td><code>ADY</code></td></tr>
+        <tr><th scope="row">Residual variance by (nlme)</th><td><code>VISIT</code></td></tr>
+      </tbody>
+    </table>
+    <p>Click <strong>Build the candidate list</strong> and check <strong>Candidates</strong>.
+      <strong>Two kept candidates: <code>AR1</code> and <code>SP_EXP</code>. Only <code>SP_EXP</code> uses <code>ADY</code>. Both use <code>VISIT</code> for residual variance.</strong></p>
+    <p>If only one row is kept, read the other row's <strong>reason</strong>. Verify that <strong>Visit factor</strong> is <code>VISIT</code>, that both residual checkboxes are selected and that <strong>Spatial correlation time</strong> is <code>ADY</code>.</p>
+
+    <h4 class="h6">5 Plan and fit</h4>
+    <p>Choose <strong>Choose the engines</strong> and tick only <code>nlme</code>.
+      Leave <strong>Largest number of fits allowed</strong> at <code>200</code>.
+      Click <strong>Make the plan</strong>, verify the plan lists 2 fits,
+      then click <strong>Run 2 fits</strong>.</p>
+
+    <h4 class="h6">6 Compare and select</h4>
+    <p>Set <strong>Information criterion</strong> to <strong>BIC</strong>, leave
+      <strong>Corridor</strong> at <code>2</code> and click <strong>Compare</strong>.
+
+      In <strong>Table</strong>, compare the two BIC values within the same <strong>group</strong>. Separate groups call for a check that both fits used the same rows. Select the model to inspect and click <strong>Choose this model</strong>.</p>
+  </details>
+</div>

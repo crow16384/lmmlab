@@ -159,6 +159,76 @@ test_that("a candidate-specific time map keeps discrete and spatial fits compara
                              correlation_time = c(AR1 = "ADY")), class = "lmmlab_bad_arg")
 })
 
+test_that("the GUI walkthrough contains a standalone guide for each model and the comparison", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  guide <- htmltools::tagQuery(lmmlab:::.app_ui())$find(".lmm-component-walkthrough")$selectedTags()
+  expect_length(guide, 1L)
+  html <- as.character(guide[[1L]])
+  expect_match(html, "Step-by-step examples: visit and time", fixed = TRUE)
+  sections <- strsplit(html, '<details class="mb-3" name="component-time-models"', fixed = TRUE)[[1L]][-1L]
+  expect_length(sections, 6L)
+  fields <- c("1 Data", "2 Roles", "3 Model", "4 Structures", "5 Plan and fit", "6 Compare and select",
+              "Use these data", "Apply roles", "Apply model", "Model spaces to search",
+              "Random slope time", "Spatial correlation time", "Residual variance by (nlme)",
+              "Build the candidate list", "Make the plan")
+  for (section in sections) {
+    missing <- fields[!vapply(fields, grepl, logical(1), x = section, fixed = TRUE)]
+    expect_identical(missing, character())
+  }
+})
+
+test_that("each GUI recipe produces the stated candidates and fit plan", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  example <- lmmlab:::.example_data("component_times")
+  expect_equal(example$data$TIMEDEV, example$data$ADY - example$data$PLANNED_DAY)
+  shiny::testServer(lmmlab:::.app_server(), {
+    session$setInputs(src = "example", df_example = "component_times", use_data = 1L)
+    session$setInputs(r_response = "Y", r_subject = "ID", r_kind = "visit",
+                      r_time_cat = "VISIT", apply_roles = 1L)
+    session$setInputs(m_family = "gaussian", m_est = "REML", m_fixed = "Y ~ VISIT", apply_model = 1L)
+    session$setInputs(s_space = "ranef", use_ranef_RI = TRUE, s_random_time = "WEEK", apply_struct = 1L)
+    expect_match(as.character(output$cands_out$html), "Candidates kept: 0 of 1", fixed = TRUE)
+    expect_match(as.character(output$cands_out$html), "requires a random slope", fixed = TRUE)
+    expect_match(as.character(output$fit_gate$html), "Go to Structures", fixed = TRUE)
+
+    check <- function(step, formula, space, g = character(), r = character(),
+                      week = "", actual = "", variance = "") {
+      session$setInputs(m_fixed = formula, apply_model = step)
+      session$setInputs(s_space = space, use_ranef_RI = "RI" %in% g,
+                        use_ranef_RI_SLOPE_UN = "RI_SLOPE_UN" %in% g,
+                        use_cov_AR1 = "AR1" %in% r, use_cov_SP_EXP = "SP_EXP" %in% r,
+                        s_random_time = week, s_correlation_time = actual,
+                        s_variance_by = variance, apply_struct = step)
+      candidates <- st()$cands
+      expect_true(all(candidates$table$status == "kept"))
+      expect_setequal(stats::na.omit(candidates$table$ranef), g)
+      expect_setequal(stats::na.omit(candidates$table$resid), r)
+      session$setInputs(p_mode = "choose", p_engines = "nlme", p_max = 200, apply_plan = step)
+      expect_equal(st()$plan$n_fits, max(1L, length(r)))
+      candidates
+    }
+
+    slope <- check(2L, "Y ~ BASE + ACTARM * VISIT", "ranef", g = "RI_SLOPE_UN", week = "WEEK")
+    expect_identical(slope$specs[[1L]]$time$random_var, "WEEK")
+    check(3L, "Y ~ BASE * VISIT + ACTARM * VISIT + TIMEDEV", "ranef", g = "RI")
+    marginal <- "Y ~ BASE * VISIT + ACTARM * VISIT"
+    check(4L, marginal, "marginal", r = "AR1", variance = "VISIT")
+    check(5L, marginal, "marginal", r = "SP_EXP", actual = "ADY", variance = "VISIT")
+    mixed <- check(6L, "Y ~ VISIT", "mixed", g = "RI_SLOPE_UN", r = "SP_EXP",
+                   week = "WEEK", actual = "ADY", variance = "VISIT")
+    expect_identical(mixed$specs[[1L]]$time$random_var, "WEEK")
+    expect_identical(mixed$specs[[1L]]$time$correlation_var, "ADY")
+    candidates <- check(7L, marginal, "marginal", r = c("AR1", "SP_EXP"), actual = "ADY", variance = "VISIT")
+    times <- setNames(lapply(candidates$specs, function(spec) spec$time), candidates$table$resid)
+    expect_null(times$AR1$correlation_var)
+    expect_identical(times$SP_EXP$correlation_var, "ADY")
+    expect_true(all(vapply(times, function(time) identical(time$variance_by, "VISIT"), TRUE)))
+    expect_match(as.character(output$structures_gate$html), 'value="ADY" selected', fixed = TRUE)
+  })
+})
+
 test_that("deviations preserve missing rows and identify visits without within-visit variation", {
   d <- data.frame(visit = factor(c("B", "B", "A", "A", "C", NA), levels = c("B", "A", "C")),
                   actual = c(8, 8, 13, 16, NA, 4), planned = c(7, 7, 14, 14, 21, 5))
