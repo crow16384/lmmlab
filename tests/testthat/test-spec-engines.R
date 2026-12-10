@@ -125,3 +125,104 @@ test_that("same column as time_cat and time_cont: visit factor helper column wor
   expect_gte(length(f), 2L)
   expect_agree(f, info = "same-column time")
 })
+.simulate_covariance_trial <- function(seed, scenario, n = 220L) {
+  set.seed(seed)
+  weeks <- c(4, 8, 12, 24, 48)
+  visit_levels <- paste("Week", weeks)
+  benefit <- c(0.7, 1.5, 2.4, 2.9, 3.0)
+
+  trial <- lapply(seq_len(n), function(i) {
+    arm <- if (i <= n / 2) "Control" else "Active"
+    baseline <- rnorm(1, 50, 7)
+    day <- weeks * 7 + sample(-9:9, length(weeks), replace = TRUE)
+    day_dev <- day - weeks * 7
+    time <- (day - 84) / 84
+
+    if (scenario == "mixed_exp") {
+      intercept <- rnorm(1, sd = 1.4)
+      slope <- 0.20 * intercept + rnorm(1, sd = 0.65)
+      covariance <- 2^2 * exp(-abs(outer(day, day, "-")) / 55)
+      process <- drop(t(chol(covariance)) %*% rnorm(length(weeks)))
+      error <- intercept + slope * time + process
+    } else {
+      covariance <- 4 * 0.65^abs(outer(seq_along(weeks), seq_along(weeks), "-"))
+      error <- drop(t(chol(covariance)) %*% rnorm(length(weeks)))
+    }
+
+    mean <- c(0.2, 0.5, 0.7, 0.9, 1.0) +
+      0.10 * (baseline - 50) + (arm == "Active") * benefit +
+      0.045 * day_dev
+    data.frame(
+      id = i, arm = arm, baseline = baseline, week = weeks, day = day,
+      day_dev = day_dev, change = mean + error,
+      observed = runif(length(weeks)) > 0.08
+    )
+  })
+
+  d <- do.call(rbind, trial)
+  d <- d[d$observed, , drop = FALSE]
+  d$id <- factor(d$id)
+  d$arm <- factor(d$arm, levels = c("Control", "Active"))
+  d$visit <- factor(paste("Week", d$week), levels = visit_levels)
+  d$base_c <- d$baseline - 50
+  d
+}
+
+.fit_covariance_trial <- function(seed, scenario) {
+  d <- .simulate_covariance_trial(seed, scenario)
+  study <- lmm_roles(
+    d, response = "change", subject = "id", group = "arm",
+    time_cat = "visit", time_cont = "day"
+  )
+  candidates <- lmm_candidates(
+    study, fixed = ~ arm * visit + base_c + day_dev,
+    space = "marginal", resid = c("AR1", "SP_EXP", "UN"),
+    include = "AR1", correlation_time = c(SP_EXP = "day")
+  )
+  plan <- lmm_plan(candidates, engines = "mmrm", study = study, cohort = "common")
+  fit_set <- suppressMessages(lmm_fit_all(plan, study))
+  comparison <- lmm_compare(fit_set, criterion = "AIC")
+  selected <- lmm_select(comparison)$fit[[1L]]$spec$resid
+
+  do.call(rbind, lapply(fit_set$fits, function(fit) {
+    contrast <- if (fit$status %in% c("ok", "warning")) {
+      lmm_visit_contrast(fit, "Week 48", "Active", "Control")$contrast
+    } else NULL
+    data.frame(
+      scenario = scenario, seed = seed, resid = fit$spec$resid,
+      selected = selected, status = fit$status,
+      covered = if (is.null(contrast)) NA else contrast$lower <= 3 && contrast$upper >= 3,
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+test_that("simulations calibrate covariance selection, coverage, and fit status", {
+  skip_if_not_installed("mmrm")
+  skip_if_not_installed("emmeans")
+
+  n_rep <- 20L
+  results <- do.call(rbind, lapply(c("mixed_exp", "ar1"), function(scenario) {
+    do.call(rbind, lapply(seq_len(n_rep), function(seed) {
+      .fit_covariance_trial(seed, scenario)
+    }))
+  }))
+
+  selection <- unique(results[c("scenario", "seed", "selected")])
+  selected_rates <- tapply(
+    selection$selected == ifelse(selection$scenario == "mixed_exp", "UN", "AR1"),
+    selection$scenario, mean
+  )
+  expect_true(selected_rates[["mixed_exp"]] >= 0.50 && selected_rates[["mixed_exp"]] <= 1)
+  expect_true(selected_rates[["ar1"]] >= 0.50 && selected_rates[["ar1"]] <= 1)
+
+  summary <- aggregate(
+    cbind(problem = as.integer(results$status != "ok"),
+          coverage = as.integer(results$covered)) ~ scenario + resid,
+    data = results, FUN = mean, na.rm = TRUE
+  )
+  expect_true(all(summary$problem <= 0.10), info = paste(capture.output(print(summary)), collapse = "\n"))
+  expect_true(all(summary$coverage >= 0.75 & summary$coverage <= 1),
+              info = paste(capture.output(print(summary)), collapse = "\n"))
+  expect_setequal(unique(results$resid), c("AR1", "SP_EXP", "UN"))
+})
