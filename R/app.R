@@ -1050,8 +1050,18 @@
                               c("Automatic" = "auto", "Yes" = "yes", "No" = "no"), selected = prev$influence %||% "auto"),
           if (!identical(f$family, "gaussian")) shiny::numericInput("d_nsim", "Simulated data sets for the residual checks", prev$nsim %||% 250, min = 50),
           shiny::actionButton("apply_diag", "Diagnose", class = "btn-primary")),
-        shiny::uiOutput("diag_out"))
+        shiny::tagList(shiny::uiOutput("diag_out"),
+          bslib::card(bslib::card_header("Treatment contrasts"),
+            shiny::uiOutput("tc_controls"), shiny::uiOutput("tc_result"))))
     })
+    contrast_fit <- shiny::reactiveVal(NULL)
+    shiny::observe({
+      fits <- st()$sel$fit
+      group <- input$d_group
+      if (!length(group) || !group %in% names(fits)) group <- names(fits)[1L]
+      contrast_fit(if (length(fits)) fits[[group]] else NULL)
+    })
+    tc_result <- .app_treatment_contrasts(input, output, contrast_fit, function() st()$study)
     shiny::observeEvent(input$apply_diag, {
       a <- list()
       if (!is.null(input$d_group)) a$group <- input$d_group

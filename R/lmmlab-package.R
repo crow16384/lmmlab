@@ -16,7 +16,7 @@
 #'     [lmm_cov_nested_in()] \cr
 #'   candidates and fits \tab [lmm_candidates()], [lmm_plan()], [lmm_fit_all()], [lmm_fit()],
 #'     [lmm_fit_ladder()], [lmm_fit_table()], [lmm_get_fit()] \cr
-#'   comparison, selection, contrasts \tab [lmm_compare()], [lmm_select()], [lmm_visit_contrast()] \cr
+#'   comparison, selection, contrasts \tab [lmm_compare()], [lmm_select()], [lmm_visit_contrast()], [lmm_treatment_contrast()] \cr
 #'   results of a fit \tab [lmm_coef()], [lmm_residuals()], [lmm_vcov()], [lmm_ranef()],
 #'     [lmm_cov_matrices()] \cr
 #'   diagnostics \tab [lmm_diagnose()], [lmm_plots()], [lmm_plot()], [theme_lmmlab()] \cr

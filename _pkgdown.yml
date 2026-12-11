@@ -125,7 +125,7 @@ reference:
   - title: Candidates and fits
     contents: [lmm_candidates, lmm_plan, lmm_fit, lmm_fit_ladder, lmm_fit_all, lmm_fit_table, lmm_get_fit]
   - title: Comparison and selection
-    contents: [lmm_compare, plot.lmm_compare, lmm_select, lmm_coef, lmm_vcov, lmm_visit_contrast, lmm_ranef, lmm_residuals]
+    contents: [lmm_compare, plot.lmm_compare, lmm_select, lmm_coef, lmm_vcov, lmm_visit_contrast, lmm_treatment_contrast, lmm_ranef, lmm_residuals]
   - title: Diagnostics and plots
     contents: [lmm_diagnose, lmm_plot, lmm_plots, plot.lmm_diagnosis, theme_lmmlab]
   - title: Wizard and sessions

@@ -23,7 +23,7 @@ covariance structures \tab \code{\link[=lmm_cov_list]{lmm_cov_list()}}, \code{\l
 \code{\link[=lmm_cov_nested_in]{lmm_cov_nested_in()}} \cr
 candidates and fits \tab \code{\link[=lmm_candidates]{lmm_candidates()}}, \code{\link[=lmm_plan]{lmm_plan()}}, \code{\link[=lmm_fit_all]{lmm_fit_all()}}, \code{\link[=lmm_fit]{lmm_fit()}},
 \code{\link[=lmm_fit_ladder]{lmm_fit_ladder()}}, \code{\link[=lmm_fit_table]{lmm_fit_table()}}, \code{\link[=lmm_get_fit]{lmm_get_fit()}} \cr
-comparison, selection, contrasts \tab \code{\link[=lmm_compare]{lmm_compare()}}, \code{\link[=lmm_select]{lmm_select()}}, \code{\link[=lmm_visit_contrast]{lmm_visit_contrast()}} \cr
+comparison, selection, contrasts \tab \code{\link[=lmm_compare]{lmm_compare()}}, \code{\link[=lmm_select]{lmm_select()}}, \code{\link[=lmm_visit_contrast]{lmm_visit_contrast()}}, \code{\link[=lmm_treatment_contrast]{lmm_treatment_contrast()}} \cr
 results of a fit \tab \code{\link[=lmm_coef]{lmm_coef()}}, \code{\link[=lmm_residuals]{lmm_residuals()}}, \code{\link[=lmm_vcov]{lmm_vcov()}}, \code{\link[=lmm_ranef]{lmm_ranef()}},
 \code{\link[=lmm_cov_matrices]{lmm_cov_matrices()}} \cr
 diagnostics \tab \code{\link[=lmm_diagnose]{lmm_diagnose()}}, \code{\link[=lmm_plots]{lmm_plots()}}, \code{\link[=lmm_plot]{lmm_plot()}}, \code{\link[=theme_lmmlab]{theme_lmmlab()}} \cr

@@ -28,7 +28,8 @@ the Information criteria section of \code{?lmmlab}); \code{coef} (coefficient ta
 the random effects, and \code{sigma}, the residual or dispersion scale, where the model has them.
 For glmmTMB with \code{variance_by}, \code{varcomp$residual_sd} gives the standard deviation of each fitted group);
 \code{frame} (one row per used observation: \code{.row}, \code{subject}, \code{visit}, \code{time}, \code{observed}, \code{fitted};
-\code{time} is the visit index when the model has no numeric time); \code{code} (the code of the fit, see
+\code{time} is the visit index when the model has no numeric time); \code{contrast_data} (fitted-row
+fixed-effects predictors when the model includes the treatment group); \code{code} (the code of the fit, see
 \code{\link[=lmm_code]{lmm_code()}}); \code{optimizer} and \code{seconds}; \code{native} (the fitted object of the engine). \code{status} is
 never \code{ok} merely because no error was raised: convergence codes, the Hessian and singularity are
 evaluated.
