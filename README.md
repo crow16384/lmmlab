@@ -103,6 +103,7 @@ and the reference grid. It requires `emmeans`.
 
 * `vignette("lmmlab")`: the whole path on one example, and the wizard.
 * `vignette("app")`: the application, tab by tab, and how it relates to the scripting API.
+* `vignette("model-selection-ru")`: a detailed Russian step-by-step guide to model selection in the GUI.
 * `vignette("mmrm-trial")`: a trial with a residual covariance structure, several engines, diagnostics.
 * `vignette("random-slopes")`: random intercepts and slopes, boundary estimates, a count model.
 * `vignette("spatial-structures")`: continuous time with unequal spacing.

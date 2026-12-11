@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <li><h6 class="dropdown-header" data-toc-skip>Start here</h6></li>
     <li><a class="dropdown-item" href="../articles/lmmlab.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
+    <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -127,7 +128,7 @@ wizard.</p>
 baseline value and a continuous response <code>FEV1</code> with missing
 visits.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">fev_data</a></span></span>
+<code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/mmrm/man/fev_data.html" class="external-link">fev_data</a></span></span>
 <span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_propose_roles.html">lmm_propose_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_data.html">lmm_data</a></span><span class="op">(</span><span class="va">data</span>, name <span class="op">=</span> <span class="st">"fev_data"</span><span class="op">)</span><span class="op">)</span>, response <span class="op">=</span> <span class="st">"FEV1"</span><span class="op">)</span></span>
 <span><span class="va">study</span></span>
 <span><span class="co">#&gt; &lt;lmm_study&gt; fev_data: 800 rows x 10 columns</span></span>
@@ -420,7 +421,7 @@ the results of the later steps.</p>
 <span><span class="co">#&gt; 11 11     export</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_session.html">lmm_session_script</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span>, <span class="fl">22</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "# lmmlab analysis script. Data: fev_data (hash 399b62e8)."                                   </span></span>
-<span><span class="co">#&gt;  [2] "# Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."</span></span>
+<span><span class="co">#&gt;  [2] "# Built with R 4.6.2, lmmlab 0.0.8, nlme 3.1.173, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."</span></span>
 <span><span class="co">#&gt;  [3] "# `data` must be that data frame."                                                           </span></span>
 <span><span class="co">#&gt;  [4] "library(lmmlab)"                                                                             </span></span>
 <span><span class="co">#&gt;  [5] ""                                                                                            </span></span>

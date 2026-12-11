@@ -9,12 +9,12 @@ the engines that can fit it, and checks the choice.
 
 ## The data and the roles
 
-[`mmrm::fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)
-has 200 subjects, four visits, a treatment arm, the baseline value and
-the response `FEV1`, with a third of the visits missing.
+[`mmrm::fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html) has 200
+subjects, four visits, a treatment arm, the baseline value and the
+response `FEV1`, with a third of the visits missing.
 
 \
-`study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``mmrm``::`[`fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)`, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
+`study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``mmrm``::`[`fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html)`, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
 `study``$``profile``$``n_subjects`\
 `#> [1] 200`\
 `study``$``profile``$``subject_classes`\
@@ -143,7 +143,7 @@ that the engine cannot fit it at all.
 `#> 4 glmmTMB      native`\
 `#>                                                              note  version`\
 `#> 1                                                                   0.3.19`\
-`#> 2                                                                  3.1.172`\
+`#> 2                                                                  3.1.173`\
 `#> 3 lme4 has no residual (R-side) covariance structure; G-side only    2.1.0`\
 `` #> 4                                   glmmTMB `cs` is heterogeneous 1.1.15.2 ``
 

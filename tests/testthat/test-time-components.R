@@ -304,6 +304,7 @@ test_that("wizard and app pass component options to the same candidate specifica
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
   shiny::testServer(lmmlab:::.app_server(s), {
+    .complete_test_goal(session)
     expect_match(as.character(output$structures_gate$html), "Spatial correlation time")
     session$setInputs(s_space = "mixed", use_cov_SP_EXP = TRUE, use_ranef_RI_SLOPE_UN = TRUE,
                        s_random_time = "WEEK", s_correlation_time = "ADY", s_variance_by = "VISIT",
@@ -335,6 +336,204 @@ test_that("a candidate-specific time map keeps discrete and spatial fits compara
                              correlation_time = c(AR1 = "ADY")), class = "lmmlab_bad_arg")
 })
 
+test_that("the GUI previews and shows the mean formulas used by candidates", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  d <- .time_components_data()
+  d$GRP <- factor(as.integer(d$ID) %% 2L)
+  d$BL <- as.integer(d$ID) / 100
+  s <- lmm_session_do(lmm_session(d), "roles", response = "Y", subject = "ID",
+                      time_cat = "VISIT", time_cont = "WEEK", group = "GRP", baseline = "BL")
+  shiny::testServer(lmmlab:::.app_server(s), {
+    .complete_test_goal(session)
+    session$setInputs(m_family = "gaussian", m_est = "REML", m_inter = TRUE, m_bbt = TRUE,
+                      m_time = "", apply_model = 1L)
+    html <- output$model_out$html
+    expect_match(html, "Y ~ GRP * VISIT + BL + BL:VISIT", fixed = TRUE)
+    expect_match(html, "Y ~ GRP * WEEK + BL + BL:WEEK", fixed = TRUE)
+    session$setInputs(m_time = "cat", m_fixed = "~ VISIT + BL", apply_model = 2L)
+    expect_match(output$model_out$html, "Y ~ VISIT + BL", fixed = TRUE)
+    expect_false(grepl("GRP *", output$model_out$html, fixed = TRUE))
+    session$setInputs(s_space = "marginal", use_cov_VC = TRUE, apply_struct = 1L)
+    expect_equal(st()$cands$specs[[1L]]$fixed$formula, "Y ~ VISIT + BL")
+    expect_match(output$cands_out$html, "Y ~ VISIT + BL", fixed = TRUE)
+  })
+})
+
+test_that("the FEV preview explains why Automatic changes the mean across designs", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  skip_if_not_installed("mmrm")
+  s <- lmm_session(as.data.frame(mmrm::fev_data))
+  s <- lmm_session_do(s, "roles", response = "FEV1", subject = "USUBJID",
+                      time_cat = "AVISIT", time_cont = "VISITN", group = "ARMCD", baseline = "FEV1_BL")
+  shiny::testServer(lmmlab:::.app_server(s), {
+    .complete_test_goal(session)
+    session$setInputs(m_family = "gaussian", m_est = "REML", m_inter = TRUE, m_time = "", apply_model = 1L)
+    html <- output$model_out$html
+    expect_match(html, "Fixed-effects formula", fixed = TRUE)
+    expect_match(html, "FEV1 ~ ARMCD * AVISIT + FEV1_BL", fixed = TRUE)
+    expect_match(html, "FEV1 ~ ARMCD * VISITN + FEV1_BL", fixed = TRUE)
+    expect_match(html, "To keep visit-specific means across all designs, choose As a visit factor", fixed = TRUE)
+
+    session$setInputs(m_time = "cat", apply_model = 2L)
+    html <- output$model_out$html
+    expect_match(html, "Fixed-effects formula", fixed = TRUE)
+    expect_match(html, "FEV1 ~ ARMCD * AVISIT + FEV1_BL", fixed = TRUE)
+    expect_false(grepl("FEV1 ~ ARMCD * VISITN", html, fixed = TRUE))
+    expect_false(grepl("With Automatic", html, fixed = TRUE))
+  })
+})
+
+test_that("the starter uses spacing evidence and proposes only eligible structures", {
+  d <- .time_components_data()
+  study <- function(data, numeric = TRUE) {
+    lmm_roles(data, response = "Y", subject = "ID", time_cat = "VISIT",
+              time_cont = if (numeric) "WEEK" else NULL)
+  }
+  starter <- function(study, component = list()) {
+    lmmlab:::.app_starter_sets(study, list(), "marginal", component)
+  }
+  uneven <- starter(study(d), list(correlation_time = "ADY"))
+  expect_match(uneven$profile, "uneven", fixed = TRUE)
+  expect_true("SP_EXP" %in% uneven$current$resid)
+  expect_false("AR1" %in% uneven$current$resid)
+
+  d$WEEK <- as.numeric(d$VISIT)
+  equal <- starter(study(d))
+  expect_match(equal$profile, "Equal spacing confirmed", fixed = TRUE)
+  expect_true("AR1" %in% equal$current$resid)
+
+  unknown <- starter(study(d, numeric = FALSE))
+  expect_match(unknown$profile, "could not be confirmed", fixed = TRUE)
+  expect_false(any(c("AR1", "SP_EXP") %in% unknown$current$resid))
+})
+
+test_that("applying a starter alternative updates editable controls without building candidates", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  s <- lmm_session_do(lmm_session(.time_components_data()), "roles", response = "Y",
+                      subject = "ID", time_cont = "WEEK")
+  s <- lmm_session_do(s, "model", family = "gaussian")
+  shiny::testServer(lmmlab:::.app_server(s), {
+    .complete_test_goal(session)
+    updates <- list()
+    session$sendInputMessage <- function(inputId, message) updates[[inputId]] <<- message$value
+    session$setInputs(s_space = "marginal", use_cov_VC = TRUE)
+    expect_match(output$structure_starter$html, "Alternative with random effects", fixed = TRUE)
+    session$setInputs(apply_starter_alternative = 1L)
+    expect_identical(updates$s_space, "ranef")
+    expect_true(updates$use_ranef_RI)
+    expect_true(updates$use_ranef_RI_SLOPE_DIAG)
+    expect_null(st()$cands)
+
+    # Apply the browser updates, with the suggested slope deselected by the user.
+    session$setInputs(s_space = updates$s_space, use_ranef_RI = updates$use_ranef_RI,
+                      use_ranef_RI_SLOPE_DIAG = FALSE, apply_struct = 1L)
+    expect_identical(st()$cands$table$ranef, "RI")
+    expect_identical(st()$cands$table$design, "ranef")
+    expect_match(output$cands_out$html, "Y ~ WEEK", fixed = TRUE)
+  })
+})
+
+test_that("design checks show support on planned rows and losses to the common cohort", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  d <- .time_components_data()
+  d$GRP <- factor(ifelse(d$ID == "1", "B", "A"))
+  d$ADY[d$VISIT == "2"] <- NA_real_
+  s <- lmm_session_do(lmm_session(d), "roles", response = "Y", subject = "ID",
+                      time_cat = "VISIT", group = "GRP")
+  s <- lmm_session_do(s, "model", time = "cat")
+  s <- lmm_session_do(s, "structures", space = "marginal", resid = c("AR1", "SP_EXP"),
+                      correlation_time = c(SP_EXP = "ADY"), variance_by = "VISIT")
+  shiny::testServer(lmmlab:::.app_server(s), {
+    .complete_test_goal(session)
+    session$setInputs(p_mode = "choose", p_engines = "nlme", p_max = 200,
+                      p_common_cohort = FALSE, apply_plan = 1L)
+    session$setInputs(design_job = "j001", design_reference_visit = "1")
+    expect_match(output$plan_out$html, "Expected covariance parameters", fixed = TRUE)
+    expect_match(output$plan_design_gate$html, "Reference visit for pair counts", fixed = TRUE)
+    html <- output$plan_design$html
+    expect_match(html, "<td>B</td>\\s*<td>1</td>\\s*<td>1</td>", perl = TRUE)
+    expect_match(html, "<td>1</td>\\s*<td>2</td>\\s*<td>100</td>", perl = TRUE)
+
+    session$setInputs(p_common_cohort = TRUE, apply_plan = 2L)
+    html <- output$plan_design$html
+    expect_match(html, "Own cohort", fixed = TRUE)
+    expect_match(html, "<td>1</td>\\s*<td>2</td>\\s*<td>100</td>\\s*<td class=\"table-warning fw-bold\">0</td>", perl = TRUE)
+    expect_match(html, "Interior visits missing from the planned rows: 2", fixed = TRUE)
+    plan <- st()$plan
+    spec <- plan$cands$specs[[1L]]
+    expect_equal(lmmlab:::.app_expected_covariance(spec, d, plan$cohort_rows), 5L)
+
+    session$setInputs(design_job = "j002", design_reference_visit = "3")
+    html <- output$plan_design$html
+    expect_match(html, "Support for spatial correlation", fixed = TRUE)
+    expect_match(html, "Positive within-participant distances", fixed = TRUE)
+    expect_match(html, "<td>ADY</td>\\s*<td>100</td>\\s*<td>0</td>", perl = TRUE)
+
+    plan$eligible_rows["j002"] <- list(NULL)
+    html <- as.character(lmmlab:::.app_plan_design(plan, st()$study, "j002", "3"))
+    expect_match(html, "planned rows could not be previewed", fixed = TRUE)
+  })
+})
+
+test_that("the GUI explains how a common cohort makes fitted observation sets comparable", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  d <- .time_components_data()
+  d$ADY[2L] <- NA
+  s <- lmm_session(d)
+  s <- lmm_session_do(s, "roles", response = "Y", subject = "ID", time_cat = "VISIT")
+  s <- lmm_session_do(s, "model", time = "cat")
+  s <- lmm_session_do(s, "structures", space = "marginal", resid = c("AR1", "SP_EXP"),
+                      correlation_time = c(SP_EXP = "ADY"), variance_by = "VISIT")
+
+  shiny::testServer(lmmlab:::.app_server(s), {
+    .complete_test_goal(session)
+    session$setInputs(p_mode = "choose", p_engines = "nlme", p_max = 200,
+                      p_common_cohort = FALSE, apply_plan = 1L)
+    expect_match(output$plan_out$html, "Some planned fits use different observations", fixed = TRUE)
+    expect_match(output$plan_out$html, "ADY", fixed = TRUE)
+
+    plan <- st()$plan
+    plan$eligible_rows[[1L]] <- setdiff(plan$eligible_rows[[1L]], "1")
+    plan$jobs$n_obs[1L] <- plan$jobs$n_obs[2L]
+    html <- as.character(lmmlab:::.app_plan_preview(plan, st()$study))
+    expect_match(html, "Some planned fits use different observations", fixed = TRUE)
+
+    session$setInputs(run_fit = 1L, c_crit = "BIC", c_corr = 2)
+    session$setInputs(apply_compare = 1L)
+    expect_equal(nrow(st()$cmp$groups), 2L)
+    expect_match(output$cmp_table$html, "The fitted observation sets differ", fixed = TRUE)
+
+    session$setInputs(p_common_cohort = TRUE, apply_plan = 2L)
+    expect_match(output$plan_out$html, "Observations lost to intersection", fixed = TRUE)
+    expect_match(output$plan_out$html, "1 (0.2%)", fixed = TRUE)
+    expect_match(output$plan_out$html, "Participants lost to intersection", fixed = TRUE)
+    expect_false(grepl("Some planned fits use different observations", output$plan_out$html, fixed = TRUE))
+    session$setInputs(run_fit = 2L)
+    session$setInputs(apply_compare = 2L)
+    expect_equal(nrow(st()$cmp$groups), 1L)
+    expect_false(grepl("Comparison groups", output$cmp_table$html, fixed = TRUE))
+
+    set <- st()$set
+    j <- set$table$job[2L]
+    set$fits[[j]]$frame$.row[1L] <- "2"
+    cmp <- lmm_compare(set)
+    expect_equal(nrow(cmp$groups), 2L)
+    expect_equal(length(unique(cmp$groups$nobs)), 1L)
+    html <- as.character(lmmlab:::.app_comparison_groups(cmp))
+    expect_match(html, "The fitted observation sets differ", fixed = TRUE)
+
+    set$fits[[j]]$frame$.row <- NULL
+    html <- as.character(lmmlab:::.app_comparison_groups(lmm_compare(set)))
+    expect_match(html, "Their sample match cannot be verified", fixed = TRUE)
+    expect_false(grepl("The fitted observation sets differ", html, fixed = TRUE))
+  })
+})
+
 test_that("the GUI walkthrough contains a standalone guide for each model and the comparison", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
@@ -360,6 +559,7 @@ test_that("each GUI recipe produces the stated candidates and fit plan", {
   example <- lmmlab:::.example_data("component_times")
   expect_equal(example$data$TIMEDEV, example$data$ADY - example$data$PLANNED_DAY)
   shiny::testServer(lmmlab:::.app_server(), {
+    .complete_test_goal(session)
     session$setInputs(src = "example", df_example = "component_times", use_data = 1L)
     session$setInputs(r_response = "Y", r_subject = "ID", r_kind = "visit",
                       r_time_cat = "VISIT", apply_roles = 1L)

@@ -162,7 +162,7 @@ lmm_spec_engines(spec)
 #> 4 glmmTMB      native
 #>                                                              note  version
 #> 1                                                                   0.3.19
-#> 2                                                                  3.1.172
+#> 2                                                                  3.1.173
 #> 3 lme4 has no residual (R-side) covariance structure; G-side only    2.1.0
 #> 4             <times> must be a glmmTMB::numFactor(<time>) column 1.1.15.2
 ```

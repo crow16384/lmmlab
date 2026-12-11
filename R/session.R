@@ -188,6 +188,7 @@ lmm_session_do <- function(session, action, ..., .progress = NULL, .checkpoint =
     nxt$state[drop] <- NULL
   }
   upd <- if (action == "fit") def$run(nxt, args, progress = .progress, checkpoint = .checkpoint) else def$run(nxt, args)
+  if (!is.null(nxt$app_context$rationale) && k <= match("select", .action_order)) nxt$app_context$rationale <- NULL
   for (n in names(upd)) nxt$state[[n]] <- upd[[n]]
   nxt$step <- action
   nxt
@@ -216,7 +217,10 @@ lmm_session_replay <- function(x, data, upto = NULL, export = FALSE, .checkpoint
     checkpoint <- if (identical(e$action, "fit")) list(.checkpoint = .checkpoint)
     s <- do.call(lmm_session_do, c(list(s, e$action), e$args, checkpoint))
   }
-  if (inherits(x, "lmm_session")) s$events <- x$events
+  if (inherits(x, "lmm_session")) {
+    s$events <- x$events
+    s$app_context <- x$app_context
+  }
   s
 }
 
@@ -227,6 +231,7 @@ lmm_session_save <- function(session, file, include_data = FALSE) {
   obj <- list(schema = .session_schema, data_name = session$data_name, data_hash = session$data_hash,
               journal = session$journal, events = session$events, versions = session$versions,
               data = if (isTRUE(include_data)) session$data else NULL)
+  obj$app_context <- session$app_context
   saveRDS(obj, file)
   invisible(file)
 }
@@ -251,6 +256,7 @@ lmm_session_load <- function(file, data = NULL, upto = NULL, export = FALSE, .ch
   }
   s <- lmm_session_replay(obj$journal, data, upto = upto, export = export, .checkpoint = .checkpoint)
   s$events <- .dflt(obj$events, list())
+  s$app_context <- obj$app_context
   s
 }
 

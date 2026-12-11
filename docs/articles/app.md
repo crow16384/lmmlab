@@ -16,6 +16,10 @@ addins to the menu after RStudio is restarted.
 
 ## The tabs
 
+Start with **Analysis goal**. Record the analysis question, the intended
+interpretation and the available time scale. After saving, the Data tab
+shows a suggested route through the analysis.
+
 1.  **Data.** Choose a data frame of the R session, a file (csv, tsv,
     txt, rds or xpt) or an example. A preview shows what will be used.
     **Restore a session** reopens a saved journal.
@@ -24,21 +28,26 @@ addins to the menu after RStudio is restarted.
     covariates. The findings (errors, warnings and notes with their
     codes) appear next to the controls; an error blocks the next step.
 3.  **Model.** The response family, the link, the estimation method and
-    the mean model. The specification is printed in full, with every
-    default.
+    the mean model. The specification is shown as a fixed-effects
+    formula for each design. Open **Specification details** for the
+    defaults.
 4.  **Structures.** Tick the covariance structures to try. Clicking a
     name shows its explanation: formula, number of parameters, when to
     use it, what to watch for. The candidate list shows what was kept
-    and why anything was dropped. Open **Step-by-step examples: visit
-    and time** for five separate model guides and a comparison.
+    and why anything was dropped. You can apply the editable **Starter
+    set** before building the candidates. Open **Step-by-step examples:
+    visit and time** for five separate model guides and a comparison.
 5.  **Plan and fit.** The plan previews the engines, observation counts
     and exclusions. Select a common cohort to use the intersection of
-    eligible rows. With `callr` installed, plans of ten fits or more run
-    in the background. Stop fitting at any time and rerun the same plan
-    to resume from completed jobs in this app session.
+    eligible rows. **Design checks** shows participant counts for a
+    planned fit, including pairs with a selected reference visit. With
+    `callr` installed, plans of ten fits or more run in the background.
+    Stop fitting at any time and rerun the same plan to resume from
+    completed jobs in this app session.
 6.  **Compare and select.** The criterion and the corridor, a plot of
     the candidates, the table, and the chosen model with its standalone
-    code.
+    code. When the ranking has several groups, **Comparison groups**
+    shows which model or sample conditions separate them.
 7.  **Diagnose.** The plots defined for the model, each with a note on
     how to read it, and the summary.
 8.  **Atlas of structures.** Choose a structure and move its parameters;
@@ -46,7 +55,9 @@ addins to the menu after RStudio is restarted.
     correlation follow. A combination of values that is not a valid
     covariance matrix is reported with the reason.
 9.  **Script and export.** The analysis as an R script, the session
-    journal for replay, and an export to a folder.
+    journal for replay, and an export to a folder. After diagnostics,
+    save your reason for choosing the model and download **Decision
+    report (.html)**.
 
 The [visit and time
 walkthrough](component-times.html#build-the-models-in-the-gui) uses a
@@ -94,8 +105,9 @@ For the diagnostic calculations and interpretation, see
 
 ## The application builds the scripting analysis
 
-Every button calls [`lmm_session_do()`](../reference/lmm_session.md), so
-what the application builds is a session:
+The analysis steps call
+[`lmm_session_do()`](../reference/lmm_session.md), so the GUI builds a
+reproducible session:
 
 \
 `s`` ``<-`` `[`lmm_session`](../reference/lmm_session.md)`(``Loblolly``, ``"Loblolly"``)`\
@@ -103,7 +115,7 @@ what the application builds is a session:
 `s`` ``<-`` `[`lmm_session_do`](../reference/lmm_session.md)`(``s``, ``"model"``, family ``=`` ``"gaussian"``)`\
 [`cat`](https://rdrr.io/r/base/cat.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``s``)``, sep ``=`` ``"\n"``)`\
 `#> # lmmlab analysis script. Data: Loblolly (hash 607ea4cc).`\
-`#> # Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.`\
+`#> # Built with R 4.6.2, lmmlab 0.0.8, nlme 3.1.173, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.`\
 `` #> # `data` must be that data frame. ``\
 `#> library(lmmlab)`\
 `#> `\

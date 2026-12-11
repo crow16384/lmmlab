@@ -2,6 +2,27 @@
 
 .crit_names <- c("BIC", "AICc", "AIC")
 
+# These fields define both the comparison groups and the GUI explanation.
+.comparison_group_fields <- function(set, pool_engines, jobs = set$table$job) {
+  t <- set$table
+  lapply(match(jobs, t$job), function(i) {
+    s <- set$plan$cands$specs[[t$cand[i]]]
+    f <- set$fits[[t$job[i]]]
+    compressed <- f$compressed_visit_grid
+    if (is.null(compressed)) {
+      compressed <- !is.null(f$native) && .has_compressed_visit_grid(f$spec, f$engine, .fitted_visit_levels(f))
+    }
+    eng <- if (isTRUE(pool_engines) && s$family == "gaussian" && !compressed) "pooled" else t$engine[i]
+    rows <- sort(as.character(f$frame$.row), method = "radix")
+    sample_key <- if (length(rows) && length(rows) == f$nobs && !anyNA(rows)) {
+      .hash_object(list(f$spec$study_hash, rows))
+    } else paste0("unknown:", t$job[i])
+    list(family = s$family, link = s$link, estimation = s$estimation, nagq = s$nagq,
+         time = s$time$term, formula = s$fixed$formula, engine = eng, sample = sample_key,
+         compressed = compressed)
+  })
+}
+
 # Supers of every ranef id (transitive), from the registry's direct_super column.
 .ranef_supers <- function() {
   t <- .ranef_tbl()
@@ -144,22 +165,8 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
     if (length(bad)) .abort(paste0("Cannot force ", paste(bad, collapse = ", "), ": no finite ", criterion, " (the fit has no usable likelihood)."), "lmmlab_bad_arg")
   }
   specs <- lapply(t$cand, function(cd) set$plan$cands$specs[[cd]])
-  compressed_grid <- vapply(set$fits[t$job], function(f) {
-    if (!is.null(f$compressed_visit_grid)) return(f$compressed_visit_grid)
-    if (is.null(f$native)) return(FALSE)
-    .has_compressed_visit_grid(f$spec, f$engine, .fitted_visit_levels(f))
-  }, logical(1))
-  gkey <- vapply(seq_len(nrow(t)), function(i) {
-    s <- specs[[i]]
-    f <- set$fits[[t$job[i]]]
-    compressed <- compressed_grid[[i]]
-    eng <- if (isTRUE(pool_engines) && s$family == "gaussian" && !compressed) "pooled" else t$engine[i]
-    rows <- sort(as.character(f$frame$.row), method = "radix")
-    sample_key <- if (length(rows) && length(rows) == f$nobs && !anyNA(rows)) {
-      .hash_object(list(f$spec$study_hash, rows))
-    } else paste0("unknown:", t$job[i])
-    .hash_object(list(s$family, s$link, s$estimation, s$nagq, s$time$term, s$fixed$formula, eng, sample_key, compressed))
-  }, "")
+  fields <- .comparison_group_fields(set, pool_engines)
+  gkey <- vapply(fields, function(x) .hash_object(unname(x)), "")
   gid <- match(gkey, unique(gkey))
   t$group <- sprintf("g%d", gid)
   forced <- t$job %in% force
@@ -237,7 +244,7 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
                engine = if (isTRUE(pool_engines) && s$family == "gaussian") paste(sort(unique(t$engine[t$group == g])), collapse = "+") else t$engine[i],
                mean_model = as.character(s$fixed$formula),
                nobs = set$fits[[t$job[i]]]$nobs,
-               compressed_visit_grid = unname(compressed_grid[i]),
+               compressed_visit_grid = fields[[i]]$compressed,
                n_fits = sum(t$group == g), n_ranked = sum(t$group == g & t$ranked),
                best = t$job[t$group == g & t$recommended][1L], stringsAsFactors = FALSE)
   }))

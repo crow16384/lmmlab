@@ -70,6 +70,10 @@
   rownames(data)[keep]
 }
 
+.needs_fit_data_validation <- function(spec) {
+  .has_time_overrides(spec) || (identical(spec$family, "gaussian") && !is.null(spec$ranef))
+}
+
 .validate_fit_data <- function(data, spec) {
   d <- data[.used_rows(data, spec, check_formula = TRUE), , drop = FALSE]
   if (!nrow(d)) stop("No complete observations for the model.")
@@ -230,7 +234,7 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   err <- tryCatch({
     withCallingHandlers({
       exprs <- parse(text = code)
-      if (.has_time_overrides(spec) || (identical(spec$family, "gaussian") && !is.null(spec$ranef))) {
+      if (.needs_fit_data_validation(spec)) {
         # The final expression is the engine call; validate after the same preparation.
         eval(exprs[-length(exprs)], env)
         .validate_fit_data(env$data, spec)

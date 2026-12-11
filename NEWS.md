@@ -1,3 +1,13 @@
+# lmmlab 0.0.8
+
+## New features
+
+* Start Shiny analyses with a guided questionnaire, and download an HTML decision report after diagnostics.
+* Preview fixed-effects formulas by design, and apply an editable starter set of covariance structures.
+* Review planned observation sets, participant counts by visit and visit pair, and expected covariance parameter counts before fitting.
+* See which model or sample conditions separate comparison groups.
+* Read the step-by-step model-selection guide in Russian.
+
 # lmmlab 0.0.7
 
 ## New features

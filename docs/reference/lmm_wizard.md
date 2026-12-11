@@ -67,7 +67,7 @@ lmm_wizard(
 - out:
 
   Function that receives lines of text to display (default:
-  [`cli::cat_line`](https://cli.r-lib.org/reference/cat_line.html)).
+  [`cli::cat_line`](https://rdrr.io/pkg/cli/man/cat_line.html)).
 
 - advanced_times:
 
@@ -121,7 +121,7 @@ lmm_session_journal(session)
 #> 8
 #> 9                                                                                                        influence = "no"
 #> 10
-#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpSmhP9P/lmmlab13bf74fba1d40", what = c("script", "tables")
+#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpaHmfJ8/lmmlab157b82111f20e", what = c("script", "tables")
 list.files(dir, recursive = TRUE)
 #> [1] "analysis.R"                              
 #> [2] "tables/candidates.csv"                   

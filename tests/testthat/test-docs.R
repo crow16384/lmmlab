@@ -73,7 +73,9 @@ test_that("vignettes are complete vignettes", {
     title <- sub('^title: "(.*)"$', "\\1", grep("^title:", fm, value = TRUE))
     expect_true(any(grepl(paste0("VignetteIndexEntry\\{", gsub("([().])", "\\\\\\1", title), "\\}"), fm)), info = basename(f))
     expect_true(any(grepl("VignetteEngine\\{knitr::rmarkdown\\}", fm))); expect_true(any(grepl("VignetteEncoding\\{UTF-8\\}", fm)))
-    expect_true(any(grepl("eval = engines_ok", l)), info = basename(f))                       # vignettes skip their code when an engine is missing
+    if (any(grepl("^```\\{r([ ,}]|$)", l))) {
+      expect_true(any(grepl("eval = engines_ok", l)), info = basename(f))
+    }
   }
   desc <- read.dcf(file.path(root, "DESCRIPTION"))
   expect_equal(unname(desc[1L, "VignetteBuilder"]), "knitr")

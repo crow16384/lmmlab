@@ -30,17 +30,205 @@
   as.character(v)
 }
 
-.html_table <- function(df, cls = "table table-sm table-striped lmm-table") {
+.html_table <- function(df, cls = "table table-sm table-striped lmm-table", highlight_zero = NULL) {
   tg <- shiny::tags
   if (is.null(df) || !nrow(df)) return(NULL)
   tg$div(class = "table-responsive", tg$table(class = cls,
     tg$thead(tg$tr(lapply(names(df), tg$th))),
-    tg$tbody(lapply(seq_len(nrow(df)), function(i) tg$tr(lapply(df[i, , drop = FALSE], function(v) tg$td(.fmt_cell(v))))))))
+    tg$tbody(lapply(seq_len(nrow(df)), function(i) tg$tr(lapply(names(df), function(column) {
+      value <- df[[column]][i]
+      tg$td(class = if (column %in% highlight_zero && isTRUE(value == 0)) "table-warning fw-bold",
+            .fmt_cell(value))
+    }))))))
 }
 
 .alert <- function(text, type = "info") shiny::tags$div(class = paste0("alert alert-", type, " py-2"), text)
 
 .printed <- function(x) paste(utils::capture.output(print(x)), collapse = "\n")
+
+.app_design_names <- c(marginal = "Marginal", ranef = "Random effects", mixed = "Random effects with residual correlation")
+
+.app_mean_preview <- function(study, spec, args) {
+  designs <- if (spec$family == "gaussian") names(.app_design_names) else "ranef"
+  times <- vapply(designs, function(design) .mean_time(study$roles, design, args$time), "")
+  formulas <- vapply(times, function(time) {
+    .mean_formula(study$roles, names(study$data_obj$data), time, args$fixed,
+                  spec$fixed$interaction, spec$fixed$baseline_by_time)$formula
+  }, "")
+  shiny::tagList(
+    if (is.null(args$fixed) && length(unique(times)) > 1L)
+      .alert(shiny::tagList(
+        "With Automatic, the marginal mean estimates a separate mean at each visit using ",
+        shiny::tags$code(study$roles$time_cat),
+        ". Models with random effects use a linear trend in ",
+        shiny::tags$code(study$roles$time_cont),
+        ". To keep visit-specific means across all designs, choose As a visit factor and apply the model.")),
+    .html_table(data.frame(Design = unname(.app_design_names[designs]), "Fixed-effects formula" = formulas,
+                           check.names = FALSE)))
+}
+
+.app_structure_args <- function(space, resid, ranef, component) {
+  cl <- lmm_cov_list()
+  args <- list(space = space)
+  if (any(space %in% c("marginal", "mixed"))) {
+    if (length(resid) < nrow(cl)) args$resid <- resid
+    args$variance_by <- component$variance_by
+    spatial <- intersect(resid, cl$id[cl$requires == "time_coordinate"])
+    if (length(spatial) && !is.null(component$correlation_time)) {
+      args$correlation_time <- stats::setNames(rep(component$correlation_time, length(spatial)), spatial)
+    }
+  }
+  if (any(space %in% c("ranef", "mixed"))) {
+    if (length(ranef) < nrow(lmm_ranef_list())) args$ranef <- ranef
+    args$random_time <- component$random_time
+  }
+  args
+}
+
+.app_starter_sets <- function(study, model_args, space, component) {
+  data <- study$data_obj$data
+  roles <- study$roles
+  vf <- .visit_frame(data, roles)
+  observed <- !is.na(vf$subj) & !is.na(vf$tkey) & !is.na(data[[roles$response]])
+  repeated <- function(values) {
+    if (is.null(values)) return(0L)
+    by_subject <- split(values[observed], vf$subj[observed])
+    sum(vapply(by_subject, function(x) length(unique(x[!is.na(x)])) >= 2L, FALSE))
+  }
+  visit <- if (!is.na(roles$time_cat)) as.character(data[[roles$time_cat]])
+  slope_time <- data[[component$random_time %||% roles$time_cont]]
+  spatial_time <- data[[component$correlation_time %||% roles$time_cont]]
+  visit_pairs <- repeated(visit)
+  slope_pairs <- repeated(slope_time)
+  spatial_pairs <- repeated(spatial_time)
+  visits <- length(unique(visit[observed]))
+  by_visit <- if (!is.null(visit) && !is.null(vf$tcont)) {
+    unique(data.frame(visit = visit[observed], time = vf$tcont[observed]))
+  }
+  level_times <- by_visit$time[match(as.character(.time_levels(study)), by_visit$visit)]
+  equal <- isTRUE(study$profile$equal_spacing) && visits >= 3L &&
+    nrow(by_visit) == visits && length(level_times) == visits && !anyNA(level_times) && all(diff(level_times) > 0)
+  spacing <- if (isTRUE(equal)) "Equal spacing confirmed for the visit grid."
+             else if (isFALSE(study$profile$equal_spacing)) "The observed numeric time grid is uneven."
+             else "Equal spacing of visits could not be confirmed."
+  reasons <- c(
+    VC = "Independent residuals provide a simple reference.",
+    CS = "Shared correlation across visits gives a simple comparison for repeated visits.",
+    AR1 = "Correlation decays by visit lag on a confirmed equally spaced grid.",
+    SP_EXP = "Correlation decays with distance on the selected numeric time coordinate.",
+    RI = "A random intercept allows participants to differ in their overall level.",
+    RI_SLOPE_DIAG = "Multiple participants have distinct numeric times, so a random slope is worth trying.")
+  resid <- c("VC", if (visit_pairs > 0L && !"mixed" %in% space) "CS",
+             if (visit_pairs > 0L && isTRUE(equal)) "AR1",
+             if (!isTRUE(equal) && spatial_pairs > 0L) "SP_EXP")
+  ranef <- c("RI", if (slope_pairs >= 2L && (!"mixed" %in% space || !is.null(component$random_time))) "RI_SLOPE_DIAG")
+  make_set <- function(designs) {
+    args <- .app_structure_args(designs, resid, ranef, component)
+    candidates <- do.call(lmm_candidates, c(list(study), model_args, args))
+    kept <- candidates$table[candidates$table$status == "kept", , drop = FALSE]
+    if (!all(designs %in% kept$design)) return(NULL)
+    r <- unique(kept$resid[!is.na(kept$resid)])
+    g <- unique(kept$ranef[!is.na(kept$ranef)])
+    list(space = designs, resid = r, ranef = g, reasons = reasons[c(r, g)],
+         formulas = unique(data.frame(Design = unname(.app_design_names[kept$design]),
+           "Fixed-effects formula" = vapply(candidates$specs[kept$cand], function(spec) spec$fixed$formula, ""),
+           check.names = FALSE)))
+  }
+  current <- if (length(space)) make_set(space)
+  alternative <- if (any(space %in% c("marginal", "mixed")) && !"ranef" %in% space &&
+                     slope_pairs > 0L && (is.null(current) || (identical(space, "marginal") && visit_pairs == 0L))) {
+    make_set("ranef")
+  }
+  list(current = current, alternative = alternative, alternative_reason =
+         if (is.null(current)) "No starter set is eligible across the selected designs with the current settings."
+         else "The data have no pairs of observations at distinct levels of a visit factor within participants.",
+       profile = sprintf("%d observed visit levels. %d participants have repeated visits. %d have distinct numeric times for slopes. %s",
+                         visits, visit_pairs, slope_pairs, spacing))
+}
+
+.app_plan_preview <- function(plan, study) {
+  jobs <- plan$jobs
+  planned <- jobs[jobs$status == "planned", , drop = FALSE]
+  skipped <- jobs[jobs$status == "skipped", , drop = FALSE]
+  common <- identical(plan$cohort, "common")
+  eligible <- plan$eligible_rows[planned$job]
+  known <- !is.na(planned$n_obs)
+  different <- !common && length(unique(lapply(eligible[known], sort, method = "radix"))) > 1L
+  preview <- data.frame(Job = planned$job, Candidate = planned$cand, Engine = planned$engine,
+                        Observations = ifelse(known, as.character(planned$n_obs), "Unavailable"),
+                        Participants = planned$n_subjects)
+  preview[["Expected covariance parameters"]] <- vapply(seq_len(nrow(planned)), function(i) {
+    count <- .app_expected_covariance(plan$cands$specs[[planned$cand[i]]], study$data_obj$data,
+                                      plan$cohort_rows %||% eligible[[i]])
+    if (is.na(count)) "Unavailable" else as.character(count)
+  }, "")
+  if (common) {
+    subjects <- study$data_obj$data[[study$roles$subject]]
+    names(subjects) <- rownames(study$data_obj$data)
+    eligible_subjects <- vapply(eligible, function(rows) length(unique(subjects[rows])), 0L)
+    loss <- function(before, after) {
+      sprintf("%d (%.1f%%)", before - after, 100 * (before - after) / before)
+    }
+    preview[["Observations lost to intersection"]] <- loss(planned$n_eligible, planned$n_obs)
+    preview[["Participants lost to intersection"]] <- loss(eligible_subjects, planned$n_subjects)
+  }
+  preview[["Exclusions or preview issues"]] <- planned$cohort_reason
+  shiny::tagList(
+    shiny::tags$p(sprintf("%d fits, %d skipped. Up to %d optimizer attempts (fit limit %d).",
+                          plan$n_fits, nrow(skipped), plan$n_attempts_max, plan$max_fits)),
+    if (different) .alert(paste("Some planned fits use different observations. For a comparison on the same rows,",
+                                "select 'Use the same eligible observations for all fits' and rebuild the plan."), "warning"),
+    if (any(!known)) .alert("The observations could not be previewed for some fits. See the table for details.", "warning"),
+    if (common) shiny::tags$p("Common cohort. Losses are relative to the observations and participants eligible for each fit."),
+    .html_table(preview),
+    if (nrow(skipped)) shiny::tags$details(shiny::tags$summary("Skipped jobs"),
+                                          .html_table(skipped[, c("job", "cand", "engine", "reason")])))
+}
+
+.app_comparison_groups <- function(cmp) {
+  groups <- cmp$groups
+  first_jobs <- cmp$table$job[match(groups$group, cmp$table$group)]
+  fields <- .comparison_group_fields(cmp$set, cmp$pool_engines, first_jobs)
+  keys <- lapply(names(fields[[1L]]), function(name) lapply(fields, "[[", name))
+  names(keys) <- names(fields[[1L]])
+  different <- vapply(keys, function(values) length(unique(values)) > 1L, FALSE)
+  samples <- unlist(keys$sample, use.names = FALSE)
+  known <- !startsWith(samples, "unknown:")
+  if (nrow(groups) == 1L && all(known)) return(NULL)
+
+  labels <- c(family = "Family", link = "Link", estimation = "Estimation", nagq = "Quadrature",
+              time = "Mean model time term", formula = "Fixed formula", engine = "Engine grouping",
+              sample = "Observation set", compressed = "Compressed visit grid")
+  shown <- different
+  shown["sample"] <- different[["sample"]] || any(!known)
+  preview <- data.frame(Group = groups$group, Observations = groups$nobs)
+  for (field in names(keys)[shown]) {
+    preview[[labels[[field]]]] <- vapply(keys[[field]], .fmt_cell, "")
+  }
+  if (shown[["sample"]]) {
+    preview[["Observation set"]] <- ifelse(known, paste("Set", match(samples, unique(samples[known]))), "Unknown")
+  }
+  if (shown[["engine"]]) {
+    preview[["Engine grouping"]] <- ifelse(preview[["Engine grouping"]] == "pooled",
+                                           paste0(groups$engine, " (pooled)"), preview[["Engine grouping"]])
+  }
+  if (shown[["compressed"]]) {
+    preview[["Compressed visit grid"]] <- ifelse(groups$compressed_visit_grid, "Yes", "No")
+  }
+  shiny::tagList(
+    shiny::tags$h4(class = "h6", "Comparison groups"),
+    if (nrow(groups) > 1L) shiny::tags$p("Information criteria rank models within each group. The table shows which grouping conditions differ."),
+    .html_table(preview),
+    if (any(!known)) shiny::tags$p("Observation rows are unavailable for some fits. Their sample match cannot be verified."),
+    if (length(unique(samples[known])) > 1L)
+      shiny::tags$p("The fitted observation sets differ. Review exclusions in Plan and fit and consider rebuilding and running the plan on a common cohort."),
+    if (different[["formula"]] || different[["time"]] || different[["estimation"]])
+      shiny::tags$p("To compare covariance structures within a group, use the same mean model and estimation method."),
+    if (different[["engine"]])
+      shiny::tags$p("To compare across engines, pooling is available for Gaussian fits with uncompressed visit grids. You can also plan fits with the same supporting engine."),
+    if (different[["compressed"]])
+      shiny::tags$p("Fits with compressed visit grids stay separate from fits with uncompressed grids. Check which planned visits are represented in the fitted rows."))
+}
 
 .severity_badge <- function(s) {
   cls <- c(error = "danger", warning = "warning", note = "secondary")[s]
@@ -117,7 +305,13 @@
     id = "nav", theme = theme, fillable = FALSE, lang = "en",
     header = shiny::tagList(css, .math_head(), tg$head(tg$script(src = "lmmlab-www/lmmlab-plot-nav.js")),
                             tg$div(class = "container-fluid pt-2", shiny::uiOutput("stepper"))),
-    bslib::nav_panel("1 Data", value = "data", bslib::layout_columns(col_widths = c(4, 8),
+    bslib::nav_panel("Analysis goal", value = "goal",
+      bslib::layout_columns(col_widths = c(7, 5), gate("goal_form"),
+        bslib::card(bslib::card_header("Open an existing analysis"),
+          shiny::fileInput("goal_restore_file", "Session journal with data (.rds)", accept = ".rds"),
+          shiny::actionButton("goal_restore", "Restore session", class = "btn-outline-primary")))),
+    bslib::nav_panel("1 Data", value = "data",
+      shiny::conditionalPanel("output.goal_complete === 'yes'", bslib::layout_columns(col_widths = c(4, 8),
       shiny::tagList(
         bslib::card(bslib::card_header("Source"),
           shiny::radioButtons("src", NULL, c("A data frame in the R session" = "session", "A file" = "file", "An example" = "example")),
@@ -130,7 +324,8 @@
             "Data selected under Source" = "source")),
           shiny::helpText("For a journal without data, choose the original data under Source or use the data already in use. Open trusted journals only."),
           shiny::actionButton("restore_session", "Restore session", class = "btn-primary"))),
-      bslib::card(bslib::card_header("Preview"), shiny::uiOutput("data_preview")))),
+      shiny::tagList(bslib::card(bslib::card_header("Preview"), shiny::uiOutput("data_preview")),
+        bslib::card(bslib::card_header("Suggested analysis route"), gate("goal_route")))))),
     bslib::nav_panel("2 Roles", value = "roles", gate("roles_gate")),
     bslib::nav_panel("3 Model", value = "model", gate("model_gate")),
     bslib::nav_panel("4 Structures", value = "structures",
@@ -230,6 +425,8 @@
   force(initial)
   function(input, output, session) {
     S <- shiny::reactiveVal(initial)
+    goal <- shiny::reactiveVal(initial$app_context$goal)
+    resume_after_goal <- shiny::reactiveVal("data")
     fit_task <- shiny::reactiveVal(NULL)
     fit_count <- shiny::reactiveVal(0L)
     checkpoint <- tempfile("lmmlab-shiny-")
@@ -244,6 +441,7 @@
     have <- function(x) !is.null(st()[[x]])
     toast <- function(e) shiny::showNotification(conditionMessage(e), type = "error", duration = 15)
     do <- function(action, ...) {
+      shiny::req(goal())
       s <- S()
       if (is.null(s)) return(FALSE)
       r <- tryCatch(lmm_session_do(s, action, ...), error = function(e) { toast(e); NULL })
@@ -251,7 +449,40 @@
       S(r); TRUE
     }
     need <- function(state, msg) if (!have(state)) .alert(msg, "secondary") else NULL
-    if (!identical(start, "data")) session$onFlushed(function() bslib::nav_select("nav", start, session = session), once = TRUE)
+    if (identical(start, "atlas")) session$onFlushed(function() bslib::nav_select("nav", "atlas", session = session), once = TRUE)
+
+    output$goal_complete <- shiny::renderText(if (is.null(goal())) "no" else "yes")
+    shiny::outputOptions(output, "goal_complete", suspendWhenHidden = FALSE)
+    output$goal_form <- shiny::renderUI(.app_goal_ui(goal()))
+    output$goal_route <- shiny::renderUI({ shiny::req(goal()); .app_goal_route(goal()) })
+    shiny::observeEvent(input$nav, {
+      if (is.null(goal()) && !input$nav %in% c("goal", "atlas", "datlas")) {
+        bslib::nav_select("nav", "goal", session = session)
+      }
+    })
+    shiny::observeEvent(input$apply_goal, {
+      answer <- list(effect = input$goal_effect, hypothesis = trimws(input$goal_hypothesis %||% ""),
+                     target = input$goal_target, time = input$goal_time)
+      if (!isTRUE(answer$effect %in% .goal_effects) || !nzchar(answer$hypothesis) ||
+          !isTRUE(answer$target %in% .goal_targets) || !isTRUE(answer$time %in% .goal_times)) {
+        return(shiny::showNotification("Complete all four fields to continue.", type = "warning"))
+      }
+      goal(answer)
+      s <- S()
+      if (!is.null(s)) {
+        s$app_context$goal <- answer
+        S(s)
+      }
+      bslib::nav_select("nav", resume_after_goal(), session = session)
+      resume_after_goal("data")
+    })
+    for (tab in c("roles", "model", "structures")) local({
+      target <- tab
+      shiny::observeEvent(input[[paste0("goal_", target)]], {
+        shiny::req(goal())
+        bslib::nav_select("nav", target, session = session)
+      })
+    })
 
     # Progress strip
     output$stepper <- shiny::renderUI({
@@ -286,14 +517,16 @@
         if (!is.null(preview)) .html_table(utils::head(preview, 8L)))
     })
     shiny::observeEvent(input$use_data, {
+      shiny::req(goal())
       p <- picked(); shiny::req(p)
       r <- tryCatch(lmm_session(p$data, p$name), error = function(e) { toast(e); NULL })
-      if (!is.null(r)) { last_struct(NULL); S(r); bslib::nav_select("nav", "roles") }
+      if (!is.null(r)) {
+        r$app_context$goal <- goal()
+        last_struct(NULL); S(r); bslib::nav_select("nav", "roles")
+      }
     })
-    shiny::observeEvent(input$restore_session, {
-      file <- input$restore_file$datapath
+    restore <- function(file, source) {
       if (is.null(file)) return(shiny::showNotification("Choose a session journal first.", type = "warning"))
-      source <- input$restore_source %||% "embedded"
       data <- switch(source, embedded = NULL, active = S()$data, source = picked()$data)
       if (source != "embedded" && is.null(data)) {
         return(shiny::showNotification("Choose the original data under Source or select another replay option.", type = "warning"))
@@ -322,8 +555,15 @@
       }
       last_struct(prefs)
       S(restored)
-      bslib::nav_select("nav", .app_resume_tab(restored$state), session = session)
+      goal(restored$app_context$goal)
+      target <- .app_resume_tab(restored$state)
+      resume_after_goal(if (is.null(goal())) target else "data")
+      bslib::nav_select("nav", if (is.null(goal())) "goal" else target, session = session)
       shiny::showNotification(paste("Session restored:", restored$data_name), type = "message")
+    }
+    shiny::observeEvent(input$goal_restore, restore(input$goal_restore_file$datapath, "embedded"))
+    shiny::observeEvent(input$restore_session, {
+      restore(input$restore_file$datapath, input$restore_source %||% "embedded")
     })
 
     # 2 Roles ----------------------------------------------------------------------------------
@@ -391,13 +631,18 @@
           shiny::tags$p(class = "small text-muted", paste0("Response type: ", rt$type, " - ", rt$detail)),
           shiny::selectInput("m_family", "Family", stats::setNames(ft$family, paste0(ft$family, " - ", ft$note)), selected = fam0),
           shiny::uiOutput("m_link"),
-          if (!is.na(r$time_cat) && !is.na(r$time_cont))
-            shiny::selectInput("m_time", "How does time enter the mean?", c("Automatic" = "", "As a visit factor" = "cat", "As a numeric time" = "cont"), selected = if (is.null(prev$time)) "" else prev$time),
-          if (!is.na(r$group)) shiny::checkboxInput("m_inter", "Group-by-time interaction", if (is.null(prev$interaction)) TRUE else prev$interaction),
-          if (!is.na(r$baseline)) shiny::checkboxInput("m_bbt", "Baseline-by-time interaction", isTRUE(prev$baseline_by_time)),
+          if (!is.na(r$time_cat) && !is.na(r$time_cont)) shiny::tagList(
+            shiny::selectInput("m_time", "How does time enter the mean?", c("Automatic (varies by design)" = "", "As a visit factor" = "cat", "As a numeric time" = "cont"), selected = if (is.null(prev$time)) "" else prev$time),
+            shiny::helpText("A visit factor gives a separate mean at each visit. Numeric time gives a linear trend. Automatic uses the visit factor for marginal models and numeric time for models with random effects.")),
+          if (!is.na(r$group)) shiny::tagList(
+            shiny::checkboxInput("m_inter", "Group-by-time interaction", if (is.null(prev$interaction)) TRUE else prev$interaction),
+            shiny::helpText("With the interaction, the group difference can vary across visits or change linearly with numeric time.")),
+          if (!is.na(r$baseline)) shiny::tagList(
+            shiny::checkboxInput("m_bbt", "Baseline-by-time interaction", isTRUE(prev$baseline_by_time)),
+            shiny::helpText("The automatic formula adjusts for baseline. Select the interaction to allow its association with the response to change over time.")),
           shiny::textInput("m_fixed", "Fixed-effects formula (empty: built from the roles)", fixed,
                            placeholder = "e.g. FEV1 ~ ARMCD * AVISIT + FEV1_BL"),
-          shiny::helpText("No random-effect terms here; the structures are chosen in the next step."),
+          shiny::helpText("A manual formula replaces all automatic terms. For example, Y ~ Group * Visit + Baseline keeps baseline adjustment. Choose random effects in Structures."),
           shiny::actionButton("apply_model", "Apply model", class = "btn-primary")),
         bslib::card(bslib::card_header("Specification"), shiny::uiOutput("model_out"), shiny::uiOutput("model_help")))
     })
@@ -424,7 +669,11 @@
     })
     output$model_out <- shiny::renderUI({
       if (!have("spec")) return(.alert("Apply the model to see its specification.", "secondary"))
-      shiny::tags$pre(class = "lmm-code", .printed(st()$spec))
+      shiny::tagList(
+        shiny::tags$p("Mean formulas before component-specific time choices in Structures."),
+        .app_mean_preview(st()$study, st()$spec, st()$model_args),
+        shiny::tags$details(shiny::tags$summary("Specification details"),
+                            shiny::tags$pre(class = "lmm-code", .printed(st()$spec))))
     })
     output$model_help <- shiny::renderUI({
       shiny::tags$div(class = "small text-muted",
@@ -464,8 +713,10 @@
                 time_input("s_variance_by", "variance_by", "Residual variance by (nlme or glmmTMB with VC)", "Use residual structure default")),
               shiny::tags$p(class = "small text-muted",
                 "Spatial correlation time applies to spatial candidates. AR1 uses the visit index. The candidate list shows which engines can fit each model."))),
+          shiny::uiOutput("mixed_combinations"),
           shiny::actionButton("apply_struct", "Build the candidate list", class = "btn-primary")),
-        shiny::tagList(shiny::uiOutput("struct_detail"),
+        shiny::tagList(bslib::card(bslib::card_header("Starter set"), shiny::uiOutput("structure_starter")),
+                       shiny::uiOutput("struct_detail"),
                        bslib::card(bslib::card_header("Candidates"), shiny::uiOutput("cands_out"))))
     })
     all_ids <- list(cov = lmm_cov_list()$id, ranef = lmm_ranef_list()$id)
@@ -489,28 +740,70 @@
       ids <- all_ids[[kind]]
       ids[vapply(ids, function(i) isTRUE(input[[paste0("use_", kind, "_", i)]]), NA)]
     }
+    output$mixed_combinations <- shiny::renderUI({
+      if (identical(st()$spec$family, "gaussian") && "mixed" %in% input$s_space) {
+        n <- length(picked_ids("ranef")) * length(picked_ids("cov"))
+        shiny::helpText(sprintf("Mixed combinations requested by the current selections: %d.", n))
+      }
+    })
+    component_inputs <- function(space) {
+      args <- c(if (any(space %in% c("ranef", "mixed"))) "random_time",
+                if (any(space %in% c("marginal", "mixed"))) c("correlation_time", "variance_by"))
+      component <- lapply(stats::setNames(args, args), function(arg) input[[paste0("s_", arg)]] %||% "")
+      Filter(nzchar, component)
+    }
+    starter <- shiny::reactive({
+      shiny::req(have("spec"))
+      space <- if (st()$spec$family == "gaussian") input$s_space else "ranef"
+      tryCatch(.app_starter_sets(st()$study, st()$model_args, space, component_inputs(names(.app_design_names))),
+               lmmlab_error = function(e) e)
+    })
+    output$structure_starter <- shiny::renderUI({
+      offers <- starter()
+      if (inherits(offers, "error")) return(.alert(conditionMessage(offers), "warning"))
+      offer_ui <- function(offer, action, label) {
+        shiny::tagList(
+          .html_table(offer$formulas),
+          shiny::tags$ul(lapply(names(offer$reasons), function(id) {
+            shiny::tags$li(shiny::tags$strong(id), " ", offer$reasons[[id]])
+          })),
+          if ("mixed" %in% offer$space) shiny::tags$p(sprintf("This starter set requests %d mixed combinations.",
+                                                              length(offer$ranef) * length(offer$resid))),
+          shiny::actionButton(action, label, class = "btn-sm btn-outline-primary"))
+      }
+      shiny::tagList(
+        shiny::tags$p(offers$profile),
+        if (is.null(offers$current)) shiny::tags$p("Choose model spaces with eligible structures to see a starter set.")
+        else offer_ui(offers$current, "apply_starter", "Use starter set"),
+        if (!is.null(offers$alternative)) shiny::tagList(
+          shiny::tags$hr(),
+          shiny::tags$h4(class = "h6", "Alternative with random effects"),
+          shiny::tags$p(offers$alternative_reason),
+          shiny::tags$p("Random effects represent participant-specific deviations. Check whether this design and its mean formula address the effect you want to estimate."),
+          offer_ui(offers$alternative, "apply_starter_alternative", "Switch to random effects and use this set")),
+        shiny::helpText("Applying a set fills in editable choices. Use Build the candidate list to check eligibility before fitting."))
+    })
+    for (choice in c("current", "alternative")) local({
+      option <- choice
+      action <- if (option == "current") "apply_starter" else "apply_starter_alternative"
+      shiny::observeEvent(input[[action]], {
+        offer <- starter()[[option]]
+        shiny::req(offer)
+        if (option == "alternative") shiny::updateCheckboxGroupInput(session, "s_space", selected = offer$space)
+        for (id in all_ids$cov) shiny::updateCheckboxInput(session, paste0("use_cov_", id), value = id %in% offer$resid)
+        for (id in all_ids$ranef) shiny::updateCheckboxInput(session, paste0("use_ranef_", id), value = id %in% offer$ranef)
+      })
+    })
     shiny::observeEvent(input$apply_struct, {
       gauss <- st()$spec$family == "gaussian"
       space <- if (gauss) input$s_space else "ranef"
       if (!length(space)) return(shiny::showNotification("Choose at least one model space.", type = "warning"))
-      a <- list(space = space)
-      if (any(space %in% c("marginal", "mixed"))) { r <- picked_ids("cov"); if (!length(r)) return(shiny::showNotification("Choose at least one residual structure.", type = "warning")); if (length(r) < length(all_ids$cov)) a$resid <- r }
-      if (any(space %in% c("ranef", "mixed"))) { g <- picked_ids("ranef"); if (!length(g)) return(shiny::showNotification("Choose at least one random-effects structure.", type = "warning")); if (length(g) < length(all_ids$ranef)) a$ranef <- g }
-      args <- c(if (any(space %in% c("ranef", "mixed"))) "random_time",
-                if (any(space %in% c("marginal", "mixed"))) c("correlation_time", "variance_by"))
-      component <- list()
-      for (arg in args) {
-        value <- input[[paste0("s_", arg)]] %||% ""
-        if (nzchar(value)) component[[arg]] <- value
-      }
-      a <- c(a, component)
-      if (!is.null(component$correlation_time)) {
-        cl <- lmm_cov_list()
-        spatial <- intersect(r, cl$id[cl$requires == "time_coordinate"])
-        a$correlation_time <- if (length(spatial)) {
-          stats::setNames(rep(component$correlation_time, length(spatial)), spatial)
-        }
-      }
+      r <- picked_ids("cov")
+      g <- picked_ids("ranef")
+      if (any(space %in% c("marginal", "mixed")) && !length(r)) return(shiny::showNotification("Choose at least one residual structure.", type = "warning"))
+      if (any(space %in% c("ranef", "mixed")) && !length(g)) return(shiny::showNotification("Choose at least one random-effects structure.", type = "warning"))
+      component <- component_inputs(space)
+      a <- .app_structure_args(space, r, g, component)
       if (do.call(do, c(list("structures"), a))) {
         last_struct(list(space = space, resid = a$resid, ranef = a$ranef, args = a, component = component))
       }
@@ -518,6 +811,8 @@
     output$cands_out <- shiny::renderUI({
       if (!have("cands")) return(.alert("The candidate list appears here.", "secondary"))
       tb <- st()$cands$table
+      specs <- st()$cands$specs
+      tb[["Fixed-effects formula"]] <- vapply(tb$cand, function(id) specs[[id]]$fixed$formula %||% NA_character_, "")
       eq <- tb[grepl("equally spaced", ifelse(is.na(tb$reason), "", tb$reason), fixed = TRUE), , drop = FALSE]
       sp <- unique(stats::na.omit(c(eq$resid, eq$ranef)))
       args <- last_struct()$component
@@ -526,7 +821,7 @@
         shiny::tags$p(sprintf("Candidates kept: %d of %d", kept, nrow(tb))),
         if (length(args)) shiny::tags$p(class = "small text-muted",
           paste(paste(names(args), unlist(args), sep = " = "), collapse = " \u00b7 ")),
-        .html_table(tb[, c("cand", "design", "resid", "ranef", "status", "reason", "engines")]),
+        .html_table(tb[, c("cand", "design", "resid", "ranef", "Fixed-effects formula", "status", "reason", "engines")]),
         if (length(sp)) shiny::tagList(.alert("These structures assume equally spaced visits, but the times are not equally spaced, so they were left out. Keep any of them if you accept that assumption.", "warning"),
           shiny::checkboxGroupInput("s_include", NULL, sp, inline = TRUE), shiny::actionButton("apply_include", "Keep the selected", class = "btn-sm btn-outline-primary")),
         if (kept == 0L) .alert("No candidate is eligible. Read the reason column, correct the inputs, and click Build the candidate list again.", "danger"))
@@ -557,6 +852,7 @@
           shiny::actionButton("apply_plan", "Make the plan", class = "btn-primary"),
           shiny::uiOutput("fit_button")),
         shiny::tagList(bslib::card(bslib::card_header("Plan"), shiny::uiOutput("plan_out")),
+                       shiny::uiOutput("plan_design_gate"),
                        bslib::card(bslib::card_header("Fits"), shiny::uiOutput("fit_out"))))
     })
     shiny::observeEvent(input$apply_plan, {
@@ -567,7 +863,34 @@
       if (isTRUE(input$p_common_cohort)) a$cohort <- "common"
       do.call(do, c(list("plan"), a))
     })
-    output$plan_out <- shiny::renderUI({ if (!have("plan")) .alert("The plan appears here.", "secondary") else shiny::tags$pre(class = "lmm-code", .printed(st()$plan)) })
+    output$plan_out <- shiny::renderUI({
+      if (!have("plan")) return(.alert("The plan appears here.", "secondary"))
+      plan <- st()$plan
+      if (is.null(plan$cohort)) return(.alert("Observation preview unavailable. Rebuild the plan to see the eligible rows.", "warning"))
+      .app_plan_preview(plan, st()$study)
+    })
+    output$plan_design_gate <- shiny::renderUI({
+      if (!have("plan") || is.null(st()$plan$cohort)) return(NULL)
+      jobs <- st()$plan$jobs
+      jobs <- jobs[jobs$status == "planned", , drop = FALSE]
+      if (!nrow(jobs)) return(NULL)
+      id <- shiny::isolate(input$design_job)
+      visits <- .time_levels(st()$study)
+      reference <- shiny::isolate(input$design_reference_visit)
+      bslib::card(bslib::card_header("Design checks"),
+        shiny::selectInput("design_job", "Planned fit",
+          stats::setNames(jobs$job, paste(jobs$job, jobs$cand, jobs$engine, sep = " / ")),
+          selected = if (isTRUE(id %in% jobs$job)) id else jobs$job[1L]),
+        if (length(visits) > 1L) shiny::selectInput("design_reference_visit", "Reference visit for pair counts",
+          visits, selected = if (isTRUE(reference %in% visits)) reference else visits[1L]),
+        shiny::uiOutput("plan_design"))
+    })
+    output$plan_design <- shiny::renderUI({
+      shiny::req(have("plan"), input$design_job)
+      plan <- st()$plan
+      shiny::req(input$design_job %in% plan$jobs$job[plan$jobs$status == "planned"])
+      .app_plan_design(plan, st()$study, input$design_job, input$design_reference_visit)
+    })
     output$fit_button <- shiny::renderUI({
       if (!have("plan")) return(NULL)
       pl <- st()$plan
@@ -581,6 +904,7 @@
                       shiny::tags$div(class = "small text-muted mt-1", sprintf("Up to %d optimizer attempts; progress updates after each completed fit.", pl$n_attempts_max)))
     })
     shiny::observeEvent(input$run_fit, {
+      shiny::req(goal())
       if (!is.null(fit_task())) return()
       s <- S()
       shiny::req(s$state$plan)
@@ -618,10 +942,16 @@
       result <- tryCatch(task$process$get_result(), error = function(e) { toast(e); NULL })
       fit_task(NULL)
       if (is.null(result)) return()
-      if (!identical(S(), task$session)) {
+      current <- S()
+      context <- current$app_context
+      baseline <- task$session
+      current$app_context <- baseline$app_context <- NULL
+      if (!identical(current, baseline)) {
         shiny::showNotification("The analysis changed during fitting. Completed jobs are available when you rerun that plan.", type = "message")
         return()
       }
+      result$app_context <- context
+      if (!is.null(context$rationale)) result$app_context$rationale <- NULL
       S(result)
       bslib::nav_select("nav", "compare", session = session)
     })
@@ -668,7 +998,7 @@
       }
       cols <- intersect(c("job", "group", "engine", "structure", "npar_cov", "logLik", "AIC", "AICc", "BIC", "delta", "rank", "in_corridor", "recommended",
                           "gr_status", "gr_joint_rank", "gr_min_angle_deg", "reason"), names(t))
-      .html_table(t[order(t$group, t$rank), cols, drop = FALSE])
+      shiny::tagList(.app_comparison_groups(st()$cmp), .html_table(t[order(t$group, t$rank), cols, drop = FALSE]))
     })
     output$select_ui <- shiny::renderUI({
       if (!have("cmp")) return(.alert("Compare first.", "secondary"))
@@ -810,9 +1140,11 @@
 
     # Script and export ------------------------------------------------------------------------
     output$export_gate <- shiny::renderUI({
+      shiny::req(goal())
       if (is.null(S())) return(.alert("Choose the data first.", "secondary"))
       bslib::layout_columns(col_widths = c(8, 4),
-        bslib::card(bslib::card_header("The analysis as an R script"), shiny::uiOutput("script_out")),
+        shiny::tagList(bslib::card(bslib::card_header("The analysis as an R script"), shiny::uiOutput("script_out")),
+                       bslib::card(bslib::card_header("Decision report"), shiny::uiOutput("decision_out"))),
         shiny::tagList(bslib::card(bslib::card_header("Download"),
           shiny::downloadButton("dl_script", "Script (.R)", class = "btn-sm mb-2"), shiny::tags$br(),
           shiny::checkboxInput("x_session_data", "Include the analysis data in the journal"),
@@ -823,10 +1155,39 @@
             shiny::checkboxGroupInput("x_what", NULL, c("script", "session", "tables", "plots"), selected = c("script", "session", "tables")),
             shiny::actionButton("apply_export", "Write", class = "btn-outline-primary"), shiny::uiOutput("x_done"))))
     })
-    script_text <- shiny::reactive({ s <- S(); shiny::req(s); paste(lmm_session_script(s), collapse = "\n") })
+    script_text <- shiny::reactive({ s <- S(); shiny::req(s, goal()); paste(lmm_session_script(s), collapse = "\n") })
     output$script_out <- shiny::renderUI(shiny::tags$pre(class = "lmm-code", script_text()))
+    decision <- shiny::reactive(.app_decision(S()))
+    rationale_id <- function(d) paste0("decision_rationale_", .hash_object(d$key))
+    decision_report <- shiny::reactive({
+      shiny::req(goal(), decision())
+      .app_decision_report(S(), decision())
+    })
+    output$decision_out <- shiny::renderUI({
+      shiny::req(goal())
+      d <- decision()
+      if (is.null(d)) return(.alert("Run diagnostics for a chosen model to create the report.", "secondary"))
+      shiny::tagList(
+        shiny::textAreaInput(rationale_id(d), "Reason for choosing this model", .app_decision_rationale(S(), d)),
+        shiny::actionButton("save_rationale", "Save reason", class = "btn-outline-primary"),
+        shiny::downloadButton("dl_decision", "Decision report (.html)"),
+        shiny::tags$details(shiny::tags$summary("Preview report"), decision_report()))
+    })
+    shiny::observeEvent(input$save_rationale, {
+      shiny::req(goal(), decision())
+      d <- decision()
+      value <- input[[rationale_id(d)]]
+      shiny::req(!is.null(value))
+      s <- S()
+      s$app_context$rationale <- list(key = d$key, text = trimws(value))
+      S(s)
+    })
+    output$dl_decision <- shiny::downloadHandler("lmmlab-decision.html", function(file) {
+      .app_write_decision(decision_report(), file)
+    })
     output$dl_script <- shiny::downloadHandler("lmmlab-analysis.R", function(file) writeLines(script_text(), file))
     output$dl_session <- shiny::downloadHandler("lmmlab-session.rds", function(file) {
+      shiny::req(goal())
       lmm_session_save(S(), file, include_data = isTRUE(input$x_session_data))
     })
     shiny::observeEvent(input$apply_export, {
@@ -866,17 +1227,19 @@
 #' fit, comparison and selection, diagnostics, and the script of the analysis. It calls the same
 #' functions as the scripting API through [lmm_session_do()], so the analysis built in the app is a
 #' session journal: the last tab shows it as an R script and offers it for download, with
-#' optional data. Restore a saved journal from the Data tab. Journals without data need
+#' optional data. The analysis starts with the required Analysis goal. After diagnostics, the
+#' Script and export tab offers an HTML decision report. Restore a saved journal with data from
+#' Analysis goal or restore it from Data. Journals without data need
 #' the original data source. Restoration replays the analysis through the saved step. Every
 #' covariance structure has an explanation (formula, number of parameters, when to use it, what to
 #' watch for), and the atlas tab draws the matrix a structure implies for parameters you choose.
 #'
 #' The packages shiny and bslib are needed; they are suggested, not required.
 #'
-#' @param data Optional data frame to start with. Without it the first tab offers the data frames
+#' @param data Optional data frame to start with. Without it the Data tab offers the data frames
 #'   of the R session, a file or an example.
 #' @param name Name recorded for `data`.
-#' @param start The tab to open: `"data"` (default) or `"atlas"`.
+#' @param start Open the analysis at Analysis goal (`"data"`, the default) or open the atlas (`"atlas"`).
 #' @return `lmm_app()` returns a Shiny app object. `lmm_run()` runs it. `lmm_addin()` and
 #'   `lmm_addin_atlas()` are the RStudio addins (menu Addins).
 #' @examples

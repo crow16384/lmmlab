@@ -85,6 +85,26 @@ lmm_family_list <- function() .families_tbl()
   paste(deparse(f, width.cutoff = 500L), collapse = " ")
 }
 
+.mean_time <- function(roles, design, time) {
+  has_cat <- !is.na(roles$time_cat)
+  has_cont <- !is.na(roles$time_cont)
+  if (is.null(time)) time <- if (design == "marginal" && has_cat) "cat" else if (has_cont) "cont" else "cat"
+  if (!time %in% c("cat", "cont")) .spec_abort("`time` must be \"cat\" or \"cont\".", "time")
+  if (time == "cat" && !has_cat) .spec_abort("time = \"cat\" needs a time_cat role (visit factor).", "time")
+  if (time == "cont" && !has_cont) .spec_abort("time = \"cont\" needs a time_cont role (numeric time).", "time")
+  time
+}
+
+.mean_formula <- function(roles, data_names, time, fixed = NULL, interaction = TRUE, baseline_by_time = FALSE,
+                          random_time = NULL, correlation_time = NULL) {
+  vis <- roles$time_cat
+  if (!is.na(vis) && vis %in% c(roles$time_cont, random_time, correlation_time)) vis <- ".lmm_visit"
+  tvar <- if (time == "cat") vis else roles$time_cont
+  formula <- if (is.null(fixed)) .build_fixed(roles, tvar, interaction, baseline_by_time)
+             else .user_fixed(fixed, roles, data_names, vis)
+  list(formula = formula, visit = vis, source = if (is.null(fixed)) "built" else "user")
+}
+
 # Effective coordinate, also for specs serialized before the overrides were added.
 .random_time_var <- function(spec) {
   if (is.null(spec$time$random_var)) spec$time$cont_var else spec$time$random_var
@@ -280,13 +300,9 @@ lmm_spec <- function(study, family = NULL, design = NULL, resid = NULL, ranef = 
   }
   # ---- time term --------------------------------------------------------------------
   has_cat <- !is.na(roles$time_cat); has_cont <- !is.na(roles$time_cont)
-  if (is.null(time)) {
-    time <- if (design == "marginal" && has_cat) "cat" else if (has_cont) "cont" else "cat"
-    defaults <- c(defaults, paste0("time = ", time))
-  }
-  if (!time %in% c("cat", "cont")) .spec_abort("`time` must be \"cat\" or \"cont\".", "time")
-  if (time == "cat" && !has_cat) .spec_abort("time = \"cat\" needs a time_cat role (visit factor).", "time")
-  if (time == "cont" && !has_cont) .spec_abort("time = \"cont\" needs a time_cont role (numeric time).", "time")
+  default_time <- is.null(time)
+  time <- .mean_time(roles, design, time)
+  if (default_time) defaults <- c(defaults, paste0("time = ", time))
   # ---- structure requirements against the data --------------------------------------
   .check_time_column(random_time, d, "random_time")
   .check_time_column(correlation_time, d, "correlation_time")
@@ -347,13 +363,7 @@ lmm_spec <- function(study, family = NULL, design = NULL, resid = NULL, ranef = 
     .spec_abort("nagq > 1 is available for non-Gaussian models with a single random intercept (ranef = \"RI\").", "estimation")
   }
   # ---- fixed part -------------------------------------------------------------------
-  vis <- if (has_cat && roles$time_cat %in% c(roles$time_cont, random_time, correlation_time)) ".lmm_visit" else roles$time_cat
-  tvar <- if (time == "cat") vis else roles$time_cont
-  if (is.null(fixed)) {
-    fixed_txt <- .build_fixed(roles, tvar, interaction, baseline_by_time); fixed_src <- "built"
-  } else {
-    fixed_txt <- .user_fixed(fixed, roles, names(d), vis); fixed_src <- "user"
-  }
+  mean <- .mean_formula(roles, names(d), time, fixed, interaction, baseline_by_time, random_time, correlation_time)
   unused <- c(if (!is.na(roles$weights)) "weights", if (!is.na(roles$cluster_outer)) "cluster_outer")
   if (length(unused)) notes <- c(notes, paste0("Roles not used by this version: ", paste(unused, collapse = ", "), "."))
   # ---- engines ----------------------------------------------------------------------
@@ -365,8 +375,8 @@ lmm_spec <- function(study, family = NULL, design = NULL, resid = NULL, ranef = 
   core <- list(
     schema = .spec_schema, study_hash = study$data_obj$hash, roles = { r <- roles; attributes(r) <- list(names = .role_slots); r },
     family = family, link = link, design = design, resid = resid, ranef = ranef,
-    time = list(term = time, cat_var = roles$time_cat, cont_var = roles$time_cont, vis_var = vis, levels = lv),
-    fixed = list(formula = fixed_txt, source = fixed_src, interaction = interaction, baseline_by_time = baseline_by_time),
+    time = list(term = time, cat_var = roles$time_cat, cont_var = roles$time_cont, vis_var = mean$visit, levels = lv),
+    fixed = list(formula = mean$formula, source = mean$source, interaction = interaction, baseline_by_time = baseline_by_time),
     estimation = estimation, df_method = df_method, nagq = nagq,
     response_numeric = is.numeric(d[[roles$response]]) || is.logical(d[[roles$response]]))
   if (!is.null(random_time)) core$time$random_var <- random_time

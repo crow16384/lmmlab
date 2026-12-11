@@ -154,6 +154,7 @@ test_that("the server builds the same session as the API, step by step", {
   api <- lmm_session_do(api, "plan"); api <- lmm_session_do(api, "fit"); api <- lmm_session_do(api, "compare")
   api <- lmm_session_do(api, "select"); api <- lmm_session_do(api, "diagnose", influence = "no")
   shiny::testServer(lmmlab:::.app_server(NULL), {
+    .complete_test_goal(session)
     session$setInputs(src = "example", df_example = "fev_data"); session$setInputs(use_data = 1)
     expect_false(have("study"))                                                    # the roles are not applied yet
     steps <- function() lengths(regmatches(as.character(output$stepper$html), gregexpr("lmm-step done", as.character(output$stepper$html))))
@@ -200,6 +201,7 @@ test_that("the server builds the same session as the API, step by step", {
 test_that("the atlas server follows the controls and reports invalid values", {
   skip_if_not_installed("shiny"); skip_if_not_installed("bslib")
   shiny::testServer(lmmlab:::.app_server(NULL), {
+    .complete_test_goal(session)
     session$setInputs(a_id = "AR1", a_p = 4L, a_sd = 2, a_par_AR1_1 = 0.5)
     a <- atlas(); expect_true(a$ok); expect_equal(unname(a$cov[1, 2]), 2)
     session$setInputs(a_par_AR1_1 = 0.8); expect_equal(unname(atlas()$cor[1, 2]), 0.8)
@@ -237,8 +239,11 @@ test_that("the app downloads and restores sessions with or without embedded data
   upload <- function(path) list(datapath = path, name = basename(path))
   bare <- file.path(files, "bare.rds")
   embedded <- file.path(files, "embedded.rds")
+  legacy <- file.path(files, "legacy.rds")
+  lmm_session_save(saved, legacy, include_data = TRUE)
 
   shiny::testServer(lmmlab:::.app_server(saved), {
+    .complete_test_goal(session)
     expect_true(file.copy(output$dl_session, bare))
     expect_null(readRDS(bare)$data)
     session$setInputs(x_session_data = TRUE)
@@ -247,9 +252,11 @@ test_that("the app downloads and restores sessions with or without embedded data
   })
 
   shiny::testServer(lmmlab:::.app_server(), {
+    .complete_test_goal(session)
     session$setInputs(restore_file = upload(embedded), restore_source = "embedded", restore_session = 1L)
     expect_identical(S()$data_name, saved$data_name)
     expect_identical(S()$journal, Filter(function(e) e$action != "export", saved$journal))
+    expect_identical(output$goal_complete, "yes")
     expect_equal(st()$cmp$table$AIC, saved$state$cmp$table$AIC)
     expect_match(as.character(output$diag_out$html), "&lt;lmm_diagnosis&gt;", fixed = TRUE)
     expect_match(as.character(output$fit_gate$html), 'value="10"', fixed = TRUE)
@@ -264,15 +271,82 @@ test_that("the app downloads and restores sessions with or without embedded data
     expect_identical(S(), before)
     session$setInputs(restore_source = "active", restore_session = 4L)
     expect_identical(S()$journal, before$journal)
+
+    session$setInputs(goal_restore_file = upload(legacy), goal_restore = 1L)
+    expect_identical(output$goal_complete, "no")
+    expect_true(have("diag"))
+    session$setInputs(goal_effect = "trend", goal_hypothesis = "Estimate mean growth", goal_target = "population",
+                      goal_time = "planned", apply_goal = 2L)
+    expect_identical(output$goal_complete, "yes")
+    expect_equal(st()$cmp$table$AIC, saved$state$cmp$table$AIC)
   })
 
   wrong <- lmm_session(transform(d, height = height + 1), "Wrong data")
   shiny::testServer(lmmlab:::.app_server(wrong), {
+    .complete_test_goal(session)
     session$setInputs(restore_file = upload(bare), restore_source = "active", restore_session = 1L)
-    expect_identical(S(), wrong)
+    expect_identical(S()$journal, wrong$journal)
+    expect_identical(S()$data_hash, wrong$data_hash)
     session$setInputs(src = "file", df_file = upload(original), restore_source = "source", restore_session = 2L)
     expect_identical(S()$data_name, saved$data_name)
     expect_identical(S()$data_hash, saved$data_hash)
     expect_true(have("diag"))
+  })
+})
+test_that("the GUI requires an analysis goal and restores it with a decision report", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  skip_if_not_installed("nlme")
+  shiny::testServer(lmmlab:::.app_server(), {
+    session$setInputs(src = "example", df_example = "component_times", use_data = 1L,
+                      goal_effect = "visit", apply_goal = 1L)
+    expect_null(S())
+    expect_identical(output$goal_complete, "no")
+    session$setInputs(goal_hypothesis = "Treatment at <week 8>", goal_target = "population",
+                      goal_time = "planned", apply_goal = 2L)
+    expect_identical(output$goal_complete, "yes")
+    expect_match(output$goal_route$html, "target visit", fixed = TRUE)
+    session$setInputs(use_data = 2L)
+    expect_identical(S()$app_context$goal$hypothesis, "Treatment at <week 8>")
+  })
+
+  d <- as.data.frame(datasets::Loblolly)
+  s <- lmm_session_do(lmm_session(d), "roles", response = "height", subject = "Seed", time_cont = "age")
+  s <- lmm_session_do(s, "model", family = "gaussian")
+  s <- lmm_session_do(s, "structures", space = "ranef", ranef = c("RI", "RI_SLOPE_DIAG"))
+  s <- lmm_session_do(s, "plan", engines = "nlme")
+  s <- lmm_session_do(s, "fit")
+  s <- lmm_session_do(s, "compare", corridor = 1e4)
+  ranked <- s$state$cmp$table
+  manual_job <- ranked$job[ranked$rank %in% 2L]
+  expect_length(manual_job, 1L)
+  s <- lmm_session_do(s, "select", id = manual_job)
+  s <- lmm_session_do(s, "diagnose", influence = "no")
+  file <- tempfile(fileext = ".rds")
+  shiny::testServer(lmmlab:::.app_server(s), {
+    .complete_test_goal(session, "Treatment at <week 8>")
+    expect_match(output$decision_out$html, paste0("Chosen ", manual_job, " (manual choice)"), fixed = TRUE)
+    expect_match(output$decision_out$html, "Alternatives within the corridor", fixed = TRUE)
+    do.call(session$setInputs, stats::setNames(list("Prefer the <simpler> structure"), rationale_id(decision())))
+    session$setInputs(save_rationale = 1L)
+    html <- paste(readLines(output$dl_decision, warn = FALSE), collapse = "\n")
+    expect_match(html, "Prefer the &lt;simpler&gt; structure", fixed = TRUE)
+    lmm_session_save(S(), file, include_data = TRUE)
+    restored <- lmm_session_load(file)
+    expect_identical(restored$app_context, S()$app_context)
+    expect_match(as.character(lmmlab:::.app_decision_report(restored, lmmlab:::.app_decision(restored))),
+                 "Treatment at &lt;week 8&gt;", fixed = TRUE)
+    do("select")
+    do("diagnose", influence = "no")
+    session$flushReact()
+    expect_null(S()$app_context$rationale)
+    expect_match(output$decision_out$html, "automatic recommendation", fixed = TRUE)
+    expect_false(grepl("Prefer the", output$decision_out$html, fixed = TRUE))
+  })
+  shiny::testServer(lmmlab:::.app_server(), {
+    session$setInputs(goal_restore_file = list(datapath = file), goal_restore = 1L)
+    expect_identical(output$goal_complete, "yes")
+    expect_match(output$goal_form$html, "Treatment at &lt;week 8&gt;", fixed = TRUE)
+    expect_match(output$decision_out$html, "Prefer the &lt;simpler&gt; structure", fixed = TRUE)
   })
 })

@@ -16,12 +16,12 @@ lmm_addin()
 lmm_addin_atlas()
 }
 \arguments{
-\item{data}{Optional data frame to start with. Without it the first tab offers the data frames
+\item{data}{Optional data frame to start with. Without it the Data tab offers the data frames
 of the R session, a file or an example.}
 
 \item{name}{Name recorded for \code{data}.}
 
-\item{start}{The tab to open: \code{"data"} (default) or \code{"atlas"}.}
+\item{start}{Open the analysis at Analysis goal (\code{"data"}, the default) or open the atlas (\code{"atlas"}).}
 
 \item{...}{Passed to \code{\link[=lmm_app]{lmm_app()}}.}
 
@@ -37,7 +37,9 @@ A Shiny application for the whole analysis: data, roles, model, covariance struc
 fit, comparison and selection, diagnostics, and the script of the analysis. It calls the same
 functions as the scripting API through \code{\link[=lmm_session_do]{lmm_session_do()}}, so the analysis built in the app is a
 session journal: the last tab shows it as an R script and offers it for download, with
-optional data. Restore a saved journal from the Data tab. Journals without data need
+optional data. The analysis starts with the required Analysis goal. After diagnostics, the
+Script and export tab offers an HTML decision report. Restore a saved journal with data from
+Analysis goal or restore it from Data. Journals without data need
 the original data source. Restoration replays the analysis through the saved step. Every
 covariance structure has an explanation (formula, number of parameters, when to use it, what to
 watch for), and the atlas tab draws the matrix a structure implies for parameters you choose.

@@ -24,7 +24,7 @@ scheduled visits (`AVISIT`), a baseline value and a continuous response
 `FEV1` with missing visits.
 
 \
-`data`` ``<-`` ``mmrm``::`[`fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)\
+`data`` ``<-`` ``mmrm``::`[`fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html)\
 `study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``data``, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
 `study`\
 `#> <lmm_study> fev_data: 800 rows x 10 columns`\
@@ -332,7 +332,7 @@ results of the later steps.
 `#> 11 11     export`\
 [`head`](https://rdrr.io/r/utils/head.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``session``)``, ``22``)`\
 `#>  [1] "# lmmlab analysis script. Data: fev_data (hash 399b62e8)."                                   `\
-`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.7, nlme 3.1.172, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
+`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.8, nlme 3.1.173, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
 `` #>  [3] "# `data` must be that data frame."                                                            ``\
 `#>  [4] "library(lmmlab)"                                                                             `\
 `#>  [5] ""                                                                                            `\

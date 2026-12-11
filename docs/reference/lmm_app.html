@@ -3,14 +3,18 @@
 fit, comparison and selection, diagnostics, and the script of the analysis. It calls the same
 functions as the scripting API through lmm_session_do(), so the analysis built in the app is a
 session journal: the last tab shows it as an R script and offers it for download, with
-optional data. Restore a saved journal from the Data tab. Journals without data need
+optional data. The analysis starts with the required Analysis goal. After diagnostics, the
+Script and export tab offers an HTML decision report. Restore a saved journal with data from
+Analysis goal or restore it from Data. Journals without data need
 the original data source. Restoration replays the analysis through the saved step. Every
 covariance structure has an explanation (formula, number of parameters, when to use it, what to
 watch for), and the atlas tab draws the matrix a structure implies for parameters you choose."><meta property="og:description" content="A Shiny application for the whole analysis: data, roles, model, covariance structures, plan and
 fit, comparison and selection, diagnostics, and the script of the analysis. It calls the same
 functions as the scripting API through lmm_session_do(), so the analysis built in the app is a
 session journal: the last tab shows it as an R script and offers it for download, with
-optional data. Restore a saved journal from the Data tab. Journals without data need
+optional data. The analysis starts with the required Analysis goal. After diagnostics, the
+Script and export tab offers an HTML decision report. Restore a saved journal with data from
+Analysis goal or restore it from Data. Journals without data need
 the original data source. Restoration replays the analysis through the saved step. Every
 covariance structure has an explanation (formula, number of parameters, when to use it, what to
 watch for), and the atlas tab draws the matrix a structure implies for parameters you choose."><meta property="og:image" content="/logo.png"><meta name="theme-color" content="#070b14"><style>.lmm-lang { margin: .5rem 0 1.2rem; font-size: .9rem; } .lmm-lang a, .lmm-lang strong { margin-right: .55rem; }</style><script>
@@ -43,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Start here</h6></li>
     <li><a class="dropdown-item" href="../articles/lmmlab.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
+    <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -87,7 +92,9 @@ document.addEventListener('DOMContentLoaded', function () {
 fit, comparison and selection, diagnostics, and the script of the analysis. It calls the same
 functions as the scripting API through <code><a href="lmm_session.html">lmm_session_do()</a></code>, so the analysis built in the app is a
 session journal: the last tab shows it as an R script and offers it for download, with
-optional data. Restore a saved journal from the Data tab. Journals without data need
+optional data. The analysis starts with the required Analysis goal. After diagnostics, the
+Script and export tab offers an HTML decision report. Restore a saved journal with data from
+Analysis goal or restore it from Data. Journals without data need
 the original data source. Restoration replays the analysis through the saved step. Every
 covariance structure has an explanation (formula, number of parameters, when to use it, what to
 watch for), and the atlas tab draws the matrix a structure implies for parameters you choose.</p>
@@ -109,7 +116,7 @@ watch for), and the atlas tab draws the matrix a structure implies for parameter
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>Optional data frame to start with. Without it the first tab offers the data frames
+<dd><p>Optional data frame to start with. Without it the Data tab offers the data frames
 of the R session, a file or an example.</p></dd>
 
 
@@ -118,7 +125,7 @@ of the R session, a file or an example.</p></dd>
 
 
 <dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a></dt>
-<dd><p>The tab to open: <code>"data"</code> (default) or <code>"atlas"</code>.</p></dd>
+<dd><p>Open the analysis at Analysis goal (<code>"data"</code>, the default) or open the atlas (<code>"atlas"</code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
