@@ -68,6 +68,11 @@
   uses_time <- vapply(term_vars, function(x) time %in% x, logical(1))
   bare_time <- vapply(expressions, function(x) is.symbol(x) && identical(as.character(x), time), logical(1))
   uses_group <- vapply(term_vars, function(x) group %in% x, logical(1))
+  visit_terms <- vapply(term_vars, function(x) visit %in% x, logical(1))
+  group_visit_interaction <- any(uses_group & visit_terms & vapply(expressions, function(x) {
+    is.call(x) && identical(as.character(x[[1L]]), ":") &&
+      group %in% all.vars(x) && visit %in% all.vars(x)
+  }, logical(1)))
   interaction <- any(colSums(terms[uses_time, , drop = FALSE] > 0) > 0 &
                      colSums(terms[uses_group, , drop = FALSE] > 0) > 0)
   reasons <- c(visits = if (has_visit) "" else "The fixed-effects formula needs a categorical visit term.",
@@ -75,6 +80,7 @@
                slopes = if (!has_time && has_visit) "Visit is categorical, so the model has no numeric time slope."
                         else if (!has_time) "The fixed-effects formula needs a numeric time term."
                         else if (any(uses_time & !bare_time)) "Time is transformed or nonlinear in the fixed-effects formula."
+                        else if (has_visit && group_visit_interaction) "A treatment-by-visit interaction can absorb the numeric treatment slope when visit and numeric time describe the same schedule."
                         else if (!interaction) "The model has a common slope because it has no treatment-by-time interaction."
                         else "")
 

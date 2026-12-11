@@ -298,7 +298,61 @@
                 background:#e9ecef; color:#495057; }
     .lmm-step.done { background:#17605C; color:white; }
     .lmm-code { font-size: 0.8rem; max-height: 420px; overflow:auto; }
-    .navbar-brand img { margin-right: 8px; }"))
+    .navbar-brand img { margin-right: 8px; }
+    .navbar .navbar-nav > li > a {
+      margin: .22rem .16rem;
+      padding: .55rem .82rem;
+      border-radius: .55rem;
+      border: 1px solid #a7c7c1;
+      background: #fbfdfc;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .navbar .navbar-nav > li.active > a {
+      color: #124f4a;
+      background: #e4efed;
+      border: 1px solid #17605c !important;
+      border-bottom: 1px solid #17605c !important;
+      box-shadow: none !important;
+      font-weight: 650;
+    }
+    .navbar .navbar-nav > li.dropdown > a {
+      border-color: #9c8b58;
+      background: #fffdf6;
+      color: #65572f;
+      font-weight: 600;
+    }
+    .navbar .navbar-nav > li > a[data-value='treatment_contrasts'] {
+      border-color: #c58a56;
+      background: #fffaf5;
+    }
+    .navbar .navbar-nav > li.active > a[data-value='treatment_contrasts'] {
+      border-color: #a75e24 !important;
+      border-bottom-color: #a75e24 !important;
+      background: #f9eadb;
+      color: #763d13;
+    }
+    .navbar .navbar-nav > li > a[data-value='export'] {
+      border-color: #8ca77c;
+      background: #f9fcf6;
+    }
+    .navbar .navbar-nav > li.active > a[data-value='export'] {
+      border-color: #577946 !important;
+      border-bottom-color: #577946 !important;
+      background: #eaf1e4;
+      color: #3e5b30;
+    }
+    .navbar .navbar-nav > li > a:hover,
+    .navbar .navbar-nav > li.dropdown > a:hover {
+      background: #f0f5f3;
+    }
+    .navbar .navbar-nav > li > a:focus-visible {
+      outline: 2px solid #17605c;
+      outline-offset: 2px;
+    }
+    .treatment-contrast-layout { --_sidebar-width: min(52vw, 720px) !important; }
+    @media (max-width: 767.98px) {
+      .treatment-contrast-layout { --_sidebar-width: min(90vw, 420px) !important; }
+    }"))
   gate <- function(id) shiny::uiOutput(id)
   bslib::page_navbar(
     title = tg$span(tg$img(src = "lmmlab-www/icon-small.png", height = 30), "lmmlab"),
@@ -336,10 +390,13 @@
     bslib::nav_panel("5 Plan and fit", value = "fit", gate("fit_gate")),
     bslib::nav_panel("6 Compare and select", value = "compare", gate("compare_gate")),
     bslib::nav_panel("7 Diagnose", value = "diagnose", gate("diagnose_gate")),
-    bslib::nav_panel("Atlas of structures", value = "atlas", .atlas_ui()),
-    bslib::nav_panel("Atlas of diagnostics", value = "datlas", .datlas_ui()),
-    bslib::nav_panel("Script and export", value = "export", gate("export_gate")),
     bslib::nav_spacer(),
+    bslib::nav_panel("Treatment contrasts", value = "treatment_contrasts",
+      gate("treatment_contrasts_gate")),
+    bslib::nav_menu("Atlases",
+      bslib::nav_panel("Structures", value = "atlas", .atlas_ui()),
+      bslib::nav_panel("Diagnostics", value = "datlas", .datlas_ui())),
+    bslib::nav_panel("Script and export", value = "export", gate("export_gate")),
     bslib::nav_item(tg$span(class = "navbar-text small", "same journal as lmm_wizard()")))
 }
 
@@ -456,7 +513,7 @@
     output$goal_form <- shiny::renderUI(.app_goal_ui(goal()))
     output$goal_route <- shiny::renderUI({ shiny::req(goal()); .app_goal_route(goal()) })
     shiny::observeEvent(input$nav, {
-      if (is.null(goal()) && !input$nav %in% c("goal", "atlas", "datlas")) {
+      if (is.null(goal()) && !input$nav %in% c("goal", "atlas", "datlas", "treatment_contrasts")) {
         bslib::nav_select("nav", "goal", session = session)
       }
     })
@@ -1050,16 +1107,26 @@
                               c("Automatic" = "auto", "Yes" = "yes", "No" = "no"), selected = prev$influence %||% "auto"),
           if (!identical(f$family, "gaussian")) shiny::numericInput("d_nsim", "Simulated data sets for the residual checks", prev$nsim %||% 250, min = 50),
           shiny::actionButton("apply_diag", "Diagnose", class = "btn-primary")),
-        shiny::tagList(shiny::uiOutput("diag_out"),
-          bslib::card(bslib::card_header("Treatment contrasts"),
-            shiny::uiOutput("tc_controls"), shiny::uiOutput("tc_result"))))
+        shiny::uiOutput("diag_out"))
     })
-    contrast_fit <- shiny::reactiveVal(NULL)
-    shiny::observe({
+    output$treatment_contrasts_gate <- shiny::renderUI({
       fits <- st()$sel$fit
-      group <- input$d_group
-      if (!length(group) || !group %in% names(fits)) group <- names(fits)[1L]
-      contrast_fit(if (length(fits)) fits[[group]] else NULL)
+      if (!length(fits)) return(.alert("Choose an eligible model first.", "secondary"))
+      labels <- names(fits)
+      htmltools::tagAppendAttributes(bslib::layout_sidebar(
+        sidebar = bslib::sidebar(width = "52vw",
+          shiny::selectInput("tc_model", "Fitted model", labels,
+            selected = if (!is.null(input$tc_model) && input$tc_model %in% labels) input$tc_model else labels[1L]),
+          shiny::uiOutput("tc_controls")),
+        bslib::card(bslib::card_header("Treatment contrasts"),
+          shiny::uiOutput("tc_result"))), class = "treatment-contrast-layout")
+    })
+    contrast_fit <- shiny::reactive({
+      fits <- st()$sel$fit
+      model <- input$tc_model
+      if (!length(fits)) return(NULL)
+      if (is.null(model) || !model %in% names(fits)) model <- names(fits)[1L]
+      fits[[model]]
     })
     tc_result <- .app_treatment_contrasts(input, output, contrast_fit, function() st()$study)
     shiny::observeEvent(input$apply_diag, {
