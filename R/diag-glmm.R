@@ -36,12 +36,18 @@
     glmmTMB = stats::simulate(fit$native, nsim = nsim),
     .abort("Simulation-based diagnostics need a lme4 or glmmTMB fit.", "lmmlab_not_available")))
   rn <- row.names(raw)
+  # glmmTMB can return positional labels even when the fitted rows have other IDs.
+  if (identical(fit$engine, "glmmTMB") && identical(rn, as.character(seq_len(nrow(raw))))) {
+    rn <- rownames(stats::model.frame(fit$native))
+  }
+  rows <- as.character(fit$frame$.row)
+  ix <- match(rows, rn)
+  if (length(rn) != nrow(raw) || length(rows) != nrow(raw) || anyNA(ix) || anyDuplicated(ix)) {
+    stop("simulated rows do not match the rows of the fit")
+  }
   # glmmTMB returns (successes, failures) pairs for binomial responses: use the proportion of successes
   one <- function(v) if (is.matrix(v)) v[, 1L] / rowSums(v) else as.numeric(v)
   s <- vapply(raw, one, numeric(nrow(raw)))
-  rownames(s) <- rn
-  ix <- match(as.character(fit$frame$.row), rownames(s))
-  if (anyNA(ix) || nrow(s) != nrow(fit$frame)) stop("simulated rows do not match the rows of the fit")
   s <- s[ix, , drop = FALSE]
   storage.mode(s) <- "double"
   dimnames(s) <- NULL

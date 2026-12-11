@@ -66,3 +66,28 @@ test_that("epil count models match direct fits and simulation diagnostics", {
   }
   expect_true(all(aic["poisson", ] - aic["nbinom2", ] > 50))
 })
+
+test_that("glmmTMB simulations retain fitted observation IDs after omitted rows", {
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("glmmTMB")
+
+  epil <- MASS::epil
+  epil$visit <- as.numeric(epil$period)
+  epil$lbase[c(2L, 15L)] <- NA_real_
+  study <- lmm_roles(epil, response = "y", subject = "subject", time_cont = "visit")
+  spec <- lmm_spec(study, family = "nbinom2", fixed = ~ trt + lbase + lage + visit)
+  fit <- lmm_fit(spec, study, "glmmTMB")
+  ids <- rownames(epil)[!is.na(epil$lbase)]
+  expect_identical(fit$frame$.row, ids)
+
+  diagnostic <- lmm_diagnose(fit, study, influence = "no", nsim = 50L)
+  direct <- stats::simulate(fit$native, nsim = 50L, seed = diagnostic$sim$seed)
+  expect_identical(diagnostic$residuals$.row, ids)
+  expect_equal(diagnostic$residuals$pred_pop, unname(rowMeans(direct)))
+
+  reversed <- fit
+  reversed$frame <- fit$frame[rev(seq_len(fit$nobs)), ]
+  expect_equal(.simulate_matrix(reversed, 50L), unname(as.matrix(direct)[rev(seq_len(fit$nobs)), ]))
+  reversed$frame$.row[1L] <- "missing-row"
+  expect_error(.simulate_matrix(reversed, 50L), "simulated rows do not match", fixed = TRUE)
+})
