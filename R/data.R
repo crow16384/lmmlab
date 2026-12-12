@@ -19,9 +19,7 @@ lmm_data <- function(data, name = NULL) {
   if (!is.data.frame(data)) {
     .abort("`data` must be a data frame.", "lmmlab_bad_data")
   }
-  if (anyDuplicated(names(data))) {
-    .abort("`data` has duplicated column names.", "lmmlab_bad_data")
-  }
+  .check_column_names(data)
   data <- as.data.frame(data, stringsAsFactors = FALSE)
   info <- .column_info(data)
   structure(
@@ -29,6 +27,16 @@ lmm_data <- function(data, name = NULL) {
          columns = info, hash = .hash_object(data),
          issues = .check_data_level(data, info)),
     class = "lmm_data")
+}
+
+.check_column_names <- function(data) {
+  nm <- names(data)
+  if (length(nm) != ncol(data) || anyNA(nm) || any(!nzchar(nm))) {
+    .abort("`data` has missing or empty column names.", "lmmlab_bad_data")
+  }
+  if (anyDuplicated(nm)) {
+    .abort("`data` has duplicated column names.", "lmmlab_bad_data")
+  }
 }
 
 .supported_type <- function(x) {

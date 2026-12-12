@@ -125,6 +125,21 @@ test_that("data sources: files and examples", {
   lb <- lmmlab:::.example_data("Loblolly"); expect_equal(lb$name, "Loblolly"); expect_type(lb$data$Seed, "character"); expect_equal(nrow(lb$data), 84L)
 })
 
+test_that("delimited uploads preserve headers and reject ambiguous columns", {
+  f <- tempfile()
+  on.exit(unlink(f))
+  for (ext in c("csv", "tsv", "txt")) {
+    sep <- if (ext == "csv") "," else "\t"
+    writeLines(c(paste("visit day", "visit.day", sep = sep), paste(1, 2, sep = sep)), f)
+    name <- paste0("data.", ext)
+    expect_identical(names(lmmlab:::.read_upload(f, name)), c("visit day", "visit.day"))
+    writeLines(c(paste("visit", "visit", sep = sep), paste(1, 2, sep = sep)), f)
+    expect_error(lmmlab:::.read_upload(f, name), class = "lmmlab_bad_data")
+    writeLines(c(paste("visit", "", sep = sep), paste(1, 2, sep = sep)), f)
+    expect_error(lmmlab:::.read_upload(f, name), "missing or empty", class = "lmmlab_bad_data")
+  }
+})
+
 test_that("entry points and the addin file", {
   skip_if_not_installed("shiny"); skip_if_not_installed("bslib")
   app <- lmm_app(); expect_s3_class(app, "shiny.appobj")

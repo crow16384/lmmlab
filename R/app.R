@@ -307,7 +307,7 @@
       background: #fbfdfc;
       transition: background-color .15s ease, color .15s ease;
     }
-    .navbar .navbar-nav > li.active > a {
+    .navbar .navbar-nav > li > a[aria-selected='true'] {
       color: #124f4a;
       background: #e4efed;
       border: 1px solid #17605c !important;
@@ -325,7 +325,7 @@
       border-color: #c58a56;
       background: #fffaf5;
     }
-    .navbar .navbar-nav > li.active > a[data-value='treatment_contrasts'] {
+    .navbar .navbar-nav > li > a[aria-selected='true'][data-value='treatment_contrasts'] {
       border-color: #a75e24 !important;
       border-bottom-color: #a75e24 !important;
       background: #f9eadb;
@@ -335,7 +335,7 @@
       border-color: #8ca77c;
       background: #f9fcf6;
     }
-    .navbar .navbar-nav > li.active > a[data-value='export'] {
+    .navbar .navbar-nav > li > a[aria-selected='true'][data-value='export'] {
       border-color: #577946 !important;
       border-bottom-color: #577946 !important;
       background: #eaf1e4;
@@ -449,12 +449,13 @@
 .read_upload <- function(path, name) {
   ext <- tolower(tools::file_ext(name))
   d <- switch(ext,
-    csv = utils::read.csv(path, stringsAsFactors = FALSE),
-    tsv = , txt = utils::read.delim(path, stringsAsFactors = FALSE),
+    csv = utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE),
+    tsv = , txt = utils::read.delim(path, stringsAsFactors = FALSE, check.names = FALSE),
     rds = readRDS(path),
     xpt = if (requireNamespace("haven", quietly = TRUE)) haven::read_xpt(path) else foreign::read.xport(path),
     .abort(paste0("Files of type '.", ext, "' are not supported; use csv, tsv, txt, rds or xpt."), "lmmlab_bad_data"))
   if (!is.data.frame(d)) .abort("The file does not contain a data frame.", "lmmlab_bad_data")
+  .check_column_names(d)
   as.data.frame(d)
 }
 
@@ -514,6 +515,7 @@
     output$goal_route <- shiny::renderUI({ shiny::req(goal()); .app_goal_route(goal()) })
     shiny::observeEvent(input$nav, {
       if (is.null(goal()) && !input$nav %in% c("goal", "atlas", "datlas", "treatment_contrasts")) {
+        shiny::showNotification("Save an analysis goal before starting this step.", type = "message")
         bslib::nav_select("nav", "goal", session = session)
       }
     })
@@ -1116,7 +1118,10 @@
       htmltools::tagAppendAttributes(bslib::layout_sidebar(
         sidebar = bslib::sidebar(width = "52vw",
           shiny::selectInput("tc_model", "Fitted model", labels,
-            selected = if (!is.null(input$tc_model) && input$tc_model %in% labels) input$tc_model else labels[1L]),
+            selected = {
+              current <- shiny::isolate(input$tc_model)
+              if (!is.null(current) && current %in% labels) current else labels[1L]
+            }),
           shiny::uiOutput("tc_controls")),
         bslib::card(bslib::card_header("Treatment contrasts"),
           shiny::uiOutput("tc_result"))), class = "treatment-contrast-layout")

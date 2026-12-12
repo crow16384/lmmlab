@@ -16,3 +16,4 @@
 ^update-version\.sh$
 ^Icon[\r\n]*$
 ^design$
+^scripts/browser$

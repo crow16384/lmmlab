@@ -74,7 +74,7 @@ test_that("binary mixed model contrasts agree with direct emmeans on the logit s
   }
 })
 
-test_that("Diagnose contrast controls use the selected fit and clear stale results", {
+test_that("Treatment contrast controls use the selected fit and clear stale results", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
   skip_if_not_installed("mmrm")
@@ -89,10 +89,10 @@ test_that("Diagnose contrast controls use the selected fit and clear stale resul
   num <- lmm_fit(lmm_spec(study, ranef = "RI", time = "cont", interaction = FALSE), study, "nlme")
   app$state$sel <- list(fit = list(categorical = cat, numeric = num))
   shiny::testServer(lmmlab:::.app_server(app), {
-    expect_match(output$diagnose_gate$html, "Treatment contrasts")
+    expect_match(output$treatment_contrasts_gate$html, "Treatment contrasts")
     expect_match(output$tc_controls$html, "TRT")
     expect_match(output$tc_controls$html, "PBO")
-    session$setInputs(d_group = "categorical", tc_mode = "visits", tc_treatment = "TRT",
+    session$setInputs(tc_model = "categorical", tc_mode = "visits", tc_treatment = "TRT",
                       tc_reference = "PBO", tc_visits = c("VIS3", "VIS4"), tc_level = 95)
     expect_match(output$tc_points$html, "VIS3")
     expect_null(tc_result())
@@ -105,7 +105,7 @@ test_that("Diagnose contrast controls use the selected fit and clear stale resul
     expect_null(tc_result())
     session$setInputs(tc_run = 2)
     expect_true(is.finite(tc_result()$contrast$estimate))
-    session$setInputs(d_group = "numeric")
+    session$setInputs(tc_model = "numeric")
     expect_null(tc_result())
     session$setInputs(tc_mode = "times", tc_times = "2.5, 0")
     expect_match(output$tc_points$html, "model estimate")

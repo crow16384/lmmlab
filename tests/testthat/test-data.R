@@ -12,6 +12,10 @@ test_that("bad input is rejected with classed errors", {
   expect_error(lmm_data(1:3), class = "lmmlab_bad_data")
   dd <- data.frame(a = 1, b = 2); names(dd) <- c("a", "a")
   expect_error(lmm_data(dd), class = "lmmlab_bad_data")
+  for (missing_name in c("", NA_character_)) {
+    names(dd) <- c("a", missing_name)
+    expect_error(lmm_data(dd), "missing or empty", class = "lmmlab_bad_data")
+  }
 })
 
 test_that("data-level checks fire on planted defects", {

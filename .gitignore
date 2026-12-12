@@ -7,3 +7,5 @@
 *.Rproj
 Icon*
 design/
+
+/scripts/browser/node_modules/
