@@ -751,9 +751,13 @@
       spaces <- if (gauss) shiny::checkboxGroupInput("s_space", "Model spaces to search", c("Marginal (residual structures across visits)" = "marginal", "Random effects" = "ranef", "Random effects with a residual structure" = "mixed"), selected = sp0)
                 else .alert("Non-Gaussian models use random effects only.", "secondary")
       cols <- .time_component_columns(st()$study$data_obj$data)
-      time_input <- function(id, arg, label, default) {
-        shiny::selectInput(id, label, c(stats::setNames("", default), cols[[arg]]),
-                           selected = prev$component[[arg]] %||% "")
+      time_input <- function(id, arg, label, default, explanation) {
+        shiny::tagList(
+          shiny::selectInput(id, label, c(stats::setNames("", default), cols[[arg]]),
+                             selected = prev$component[[arg]] %||% ""),
+          shiny::tags$details(class = "small mt-1 mb-2",
+            shiny::tags$summary(paste("About", label)),
+            shiny::tags$p(explanation)))
       }
       bslib::layout_columns(col_widths = c(5, 7),
         bslib::card(bslib::card_header("Which structures should be tried?"), spaces,
@@ -766,10 +770,13 @@
               lapply(seq_len(nrow(cl)), function(i) .struct_row("cov", cl$id[i], cl$name[i], .cov_note(cl$id[i]), has("cov", cl$id[i]))))),
           bslib::accordion(open = FALSE,
             bslib::accordion_panel("Time and variance by model component", value = "s_time_components",
-              time_input("s_random_time", "random_time", "Random slope time", "Use continuous time role"),
+              time_input("s_random_time", "random_time", "Random slope time", "Use continuous time role",
+                         "The numeric time used for participant-specific random slopes. Choose the scale on which individual trends should vary; leaving it blank uses the continuous time role."),
               if (gauss) shiny::tagList(
-                time_input("s_correlation_time", "correlation_time", "Spatial correlation time", "Use continuous time role"),
-                time_input("s_variance_by", "variance_by", "Residual variance by (nlme or glmmTMB with VC)", "Use residual structure default")),
+                time_input("s_correlation_time", "correlation_time", "Spatial correlation time", "Use continuous time role",
+                           "The numeric coordinate used to measure distances for spatial residual correlations. Use actual time when visit gaps differ; AR1 uses visit order instead. Leaving it blank uses the continuous time role."),
+                time_input("s_variance_by", "variance_by", "Residual variance by (nlme or glmmTMB with VC)", "Use residual structure default",
+                           "Allows the residual standard deviation to differ between levels of this grouping variable; it does not change the mean. Supported for nlme and for glmmTMB with VC. Leaving it blank uses the residual structure's default.")),
               shiny::tags$p(class = "small text-muted",
                 "Spatial correlation time applies to spatial candidates. AR1 uses the visit index. The candidate list shows which engines can fit each model."))),
           shiny::uiOutput("mixed_combinations"),

@@ -22,9 +22,10 @@ Pass another local URL with `npm test -- http://127.0.0.1:PORT`. Browser tooling
 is not needed to install or use the R package.
 
 Both desktop (1440 px) and phone (390 px) sessions exercise gated navigation,
-required goal fields, duplicate-header recovery, and assigning a response with
-a space in its name. The desktop session then uploads a balanced trial with a
-syntactically named response: `nlme::gls` can fail to parse a response name
+required goal fields, duplicate-header recovery, assigning a response with
+a space in its name. The phone session opens and checks explanations for all
+three model-component settings. The desktop session uploads a balanced trial with a syntactically named
+response: `nlme::gls` can fail to parse a response name
 containing a space even when the import and role assignment succeed.
 
 Using the app controls, the test fits VC and CS models with `nlme`, compares

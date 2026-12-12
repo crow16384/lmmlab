@@ -97,21 +97,33 @@ async function check(browser, width) {
     });
     await upload('id,day,day\n1,0,1\n');
     await page.getByText('`data` has duplicated column names.').waitFor();
-    await upload('id,day,score raw\n1,0,2\n1,1,3\n2,0,4\n2,1,6\n');
+    await upload('id,day,score raw\n1,0,2.1\n1,1,3.2\n2,0,4.1\n2,1,6.7\n');
     await page.locator('#data_preview th').getByText('score raw', { exact: true }).waitFor();
     await page.locator('#use_data').click();
     await page.waitForFunction(() => {
       const tab = document.querySelector("#nav a[data-value='roles'][aria-selected='true']");
       return tab && getComputedStyle(tab).borderTopColor === 'rgb(23, 96, 92)';
     });
-    await choose('r_response', 'score raw [integer]');
+    await choose('r_response', 'score raw [numeric]');
     await page.locator('#apply_roles').click();
     await page.getByText('Roles applied.', { exact: true }).waitFor();
     await page.locator('#roles_issues pre').filter({ hasText: 'score raw' }).waitFor();
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    if (width === 1440) await checkAnalysis(page);
+    if (width === 390) {
+      await page.locator("#nav a[data-value='model']").click();
+      await page.locator('#apply_model').click();
+      await page.locator('#model_out table').waitFor();
+      await page.locator("#nav a[data-value='structures']").click();
+      const structurePanel = page.locator('#tab-' + (await page.locator("#nav a[data-value='structures']").getAttribute('href')).slice(5));
+      await structurePanel.locator('.accordion-item[data-value="s_time_components"] button').click();
+      for (const label of ['Random slope time', 'Spatial correlation time', 'Residual variance by (nlme or glmmTMB with VC)']) {
+        await page.getByText(`About ${label}`, { exact: true }).waitFor();
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    } else {
+      await checkAnalysis(page);
+    }
     assert.deepEqual(errors, []);
-    console.log(`PASS: goal, upload validation, roles at ${width}px`);
+    console.log(`PASS: goal, upload validation, roles, structure help at ${width}px`);
   } catch (error) {
     if (process.env.PLAYWRIGHT_ARTIFACTS) {
       await mkdir(process.env.PLAYWRIGHT_ARTIFACTS, { recursive: true });
