@@ -9,12 +9,12 @@ the engines that can fit it, and checks the choice.
 
 ## The data and the roles
 
-[`mmrm::fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html) has 200
-subjects, four visits, a treatment arm, the baseline value and the
-response `FEV1`, with a third of the visits missing.
+[`mmrm::fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)
+has 200 subjects, four visits, a treatment arm, the baseline value and
+the response `FEV1`, with a third of the visits missing.
 
 \
-`study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``mmrm``::`[`fev_data`](https://rdrr.io/pkg/mmrm/man/fev_data.html)`, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
+`study`` ``<-`` `[`lmm_roles`](../reference/lmm_roles.md)`(`[`lmm_propose_roles`](../reference/lmm_propose_roles.md)`(`[`lmm_data`](../reference/lmm_data.md)`(``mmrm``::`[`fev_data`](https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html)`, name ``=`` ``"fev_data"``)``)``, response ``=`` ``"FEV1"``)`\
 `study``$``profile``$``n_subjects`\
 `#> [1] 200`\
 `study``$``profile``$``subject_classes`\

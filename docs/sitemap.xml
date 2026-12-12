@@ -9,6 +9,7 @@
 <url><loc>/articles/lmmlab.html</loc></url>
 <url><loc>/articles/mmrm-trial.html</loc></url>
 <url><loc>/articles/model-selection-ru.html</loc></url>
+<url><loc>/articles/model-selection.html</loc></url>
 <url><loc>/articles/random-slopes.html</loc></url>
 <url><loc>/articles/spatial-structures-ru.html</loc></url>
 <url><loc>/articles/spatial-structures.html</loc></url>
@@ -51,6 +52,7 @@
 <url><loc>/reference/lmm_spec.html</loc></url>
 <url><loc>/reference/lmm_spec_engines.html</loc></url>
 <url><loc>/reference/lmm_time_deviation.html</loc></url>
+<url><loc>/reference/lmm_treatment_contrast.html</loc></url>
 <url><loc>/reference/lmm_vcov.html</loc></url>
 <url><loc>/reference/lmm_visit_contrast.html</loc></url>
 <url><loc>/reference/lmm_wizard.html</loc></url>

@@ -4,6 +4,7 @@
 
 - [Getting started with lmmlab](lmmlab.md):
 - [The application](app.md):
+- [Step-by-step model selection in lmmlab](model-selection.md):
 - [Пошаговый подбор модели в lmmlab](model-selection-ru.md):
 - [Atlas of diagnostics](diagnostics-atlas.md):
 - [Атлас диагностик](diagnostics-atlas-ru.md):

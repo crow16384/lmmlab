@@ -122,8 +122,7 @@ grid. It requires `emmeans`.
 - [`vignette("app")`](articles/app.md): the application, tab by tab, and
   how it relates to the scripting API.
 - [`vignette("model-selection-ru")`](articles/model-selection-ru.md): a
-  detailed Russian step-by-step guide to model selection in the GUI,
-  with proposed interface improvements.
+  detailed Russian step-by-step guide to model selection in the GUI.
 - [`vignette("mmrm-trial")`](articles/mmrm-trial.md): a trial with a
   residual covariance structure, several engines, diagnostics.
 - [`vignette("random-slopes")`](articles/random-slopes.md): random
@@ -236,6 +235,8 @@ matrices.
   Fixed-effect covariance matrix and random-effect predictions of a fit
 - [`lmm_visit_contrast()`](lmm_visit_contrast.md) : Treatment contrast
   at one MMRM visit
+- [`lmm_treatment_contrast()`](lmm_treatment_contrast.md) : Compare two
+  treatment groups in a fitted model
 - [`lmm_residuals()`](lmm_residuals.md) : Residuals of a fit
 
 ## Diagnostics and plots
@@ -269,6 +270,7 @@ matrices.
 
 - [Getting started with lmmlab](lmmlab.md):
 - [The application](app.md):
+- [Step-by-step model selection in lmmlab](model-selection.md):
 - [Пошаговый подбор модели в lmmlab](model-selection-ru.md):
 - [Atlas of diagnostics](diagnostics-atlas.md):
 - [Атлас диагностик](diagnostics-atlas-ru.md):

@@ -53,11 +53,12 @@ the model has them. For glmmTMB with `variance_by`,
 `varcomp$residual_sd` gives the standard deviation of each fitted
 group); `frame` (one row per used observation: `.row`, `subject`,
 `visit`, `time`, `observed`, `fitted`; `time` is the visit index when
-the model has no numeric time); `code` (the code of the fit, see
-[`lmm_code()`](lmm_code.md)); `optimizer` and `seconds`; `native` (the
-fitted object of the engine). `status` is never `ok` merely because no
-error was raised: convergence codes, the Hessian and singularity are
-evaluated.
+the model has no numeric time); `contrast_data` (fitted-row
+fixed-effects predictors when the model includes the treatment group);
+`code` (the code of the fit, see [`lmm_code()`](lmm_code.md));
+`optimizer` and `seconds`; `native` (the fitted object of the engine).
+`status` is never `ok` merely because no error was raised: convergence
+codes, the Hessian and singularity are evaluated.
 
 ## Examples
 

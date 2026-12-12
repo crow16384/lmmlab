@@ -67,7 +67,7 @@ lmm_wizard(
 - out:
 
   Function that receives lines of text to display (default:
-  [`cli::cat_line`](https://rdrr.io/pkg/cli/man/cat_line.html)).
+  [`cli::cat_line`](https://cli.r-lib.org/reference/cat_line.html)).
 
 - advanced_times:
 
@@ -110,24 +110,24 @@ lmm_session_journal(session)
 #> 9   9   diagnose
 #> 10 10      plots
 #> 11 11     export
-#>                                                                                                                      args
-#> 1                                                                                                       name = "Loblolly"
-#> 2                                                                response = "height", subject = "Seed", time_cont = "age"
-#> 3                                                                                                     family = "gaussian"
-#> 4                                                 space = c("marginal", "ranef"), resid = c("VC", "SP_EXP"), ranef = "RI"
-#> 5                                                                                                        engines = "nlme"
+#>                                                                                                                     args
+#> 1                                                                                                      name = "Loblolly"
+#> 2                                                               response = "height", subject = "Seed", time_cont = "age"
+#> 3                                                                                                    family = "gaussian"
+#> 4                                                space = c("marginal", "ranef"), resid = c("VC", "SP_EXP"), ranef = "RI"
+#> 5                                                                                                       engines = "nlme"
 #> 6
-#> 7                                                                                                       criterion = "BIC"
+#> 7                                                                                                      criterion = "BIC"
 #> 8
-#> 9                                                                                                        influence = "no"
+#> 9                                                                                                       influence = "no"
 #> 10
-#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpaHmfJ8/lmmlab157b82111f20e", what = c("script", "tables")
+#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//Rtmpf9iP0g/lmmlab608c18a79fa8", what = c("script", "tables")
 list.files(dir, recursive = TRUE)
-#> [1] "analysis.R"                              
-#> [2] "tables/candidates.csv"                   
-#> [3] "tables/comparison.csv"                   
+#> [1] "analysis.R"
+#> [2] "tables/candidates.csv"
+#> [3] "tables/comparison.csv"
 #> [4] "tables/diagnosis-variance-components.csv"
-#> [5] "tables/fit-table.csv"                    
-#> [6] "tables/selection.csv"                    
+#> [5] "tables/fit-table.csv"
+#> [6] "tables/selection.csv"
 # }
 ```

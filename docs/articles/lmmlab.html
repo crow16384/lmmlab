@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <li><h6 class="dropdown-header" data-toc-skip>Start here</h6></li>
     <li><a class="dropdown-item" href="../articles/lmmlab.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
+    <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
@@ -128,7 +129,7 @@ wizard.</p>
 baseline value and a continuous response <code>FEV1</code> with missing
 visits.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/mmrm/man/fev_data.html" class="external-link">fev_data</a></span></span>
+<code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">fev_data</a></span></span>
 <span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_propose_roles.html">lmm_propose_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_data.html">lmm_data</a></span><span class="op">(</span><span class="va">data</span>, name <span class="op">=</span> <span class="st">"fev_data"</span><span class="op">)</span><span class="op">)</span>, response <span class="op">=</span> <span class="st">"FEV1"</span><span class="op">)</span></span>
 <span><span class="va">study</span></span>
 <span><span class="co">#&gt; &lt;lmm_study&gt; fev_data: 800 rows x 10 columns</span></span>

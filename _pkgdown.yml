@@ -68,6 +68,8 @@ navbar:
           href: articles/lmmlab.html
         - text: The application
           href: articles/app.html
+        - text: Step-by-step model selection
+          href: articles/model-selection.html
         - text: Подбор модели в GUI (RU)
           href: articles/model-selection-ru.html
         - text: Atlas of diagnostics
@@ -88,7 +90,7 @@ navbar:
           href: articles/spatial-structures-ru.html
 articles:
   - title: Start here
-    contents: [lmmlab, app, model-selection-ru, diagnostics-atlas, diagnostics-atlas-ru]
+    contents: [lmmlab, app, model-selection, model-selection-ru, diagnostics-atlas, diagnostics-atlas-ru]
   - title: Worked analyses
     contents: [mmrm-trial, random-slopes, spatial-structures, spatial-structures-ru, component-times]
 news:

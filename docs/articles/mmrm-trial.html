@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <li><h6 class="dropdown-header" data-toc-skip>Start here</h6></li>
     <li><a class="dropdown-item" href="../articles/lmmlab.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
+    <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
@@ -114,11 +115,11 @@ the engines that can fit it, and checks the choice.</p>
 <div class="section level2">
 <h2 id="the-data-and-the-roles">The data and the roles<a class="anchor" aria-label="anchor" href="#the-data-and-the-roles"></a>
 </h2>
-<p><code><a href="https://rdrr.io/pkg/mmrm/man/fev_data.html" class="external-link">mmrm::fev_data</a></code> has 200 subjects, four visits, a
+<p><code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">mmrm::fev_data</a></code> has 200 subjects, four visits, a
 treatment arm, the baseline value and the response <code>FEV1</code>,
 with a third of the visits missing.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_propose_roles.html">lmm_propose_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_data.html">lmm_data</a></span><span class="op">(</span><span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/mmrm/man/fev_data.html" class="external-link">fev_data</a></span>, name <span class="op">=</span> <span class="st">"fev_data"</span><span class="op">)</span><span class="op">)</span>, response <span class="op">=</span> <span class="st">"FEV1"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_roles.html">lmm_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_propose_roles.html">lmm_propose_roles</a></span><span class="op">(</span><span class="fu"><a href="../reference/lmm_data.html">lmm_data</a></span><span class="op">(</span><span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">fev_data</a></span>, name <span class="op">=</span> <span class="st">"fev_data"</span><span class="op">)</span><span class="op">)</span>, response <span class="op">=</span> <span class="st">"FEV1"</span><span class="op">)</span></span>
 <span><span class="va">study</span><span class="op">$</span><span class="va">profile</span><span class="op">$</span><span class="va">n_subjects</span></span>
 <span><span class="co">#&gt; [1] 200</span></span>
 <span><span class="va">study</span><span class="op">$</span><span class="va">profile</span><span class="op">$</span><span class="va">subject_classes</span></span>

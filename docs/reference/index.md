@@ -90,6 +90,8 @@ matrices.
   Fixed-effect covariance matrix and random-effect predictions of a fit
 - [`lmm_visit_contrast()`](lmm_visit_contrast.md) : Treatment contrast
   at one MMRM visit
+- [`lmm_treatment_contrast()`](lmm_treatment_contrast.md) : Compare two
+  treatment groups in a fitted model
 - [`lmm_residuals()`](lmm_residuals.md) : Residuals of a fit
 
 ## Diagnostics and plots

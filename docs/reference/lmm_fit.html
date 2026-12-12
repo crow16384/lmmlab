@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Start here</h6></li>
     <li><a class="dropdown-item" href="../articles/lmmlab.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
+    <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
@@ -124,7 +125,8 @@ the Information criteria section of <code><a href="lmmlab-package.html">?lmmlab<
 the random effects, and <code>sigma</code>, the residual or dispersion scale, where the model has them.
 For glmmTMB with <code>variance_by</code>, <code>varcomp$residual_sd</code> gives the standard deviation of each fitted group);
 <code>frame</code> (one row per used observation: <code>.row</code>, <code>subject</code>, <code>visit</code>, <code>time</code>, <code>observed</code>, <code>fitted</code>;
-<code>time</code> is the visit index when the model has no numeric time); <code>code</code> (the code of the fit, see
+<code>time</code> is the visit index when the model has no numeric time); <code>contrast_data</code> (fitted-row
+fixed-effects predictors when the model includes the treatment group); <code>code</code> (the code of the fit, see
 <code><a href="lmm_code.html">lmm_code()</a></code>); <code>optimizer</code> and <code>seconds</code>; <code>native</code> (the fitted object of the engine). <code>status</code> is
 never <code>ok</code> merely because no error was raised: convergence codes, the Hessian and singularity are
 evaluated.</p>

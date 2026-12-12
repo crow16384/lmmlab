@@ -122,8 +122,7 @@ grid. It requires `emmeans`.
 - [`vignette("app")`](articles/app.md): the application, tab by tab, and
   how it relates to the scripting API.
 - [`vignette("model-selection-ru")`](articles/model-selection-ru.md): a
-  detailed Russian step-by-step guide to model selection in the GUI,
-  with proposed interface improvements.
+  detailed Russian step-by-step guide to model selection in the GUI.
 - [`vignette("mmrm-trial")`](articles/mmrm-trial.md): a trial with a
   residual covariance structure, several engines, diagnostics.
 - [`vignette("random-slopes")`](articles/random-slopes.md): random
