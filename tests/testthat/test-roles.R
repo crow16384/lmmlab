@@ -18,6 +18,8 @@ test_that("roles update on an existing study; NULL clears", {
   expect_true(is.na(st2$roles$baseline))
   expect_identical(st2$roles$group, "ARMCD")                # untouched
   expect_error(lmm_roles(st, nonsense = "x"), class = "lmmlab_bad_roles")
+  expect_error(lmm_roles(st, cluster_outer = "SITE"), class = "lmmlab_bad_roles")
+  expect_error(lmm_roles(st, weights = "WGT"), class = "lmmlab_bad_roles")
   expect_error(lmm_roles(st, "x"), class = "lmmlab_bad_roles")
   expect_error(lmm_roles(st, response = c("a", "b")), class = "lmmlab_bad_roles")
 })

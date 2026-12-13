@@ -90,9 +90,7 @@
     a$covariates <- .ask(ctx, .Q("roles.covariates", "Which variables are covariates?", "multi", lab$choices, lab$labels,
                                  default = .sub(.dflt(prev$covariates, prop$covariates), rest)))
   }
-  if (.ask(ctx, .Q("roles.advanced", "Assign the advanced roles (outer cluster, weights, ignored variables)?", "confirm", default = FALSE))) {
-    a$cluster_outer <- one("cluster_outer", "Which variable is the outer cluster?", "cluster_outer", TRUE)
-    a$weights <- one("weights", "Which variable holds observation weights?", "weights", TRUE)
+  if (.ask(ctx, .Q("roles.advanced", "Exclude variables from automatic role suggestions?", "confirm", default = FALSE))) {
     left <- setdiff(names(d), unlist(a)); lab <- .col_q(d[left])
     a$ignore <- .ask(ctx, .Q("roles.ignore", "Which variables are ignored?", "multi", lab$choices, lab$labels, default = .sub(prev$ignore, left)))
   }

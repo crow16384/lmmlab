@@ -26,8 +26,6 @@ deprivation.
 `#>   group          -`\
 `#>   baseline       -`\
 `#>   covariates     -`\
-`#>   cluster_outer  -`\
-`#>   weights        -`\
 `#>   ignore         -`\
 `#> `\
 `#> subjects: 18 | observed responses: 180 | obs/subject: min 10, median 10, max 10`\
@@ -141,7 +139,7 @@ Akaike weight.
 `sel`` ``<-`` `[`lmm_select`](../reference/lmm_select.md)`(``cmp``)`\
 `fit`` ``<-`` ``sel``$``fit``[[``1L``]``]`\
 `fit`\
-`#> <lmm_fit> lme4 | spec a4765823 | status: ok`\
+`#> <lmm_fit> lme4 | spec ab0e790b | status: ok`\
 `#>   n = 180 obs, 18 subjects; logLik = -871.8346 (REML)`\
 `#>   parameters: 2 fixed, 3 covariance | AIC 1749.669  AICc 1749.807  BIC 1759.215`\
 `#>   IC rule: REML: k = covariance parameters, n = nobs - rank(X)`\
@@ -184,7 +182,7 @@ which shows it:
 \
 `dg`` ``<-`` `[`lmm_diagnose`](../reference/lmm_diagnose.md)`(``fit``, ``study``)`\
 `dg`\
-`#> <lmm_diagnosis> lme4 | spec a4765823 | status ok`\
+`#> <lmm_diagnosis> lme4 | spec ab0e790b | status ok`\
 `#>   180 obs, 18 subjects; gaussian family, identity link; logLik -871.8346 (REML); 3 covariance parameters`\
 `#> `\
 `#> Convergence`\
@@ -330,18 +328,18 @@ random-number state of your session is left untouched.
 `dg_n`` ``<-`` `[`lmm_diagnose`](../reference/lmm_diagnose.md)`(``f_n``, ``st``, influence ``=`` ``"no"``, nsim ``=`` ``250``)`\
 `dg_p``$``tests``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"test"``, ``"statistic"``, ``"p.value"``)``]`\
 `#>                     test  statistic      p.value`\
-`#> 1             uniformity 0.06259767 5.737052e-01`\
-`#> 2               outliers 0.02118644 3.585657e-02`\
-`#> 3             dispersion 1.46442580 1.035857e-01`\
-`#> 4                  zeros 1.57060912 8.764940e-02`\
+`#> 1             uniformity 0.05028079 8.007968e-01`\
+`#> 2               outliers 0.02542373 7.968127e-03`\
+`#> 3             dispersion 1.46401150 1.035857e-01`\
+`#> 4                  zeros 1.55028310 1.035857e-01`\
 `#> 5 conditional_dispersion 1.58269202 4.141969e-08`\
 `dg_n``$``tests``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"test"``, ``"statistic"``, ``"p.value"``)``]`\
-`#>                     test  statistic   p.value`\
-`#> 1             uniformity 0.06270733 0.4900398`\
-`#> 2               outliers 0.01271186 0.1314741`\
-`#> 3             dispersion 1.04194620 0.6693227`\
-`#> 4                  zeros 1.32794457 0.2071713`\
-`#> 5 conditional_dispersion 0.77319617 0.9954397`
+`#>                     test  statistic    p.value`\
+`#> 1             uniformity 0.05502211 0.55776892`\
+`#> 2               outliers 0.01694915 0.03984064`\
+`#> 3             dispersion 1.09368697 0.54980080`\
+`#> 4                  zeros 1.33225209 0.19123506`\
+`#> 5 conditional_dispersion 0.77319617 0.99543972`
 
 The tests are uniformity of the quantile residuals, outliers
 (observations beyond every simulated value), dispersion (observed

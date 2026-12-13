@@ -648,16 +648,16 @@
         shiny::conditionalPanel("input.r_kind != 'visit'", one("r_time_cont", "Numeric time", "time_cont")),
         one("r_group", "Group (treatment, exposure)", "group", TRUE), one("r_baseline", "Baseline value of the response", "baseline", TRUE),
         shiny::selectInput("r_covariates", "Covariates", nm, selected = prev$covariates, multiple = TRUE),
-        bslib::accordion(open = FALSE, bslib::accordion_panel("Advanced roles", one("r_cluster", "Outer cluster", "cluster_outer", TRUE),
-                         one("r_weights", "Observation weights", "weights", TRUE),
-                         shiny::selectInput("r_ignore", "Ignored variables", nm, selected = prev$ignore, multiple = TRUE))))
+        bslib::accordion(open = FALSE, bslib::accordion_panel("Advanced roles",
+          shiny::selectInput("r_ignore", "Ignored variables", nm, selected = prev$ignore, multiple = TRUE),
+          shiny::tags$small(class = "text-muted d-block", "Exclude columns from automatic role suggestions. They remain in the data and can still be selected manually."))))
     })
     shiny::observeEvent(input$apply_roles, {
       kind <- input$r_kind
       a <- list(response = input$r_response, subject = input$r_subject,
                 time_cat = if (kind != "continuous") input$r_time_cat, time_cont = if (kind != "visit") input$r_time_cont,
                 group = input$r_group, baseline = input$r_baseline, covariates = input$r_covariates,
-                cluster_outer = input$r_cluster, weights = input$r_weights, ignore = input$r_ignore)
+                ignore = input$r_ignore)
       a <- a[vapply(a, function(v) length(v) && any(nzchar(v)), NA)]
       if (do.call(do, c(list("roles"), a))) { shiny::showNotification("Roles applied.", type = "message", duration = 3) }
     })

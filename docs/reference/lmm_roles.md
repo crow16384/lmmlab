@@ -2,10 +2,9 @@
 
 Roles: `response`, `subject`, `time_cont` (continuous time), `time_cat`
 (visit factor), `group` (treatment/exposure), `baseline`, `covariates`,
-`cluster_outer` (higher-level cluster), `weights`, `ignore`. `time_cont`
-and `time_cat` may name the same column (two forms of one variable) or
-two different columns. Pass `NULL` to clear a role of an existing
-`lmm_study`.
+`ignore`. `time_cont` and `time_cat` may name the same column (two forms
+of one variable) or two different columns. Pass `NULL` to clear a role
+of an existing `lmm_study`.
 
 ## Usage
 
@@ -44,8 +43,6 @@ study
 #>   group          -
 #>   baseline       -
 #>   covariates     -
-#>   cluster_outer  -
-#>   weights        -
 #>   ignore         -
 #> 
 #> subjects: 14 | observed responses: 84 | obs/subject: min 6, median 6, max 6

@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas.html">Atlas of G/R structures</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas-ru.html">Атлас структур G/R (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -98,14 +100,14 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Visit means, random slope time, and residual time</h1>
-
-
+            
+      
 
       <div class="d-none name"><code>component-times.Rmd</code></div>
     </div>
 
-
-
+    
+    
 <p>A study can record a nominal visit, a nominal week, and the actual
 day of the assessment. A model can give each planned visit its own mean,
 allow individuals to differ in their trend per nominal week, and let
@@ -356,7 +358,7 @@ variance<a class="anchor" aria-label="anchor" href="#combine-random-slope-time-a
 <span><span class="co">#&gt; 4             Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only; &lt;times&gt; must be a glmmTMB::numFactor(&lt;time&gt;) column</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_fit.html">lmm_fit</a></span><span class="op">(</span><span class="va">spec</span>, <span class="va">study</span>, <span class="st">"nlme"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/lmm_code.html">lmm_code</a></span><span class="op">(</span><span class="va">spec</span>, <span class="st">"nlme"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # lmmlab spec 857cd7ca | mixed | gaussian (identity link) | engine: nlme</span></span>
+<span><span class="co">#&gt; # lmmlab spec 9413dbea | mixed | gaussian (identity link) | engine: nlme</span></span>
 <span><span class="co">#&gt; # expects a long-format data frame called `data`</span></span>
 <span><span class="co">#&gt; data[["ID"]] &lt;- factor(data[["ID"]])</span></span>
 <span><span class="co">#&gt; data[["VISIT"]] &lt;- factor(data[["VISIT"]], levels = c("1", "2", "3", "4", "5"))</span></span>

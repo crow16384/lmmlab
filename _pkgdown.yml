@@ -72,6 +72,10 @@ navbar:
           href: articles/model-selection.html
         - text: Подбор модели в GUI (RU)
           href: articles/model-selection-ru.html
+        - text: Atlas of G/R structures
+          href: articles/structures-atlas.html
+        - text: Атлас структур G/R (RU)
+          href: articles/structures-atlas-ru.html
         - text: Atlas of diagnostics
           href: articles/diagnostics-atlas.html
         - text: Атлас диагностик (RU)
@@ -90,11 +94,13 @@ navbar:
           href: articles/spatial-structures-ru.html
 articles:
   - title: Start here
-    contents: [lmmlab, app, model-selection, model-selection-ru, diagnostics-atlas, diagnostics-atlas-ru]
+    contents: [lmmlab, app, model-selection, model-selection-ru, structures-atlas, structures-atlas-ru, diagnostics-atlas, diagnostics-atlas-ru]
   - title: Worked analyses
     contents: [mmrm-trial, random-slopes, spatial-structures, spatial-structures-ru, component-times]
 news:
   releases:
+  - text: "Version 0.0.9"
+    href: news/index.html#lmmlab-009
   - text: "Version 0.0.8"
     href: news/index.html#lmmlab-008
   - text: "Version 0.0.7"

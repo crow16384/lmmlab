@@ -36,8 +36,6 @@ lmm_propose_roles(trees)
 #>   group          -
 #>   baseline       -
 #>   covariates     -
-#>   cluster_outer  -
-#>   weights        -
 #>   ignore         -
 #>   unassigned candidates: height, Seed
 #> 

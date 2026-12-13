@@ -63,19 +63,19 @@ if (requireNamespace("mmrm", quietly = TRUE) && requireNamespace("emmeans", quie
 #> 1  VIS4       TRT       PBO 4.936975 1.168538 518.9253 2.641327 7.232622
 #>        p.value
 #> 1 2.823771e-05
-#>
+#> 
 #> $df_method
 #> [1] "Satterthwaite"
-#>
+#> 
 #> $level
 #> [1] 0.95
-#>
+#> 
 #> $weights
 #> [1] "equal"
-#>
+#> 
 #> $reference_grid
 #>   ARMCD AVISIT  FEV1_BL .wgt.
 #> 1   PBO   VIS4 40.23596    67
 #> 2   TRT   VIS4 40.23596    67
-#>
+#> 
 ```

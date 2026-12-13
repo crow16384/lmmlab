@@ -177,7 +177,7 @@ test_that("the server builds the same session as the API, step by step", {
     expect_equal(lmmlab:::.rv(lmmlab:::.roles_prev(S()), "subject"), "USUBJID")   # the proposal fills the controls
     # a wrong choice is reported and changes nothing
     before <- S()$journal
-    session$setInputs(r_response = "", r_subject = "USUBJID", r_kind = "visit", r_time_cat = "AVISIT", r_group = "", r_baseline = "", r_covariates = NULL, r_cluster = "", r_weights = "", r_ignore = NULL, apply_roles = 1)
+    session$setInputs(r_response = "", r_subject = "USUBJID", r_kind = "visit", r_time_cat = "AVISIT", r_group = "", r_baseline = "", r_covariates = NULL, r_ignore = NULL, apply_roles = 1)
     expect_true(have("study")); expect_true(lmm_has_errors(st()$study$issues)); expect_false(have("spec"))
     session$setInputs(r_response = "FEV1", r_group = "ARMCD", r_baseline = "FEV1_BL", r_covariates = c("RACE", "SEX"), apply_roles = 2)
     expect_false(lmm_has_errors(st()$study$issues)); expect_equal(steps(), 2L)

@@ -115,7 +115,7 @@ reproducible session:
 `s`` ``<-`` `[`lmm_session_do`](../reference/lmm_session.md)`(``s``, ``"model"``, family ``=`` ``"gaussian"``)`\
 [`cat`](https://rdrr.io/r/base/cat.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``s``)``, sep ``=`` ``"\n"``)`\
 `#> # lmmlab analysis script. Data: Loblolly (hash 607ea4cc).`\
-`#> # Built with R 4.6.2, lmmlab 0.0.8, nlme 3.1.173, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.`\
+`#> # Built with R 4.6.2, lmmlab 0.0.9, nlme 3.1.173, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2.`\
 `` #> # `data` must be that data frame. ``\
 `#> library(lmmlab)`\
 `#> `\

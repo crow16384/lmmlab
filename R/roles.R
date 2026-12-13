@@ -1,7 +1,7 @@
 # L2: variable roles ------------------------------------------------------------
 
 .role_slots <- c("response", "subject", "time_cont", "time_cat", "group",
-                 "baseline", "covariates", "cluster_outer", "weights", "ignore")
+                 "baseline", "covariates", "ignore")
 .role_multi <- c("covariates", "ignore")
 
 .empty_roles <- function() {
@@ -38,8 +38,8 @@
 #'
 #' Roles: `response`, `subject`, `time_cont` (continuous time), `time_cat`
 #' (visit factor), `group` (treatment/exposure), `baseline`, `covariates`,
-#' `cluster_outer` (higher-level cluster), `weights`, `ignore`. `time_cont` and
-#' `time_cat` may name the same column (two forms of one variable) or two
+#' `ignore`. `time_cont` and `time_cat` may name the same column (two forms
+#' of one variable) or two
 #' different columns. Pass `NULL` to clear a role of an existing `lmm_study`.
 #'
 #' @param x A data frame, an `lmm_data`, or an `lmm_study` (roles are then updated).

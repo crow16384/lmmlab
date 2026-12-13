@@ -116,18 +116,18 @@ lmm_session_journal(session)
 #> 3                                                                                                    family = "gaussian"
 #> 4                                                space = c("marginal", "ranef"), resid = c("VC", "SP_EXP"), ranef = "RI"
 #> 5                                                                                                       engines = "nlme"
-#> 6
+#> 6                                                                                                                       
 #> 7                                                                                                      criterion = "BIC"
-#> 8
+#> 8                                                                                                                       
 #> 9                                                                                                       influence = "no"
-#> 10
-#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//Rtmpf9iP0g/lmmlab608c18a79fa8", what = c("script", "tables")
+#> 10                                                                                                                      
+#> 11 dir = "/var/folders/rn/3s0h46m118j426j_fmjr1z8m0000gn/T//RtmpVNFMtG/lmmlab6a6334ac62a0", what = c("script", "tables")
 list.files(dir, recursive = TRUE)
-#> [1] "analysis.R"
-#> [2] "tables/candidates.csv"
-#> [3] "tables/comparison.csv"
+#> [1] "analysis.R"                              
+#> [2] "tables/candidates.csv"                   
+#> [3] "tables/comparison.csv"                   
 #> [4] "tables/diagnosis-variance-components.csv"
-#> [5] "tables/fit-table.csv"
-#> [6] "tables/selection.csv"
+#> [5] "tables/fit-table.csv"                    
+#> [6] "tables/selection.csv"                    
 # }
 ```

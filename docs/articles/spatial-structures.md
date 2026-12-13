@@ -28,8 +28,6 @@ height of 14 loblolly pine trees at ages 3, 5, 10, 15, 20 and 25 years.
 `#>   group          -`\
 `#>   baseline       -`\
 `#>   covariates     -`\
-`#>   cluster_outer  -`\
-`#>   weights        -`\
 `#>   ignore         -`\
 `#> `\
 `#> subjects: 14 | observed responses: 84 | obs/subject: min 6, median 6, max 6`\
@@ -173,7 +171,7 @@ sill; a structure that is too restrictive leaves a systematic gap.
 `fit`` ``<-`` ``sel``$``fit``[[``1L``]``]`\
 `dg`` ``<-`` `[`lmm_diagnose`](../reference/lmm_diagnose.md)`(``fit``, ``study``)`\
 `dg`\
-`#> <lmm_diagnosis> nlme | spec ca196167 | status ok`\
+`#> <lmm_diagnosis> nlme | spec a9a81595 | status ok`\
 `#>   84 obs, 14 subjects; gaussian family, identity link; logLik -137.2830 (REML); 2 covariance parameters`\
 `#> `\
 `#> Convergence`\

@@ -68,7 +68,7 @@ trees$Seed <- as.character(trees$Seed)
 study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
 fit <- lmm_fit(lmm_spec(study, resid = "SP_EXP"), study, "nlme")
 fit
-#> <lmm_fit> nlme | spec 24edd8aa | status: ok
+#> <lmm_fit> nlme | spec 4daf5596 | status: ok
 #>   n = 84 obs, 14 subjects; logLik = -196.5453 (REML)
 #>   parameters: 2 fixed, 2 covariance | AIC 397.091  AICc 397.242  BIC 401.904
 #>   IC rule: REML: k = covariance parameters, n = nobs - rank(X)

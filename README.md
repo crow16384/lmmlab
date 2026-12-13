@@ -93,7 +93,6 @@ and the reference grid. It requires `emmeans`.
 * Non-Gaussian families use random-effect structures only.
 * `glmmTMB` cannot simulate conditionally on the estimated random effects, so `re = "fitted"` in the
   residual checks is for `lme4` fits.
-* The roles `weights` and `cluster_outer` can be assigned but are not used by the specification yet.
 * Zero-inflation and dispersion sub-models, and ordinal or multinomial responses, are not covered.
 * The simulation-based dispersion check is a weak detector of overdispersion when new random effects are
   simulated. For counts, `conditional_dispersion` (Pearson chi-square over the residual degrees of freedom)

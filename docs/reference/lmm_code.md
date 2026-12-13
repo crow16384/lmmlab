@@ -43,7 +43,7 @@ trees$Seed <- as.character(trees$Seed)
 study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subject = "Seed", time_cont = "age")
 spec <- lmm_spec(study, resid = "SP_EXP")
 lmm_code(spec, "nlme")
-#> # lmmlab spec facad54e | marginal | gaussian (identity link) | engine: nlme
+#> # lmmlab spec f30221b5 | marginal | gaussian (identity link) | engine: nlme
 #> # expects a long-format data frame called `data`
 #> data[["Seed"]] <- factor(data[["Seed"]])
 #> data <- data[order(data[["Seed"]], data[["age"]]), , drop = FALSE]

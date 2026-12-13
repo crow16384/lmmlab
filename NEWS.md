@@ -1,3 +1,10 @@
+# lmmlab 0.0.9
+
+## New features
+
+* Add English and Russian atlases explaining G- and R-side covariance structures and their implementation across model engines.
+* Explain advanced role controls in the application and remove unsupported cluster and observation-weight roles from the UI and API.
+
 # lmmlab 0.0.8
 
 ## New features

@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas.html">Atlas of G/R structures</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas-ru.html">Атлас структур G/R (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -1747,7 +1749,7 @@ the dashed line.</p>
 <p><em>Смоделированное исследование:</em> Counts from a Poisson model
 with a random intercept; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution: 0.025 (p = 0.988).</p>
+residuals from the uniform distribution: 0.034 (p = 0.924).</p>
 <p><strong>Что видно.</strong> Точки следуют диагонали от нижнего левого
 угла к верхнему правому, слегка колеблясь вокруг неё.</p>
 <p><strong>Вероятная причина.</strong> Семейство распределения, среднее
@@ -1764,8 +1766,8 @@ residuals from the uniform distribution: 0.025 (p = 0.988).</p>
 <p><em>Смоделированное исследование:</em> Overdispersed counts (negative
 binomial); fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution: 0.216 (p = 0.004). Share of the
-quantile residuals below 0.1: 27%; above 0.9: 14% (10% each under a
+residuals from the uniform distribution: 0.213 (p = 0.004). Share of the
+quantile residuals below 0.1: 28%; above 0.9: 14% (10% each under a
 correct model).</p>
 <p><strong>Что видно.</strong> Слева кривая проходит ниже диагонали,
 справа — выше, а в середине резко поднимается. Слева изгиб выражен
@@ -1787,8 +1789,8 @@ correct model).</p>
 <p><em>Смоделированное исследование:</em> A third of the counts are
 structural zeros; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution: 0.221 (p = 0.004). Share of the
-quantile residuals below 0.1: 30%; above 0.9: 17% (10% each under a
+residuals from the uniform distribution: 0.210 (p = 0.004). Share of the
+quantile residuals below 0.1: 30%; above 0.9: 15% (10% each under a
 correct model).</p>
 <p><strong>Что видно.</strong> Та же S-образная форма, что и при
 сверхдисперсии, но с сильным изгибом слева: примерно треть точек
@@ -1811,8 +1813,8 @@ correct model).</p>
 Poisson model allows (binomial with 5 trials); fitted with a Poisson
 model.</p>
 <p><em>В этом примере.</em> Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution: 0.095 (p = 0.004). Share of the
-quantile residuals between 0.4 and 0.6: 27% (20% under a correct
+residuals from the uniform distribution: 0.090 (p = 0.004). Share of the
+quantile residuals between 0.4 and 0.6: 22% (20% under a correct
 model).</p>
 <p><strong>Что видно.</strong> Слева кривая проходит выше диагонали,
 справа — ниже, а в середине почти горизонтальна. Отклонение меньше, чем
@@ -1835,8 +1837,8 @@ model).</p>
 <p><em>Смоделированное исследование:</em> The log-mean of the counts
 rises and falls in time; fitted with a straight line in time.</p>
 <p><em>В этом примере.</em> Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution: 0.086 (p = 0.096). The mean
-quantile residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2);
+residuals from the uniform distribution: 0.085 (p = 0.076). The mean
+quantile residual by visit runs from 0.28 (visit 5) to 0.66 (visit 2);
 0.5 under a correct model.</p>
 <p><strong>Что видно.</strong> Точки близко следуют линии, лишь слегка
 колеблясь. По этому графику нельзя заметить ошибку модели.</p>
@@ -1878,8 +1880,8 @@ quantile residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2);
 <p><em>Смоделированное исследование:</em> Counts from a Poisson model
 with a random intercept; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Kolmogorov-Smirnov distance of the quantile
-residuals from the uniform distribution: 0.025 (p = 0.988). Share of the
-quantile residuals below 0.1: 10%; above 0.9: 8% (10% each under a
+residuals from the uniform distribution: 0.034 (p = 0.924). Share of the
+quantile residuals below 0.1: 11%; above 0.9: 9% (10% each under a
 correct model).</p>
 <p><strong>Что видно.</strong> Все десять столбцов находятся около
 оранжевой линии на уровне 1, явного тренда нет.</p>
@@ -1895,8 +1897,8 @@ correct model).</p>
 <p><em>Смоделированное исследование:</em> Overdispersed counts (negative
 binomial); fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Share of the quantile residuals below 0.1:
-27%; above 0.9: 14% (10% each under a correct model). Share of the
-quantile residuals between 0.4 and 0.6: 11% (20% under a correct
+28%; above 0.9: 14% (10% each under a correct model). Share of the
+quantile residuals between 0.4 and 0.6: 14% (20% under a correct
 model).</p>
 <p><strong>Что видно.</strong> Первый и последний столбцы заметно выше
 линии, причём первый особенно высок; промежуточные столбцы ниже линии.
@@ -1916,7 +1918,7 @@ model).</p>
 <p><em>Смоделированное исследование:</em> A third of the counts are
 structural zeros; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Share of the quantile residuals below 0.1:
-30%; above 0.9: 17% (10% each under a correct model).</p>
+30%; above 0.9: 15% (10% each under a correct model).</p>
 <p><strong>Что видно.</strong> Первый столбец примерно втрое выше линии,
 последний тоже выше неё, а большинство остальных — ниже.</p>
 <p><strong>Вероятная причина.</strong> Модель не ожидает такого
@@ -1935,7 +1937,7 @@ structural zeros; fitted with a Poisson model.</p>
 Poisson model allows (binomial with 5 trials); fitted with a Poisson
 model.</p>
 <p><em>В этом примере.</em> Share of the quantile residuals between 0.4
-and 0.6: 27% (20% under a correct model). Share of the quantile
+and 0.6: 22% (20% under a correct model). Share of the quantile
 residuals below 0.1: 5%; above 0.9: 3% (10% each under a correct
 model).</p>
 <p><strong>Что видно.</strong> Столбцы по краям значительно ниже линии
@@ -1976,9 +1978,9 @@ model).</p>
 <p><em>Смоделированное исследование:</em> Counts from a Poisson model
 with a random intercept; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Quartiles of the quantile residuals in the
-lowest tenth of the predicted means: 0.31 and 0.78; in the highest
-tenth: 0.31 and 0.75 (0.25 and 0.75 under a correct model). Share of the
-quantile residuals between the quartiles 0.25 and 0.75: 51% (50% under a
+lowest tenth of the predicted means: 0.36 and 0.83; in the highest
+tenth: 0.20 and 0.66 (0.25 and 0.75 under a correct model). Share of the
+quantile residuals between the quartiles 0.25 and 0.75: 50% (50% under a
 correct model).</p>
 <p><strong>Что видно.</strong> Три оранжевые линии проходят близко к
 пунктирным, с небольшими нерегулярными колебаниями.</p>
@@ -1994,9 +1996,9 @@ correct model).</p>
 <p><em>Смоделированное исследование:</em> Overdispersed counts (negative
 binomial); fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Quartiles of the quantile residuals in the
-lowest tenth of the predicted means: 0.15 and 0.65; in the highest
-tenth: 0.04 and 0.71 (0.25 and 0.75 under a correct model). Share of the
-quantile residuals between the quartiles 0.25 and 0.75: 31% (50% under a
+lowest tenth of the predicted means: 0.13 and 0.68; in the highest
+tenth: 0.05 and 0.72 (0.25 and 0.75 under a correct model). Share of the
+quantile residuals between the quartiles 0.25 and 0.75: 32% (50% under a
 correct model).</p>
 <p><strong>Что видно.</strong> Оранжевые линии на всём графике проходят
 ниже пунктирных. Нижняя линия заметно ниже уровня 0,25, медиана — ниже
@@ -2018,9 +2020,9 @@ correct model).</p>
 Poisson model allows (binomial with 5 trials); fitted with a Poisson
 model.</p>
 <p><em>В этом примере.</em> Quartiles of the quantile residuals in the
-lowest tenth of the predicted means: 0.28 and 0.76; in the highest
-tenth: 0.35 and 0.70 (0.25 and 0.75 under a correct model). Share of the
-quantile residuals between the quartiles 0.25 and 0.75: 60% (50% under a
+lowest tenth of the predicted means: 0.33 and 0.73; in the highest
+tenth: 0.29 and 0.72 (0.25 and 0.75 under a correct model). Share of the
+quantile residuals between the quartiles 0.25 and 0.75: 64% (50% under a
 correct model).</p>
 <p><strong>Что видно.</strong> Верхняя и нижняя оранжевые линии ближе к
 медиане, чем пунктирные, поэтому полоса между ними уже.</p>
@@ -2037,9 +2039,9 @@ correct model).</p>
 <p><em>Смоделированное исследование:</em> The log-mean of the counts
 rises and falls in time; fitted with a straight line in time.</p>
 <p><em>В этом примере.</em> Quartiles of the quantile residuals in the
-lowest tenth of the predicted means: 0.20 and 0.67; in the highest
-tenth: 0.20 and 0.58 (0.25 and 0.75 under a correct model). The mean
-quantile residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2);
+lowest tenth of the predicted means: 0.26 and 0.73; in the highest
+tenth: 0.07 and 0.48 (0.25 and 0.75 under a correct model). The mean
+quantile residual by visit runs from 0.28 (visit 5) to 0.66 (visit 2);
 0.5 under a correct model.</p>
 <p><strong>Что видно.</strong> Линия медианы начинается заметно ниже
 пунктирного уровня 0,5 (около 0,3), поднимается примерно до 0,5 и выше в
@@ -2082,7 +2084,7 @@ quantile residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2);
 with a random intercept; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> The mean quantile residual by visit runs
 from 0.46 (visit 1) to 0.53 (visit 0); 0.5 under a correct model. Share
-of the quantile residuals between the quartiles 0.25 and 0.75: 51% (50%
+of the quantile residuals between the quartiles 0.25 and 0.75: 50% (50%
 under a correct model).</p>
 <p><strong>Что видно.</strong> На каждом визите коробка центрирована
 около горизонтальной линии 0,5 и занимает примерно половину высоты
@@ -2099,7 +2101,7 @@ under a correct model).</p>
 <p><em>Смоделированное исследование:</em> The log-mean of the counts
 rises and falls in time; fitted with a straight line in time.</p>
 <p><em>В этом примере.</em> The mean quantile residual by visit runs
-from 0.29 (visit 5) to 0.65 (visit 2); 0.5 under a correct model.</p>
+from 0.28 (visit 5) to 0.66 (visit 2); 0.5 under a correct model.</p>
 <p><strong>Что видно.</strong> Ромбы находятся низко на первом и
 последнем визите (около 0,3) и высоко на третьем и четвёртом (выше
 0,6).</p>
@@ -2118,8 +2120,8 @@ from 0.29 (visit 5) to 0.65 (visit 2); 0.5 under a correct model.</p>
 <p><em>Смоделированное исследование:</em> Overdispersed counts (negative
 binomial); fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> The mean quantile residual by visit runs
-from 0.40 (visit 1) to 0.42 (visit 5); 0.5 under a correct model. Share
-of the quantile residuals between the quartiles 0.25 and 0.75: 31% (50%
+from 0.41 (visit 2) to 0.42 (visit 5); 0.5 under a correct model. Share
+of the quantile residuals between the quartiles 0.25 and 0.75: 32% (50%
 under a correct model).</p>
 <p><strong>Что видно.</strong> На каждом визите коробки занимают более
 половины графика; точки покрывают весь диапазон от 0 до 1, особенно
@@ -2141,7 +2143,7 @@ under a correct model).</p>
 Poisson model allows (binomial with 5 trials); fitted with a Poisson
 model.</p>
 <p><em>В этом примере.</em> Share of the quantile residuals between the
-quartiles 0.25 and 0.75: 60% (50% under a correct model).</p>
+quartiles 0.25 and 0.75: 64% (50% under a correct model).</p>
 <p><strong>Что видно.</strong> На каждом визите коробки намного короче
 половины графика; около 0 и 1 мало точек.</p>
 <p><strong>Вероятная причина.</strong> Недодисперсия: данные ближе к
@@ -2180,7 +2182,7 @@ quartiles 0.25 and 0.75: 60% (50% under a correct model).</p>
 with a random intercept; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> 0 of the 10 bins have an interval of the
 observed mean that does not contain the predicted mean; the largest gap
-between the observed and the predicted mean is 0.65.</p>
+between the observed and the predicted mean is 1.05.</p>
 <p><strong>Что видно.</strong> Десять точек находятся на диагонали или
 рядом с ней; серые интервалы пересекают диагональ.</p>
 <p><strong>Вероятная причина.</strong> Модель среднего описывает данные
@@ -2199,7 +2201,7 @@ rises and falls in time (150 subjects); fitted with a straight line in
 time.</p>
 <p><em>В этом примере.</em> 4 of the 10 bins have an interval of the
 observed mean that does not contain the predicted mean; the largest gap
-between the observed and the predicted mean is 1.03.</p>
+between the observed and the predicted mean is 0.97.</p>
 <p><strong>Что видно.</strong> Точки на краях ниже диагонали, в середине
 — выше; для нескольких групп диагональ проходит за пределами серого
 интервала.</p>
@@ -2217,9 +2219,9 @@ between the observed and the predicted mean is 1.03.</p>
 <p><img src="diagnostics-atlas-ru_files/figure-html/calibration-blind-1.png" class="r-plt" alt="" width="75%"></p>
 <p><em>Смоделированное исследование:</em> Overdispersed counts (negative
 binomial); fitted with a Poisson model.</p>
-<p><em>В этом примере.</em> 0 of the 10 bins have an interval of the
+<p><em>В этом примере.</em> 1 of the 10 bins have an interval of the
 observed mean that does not contain the predicted mean; the largest gap
-between the observed and the predicted mean is 1.28.</p>
+between the observed and the predicted mean is 1.96.</p>
 <p><strong>Что видно.</strong> Точки лежат вдоль диагонали, а интервалы
 пересекают её, как и в благополучном примере.</p>
 <p><strong>Вероятная причина.</strong> Счётные данные сверхдисперсны:
@@ -2259,7 +2261,7 @@ between the observed and the predicted mean is 1.28.</p>
 <p><img src="diagnostics-atlas-ru_files/figure-html/binned-healthy-1.png" class="r-plt" alt="" width="75%"></p>
 <p><em>Смоделированное исследование:</em> Binary responses, a logistic
 trend in time and a random intercept; fitted with a logistic model.</p>
-<p><em>В этом примере.</em> 3 of the 26 bins lie outside the dashed
+<p><em>В этом примере.</em> 2 of the 26 bins lie outside the dashed
 lines (about one in twenty does by chance in a correct model).</p>
 <p><strong>Что видно.</strong> Почти все точки внутри пунктирных линий;
 закономерности знаков нет.</p>
@@ -2274,7 +2276,7 @@ lines (about one in twenty does by chance in a correct model).</p>
 <p><img src="diagnostics-atlas-ru_files/figure-html/binned-jump-1.png" class="r-plt" alt="" width="75%"></p>
 <p><em>Смоделированное исследование:</em> The probability jumps at the
 last visit; fitted with a straight line in time on the logit scale.</p>
-<p><em>В этом примере.</em> 12 of the 26 bins lie outside the dashed
+<p><em>В этом примере.</em> 9 of the 26 bins lie outside the dashed
 lines (about one in twenty does by chance in a correct model).</p>
 <p><strong>Что видно.</strong> За пунктирными границами находится
 намного больше одной точки из двадцати. Отклонения закономерны: слева и
@@ -2336,8 +2338,8 @@ p-значение ограничено числом симуляций: при 
 <p><img src="diagnostics-atlas-ru_files/figure-html/dispersion-healthy-1.png" class="r-plt" alt="" width="75%"></p>
 <p><em>Смоделированное исследование:</em> Counts from a Poisson model
 with a random intercept; fitted with a Poisson model.</p>
-<p><em>В этом примере.</em> Dispersion ratio 1.08 (1 for a correct
-model, above 1 for overdispersion), simulation p = 0.550. Conditional
+<p><em>В этом примере.</em> Dispersion ratio 1.10 (1 for a correct
+model, above 1 for overdispersion), simulation p = 0.534. Conditional
 dispersion ratio 0.82 (1 for a correct model), p = 0.993.</p>
 <p><strong>Что видно.</strong> Оранжевая линия находится внутри
 гистограммы, около её центра.</p>
@@ -2352,8 +2354,8 @@ dispersion ratio 0.82 (1 for a correct model), p = 0.993.</p>
 <p><img src="diagnostics-atlas-ru_files/figure-html/dispersion-over-1.png" class="r-plt" alt="" width="75%"></p>
 <p><em>Смоделированное исследование:</em> Overdispersed counts (negative
 binomial); fitted with a Poisson model.</p>
-<p><em>В этом примере.</em> Dispersion ratio 2.03 (1 for a correct
-model, above 1 for overdispersion), simulation p = 0.024. Conditional
+<p><em>В этом примере.</em> Dispersion ratio 1.89 (1 for a correct
+model, above 1 for overdispersion), simulation p = 0.080. Conditional
 dispersion ratio 4.57 (1 for a correct model), p below 0.0001.</p>
 <p><strong>Что видно.</strong> Оранжевая линия находится далеко справа
 от симулированных значений; отношение составляет около 2.</p>
@@ -2389,8 +2391,8 @@ dispersion ratio 0.50 (1 for a correct model), p = 1.000.</p>
 <p><img src="diagnostics-atlas-ru_files/figure-html/dispersion-zeros-1.png" class="r-plt" alt="" width="75%"></p>
 <p><em>Смоделированное исследование:</em> A third of the counts are
 structural zeros; fitted with a Poisson model.</p>
-<p><em>В этом примере.</em> Dispersion ratio 1.74 (1 for a correct
-model, above 1 for overdispersion), simulation p = 0.120. Conditional
+<p><em>В этом примере.</em> Dispersion ratio 1.78 (1 for a correct
+model, above 1 for overdispersion), simulation p = 0.064. Conditional
 dispersion ratio 2.32 (1 for a correct model), p below 0.0001.</p>
 <p><strong>Что видно.</strong> Оранжевая линия находится правее центра
 гистограммы, но остаётся в её диапазоне; отношение явно выше 1, хотя
@@ -2430,7 +2432,7 @@ p-значение ограничено точностью симуляции: 0
 <p><em>Смоделированное исследование:</em> Counts from a Poisson model
 with a random intercept; fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Observed zeros: 17; the average over the
-simulated data sets: 13 (p = 0.398).</p>
+simulated data sets: 13 (p = 0.343).</p>
 <p><strong>Что видно.</strong> Оранжевая линия находится среди
 симулированных значений.</p>
 <p><strong>Вероятная причина.</strong> Модель воспроизводит примерно
@@ -2464,8 +2466,8 @@ simulated data sets: 44 (p = 0.008).</p>
 <p><em>Смоделированное исследование:</em> Overdispersed counts (negative
 binomial); fitted with a Poisson model.</p>
 <p><em>В этом примере.</em> Observed zeros: 149; the average over the
-simulated data sets: 52 (p = 0.008). Dispersion ratio 2.03 (1 for a
-correct model, above 1 for overdispersion), simulation p = 0.024.</p>
+simulated data sets: 51 (p = 0.008). Dispersion ratio 1.89 (1 for a
+correct model, above 1 for overdispersion), simulation p = 0.080.</p>
 <p><strong>Что видно.</strong> Оранжевая линия снова далеко справа:
 примерно втрое выше симулированного числа.</p>
 <p><strong>Вероятная причина.</strong> Отдельного процесса нет: модель
@@ -2485,7 +2487,7 @@ correct model, above 1 for overdispersion), simulation p = 0.024.</p>
 Poisson model allows (binomial with 5 trials); fitted with a Poisson
 model.</p>
 <p><em>В этом примере.</em> Observed zeros: 21; the average over the
-simulated data sets: 46 (p = 0.008).</p>
+simulated data sets: 45 (p = 0.008).</p>
 <p><strong>Что видно.</strong> Оранжевая линия расположена слева от
 гистограммы, примерно на уровне половины симулированного числа.</p>
 <p><strong>Вероятная причина.</strong> Счётные данные варьируют меньше,

@@ -36,8 +36,6 @@ scheduled visits (`AVISIT`), a baseline value and a continuous response
 `#>   group          ARMCD`\
 `#>   baseline       FEV1_BL`\
 `#>   covariates     -`\
-`#>   cluster_outer  -`\
-`#>   weights        -`\
 `#>   ignore         -`\
 `#> `\
 `#> subjects: 200 | observed responses: 537 | obs/subject: min 0, median 3, max 4`\
@@ -78,7 +76,7 @@ listed.
 \
 `spec`` ``<-`` `[`lmm_spec`](../reference/lmm_spec.md)`(``study``)`\
 `spec`\
-`#> <lmm_spec> c99965fd  (study: fev_data)`\
+`#> <lmm_spec> b6568087  (study: fev_data)`\
 `#>   design:     marginal`\
 `#>   response:   FEV1  family: gaussian (identity link)`\
 `#>   mean model: FEV1 ~ ARMCD * AVISIT + FEV1_BL  [built]`\
@@ -98,7 +96,7 @@ the package:
 
 \
 [`lmm_code`](../reference/lmm_code.md)`(``spec``, ``"mmrm"``)`\
-`#> # lmmlab spec c99965fd | marginal | gaussian (identity link) | engine: mmrm`\
+`#> # lmmlab spec b6568087 | marginal | gaussian (identity link) | engine: mmrm`\
 `` #> # expects a long-format data frame called `data` ``\
 `#> data[["USUBJID"]] <- factor(data[["USUBJID"]])`\
 `#> data[["AVISIT"]] <- factor(data[["AVISIT"]], levels = c("VIS1", "VIS2", "VIS3", "VIS4"))`\
@@ -236,7 +234,7 @@ covariance, residual autocorrelation and the influence of each subject
 \
 `dg`` ``<-`` `[`lmm_diagnose`](../reference/lmm_diagnose.md)`(``fit``, ``study``, influence ``=`` ``"no"``)`\
 `dg`\
-`#> <lmm_diagnosis> mmrm | spec 5e0e40d3 | status ok`\
+`#> <lmm_diagnosis> mmrm | spec 7e260a6f | status ok`\
 `#>   537 obs, 197 subjects; gaussian family, identity link; logLik -1718.7040 (REML); 5 covariance parameters`\
 `#> `\
 `#> Convergence`\
@@ -332,7 +330,7 @@ results of the later steps.
 `#> 11 11     export`\
 [`head`](https://rdrr.io/r/utils/head.html)`(`[`lmm_session_script`](../reference/lmm_session.md)`(``session``)``, ``22``)`\
 `#>  [1] "# lmmlab analysis script. Data: fev_data (hash 399b62e8)."                                   `\
-`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.8, nlme 3.1.173, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
+`#>  [2] "# Built with R 4.6.2, lmmlab 0.0.9, nlme 3.1.173, mmrm 0.3.19, lme4 2.1.0, glmmTMB 1.1.15.2."`\
 `` #>  [3] "# `data` must be that data frame."                                                            ``\
 `#>  [4] "library(lmmlab)"                                                                             `\
 `#>  [5] ""                                                                                            `\

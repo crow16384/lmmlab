@@ -104,8 +104,6 @@ grid. It requires `emmeans`.
 - Non-Gaussian families use random-effect structures only.
 - `glmmTMB` cannot simulate conditionally on the estimated random
   effects, so `re = "fitted"` in the residual checks is for `lme4` fits.
-- The roles `weights` and `cluster_outer` can be assigned but are not
-  used by the specification yet.
 - Zero-inflation and dispersion sub-models, and ordinal or multinomial
   responses, are not covered.
 - The simulation-based dispersion check is a weak detector of
@@ -272,6 +270,8 @@ matrices.
 - [The application](app.md):
 - [Step-by-step model selection in lmmlab](model-selection.md):
 - [Пошаговый подбор модели в lmmlab](model-selection-ru.md):
+- [Atlas of G- and R-side covariance structures](structures-atlas.md):
+- [Атлас ковариационных структур G и R](structures-atlas-ru.md):
 - [Atlas of diagnostics](diagnostics-atlas.md):
 - [Атлас диагностик](diagnostics-atlas-ru.md):
 

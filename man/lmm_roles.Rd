@@ -17,8 +17,8 @@ An \code{lmm_study}: data, roles, profile, issues.
 \description{
 Roles: \code{response}, \code{subject}, \code{time_cont} (continuous time), \code{time_cat}
 (visit factor), \code{group} (treatment/exposure), \code{baseline}, \code{covariates},
-\code{cluster_outer} (higher-level cluster), \code{weights}, \code{ignore}. \code{time_cont} and
-\code{time_cat} may name the same column (two forms of one variable) or two
+\code{ignore}. \code{time_cont} and \code{time_cat} may name the same column (two forms
+of one variable) or two
 different columns. Pass \code{NULL} to clear a role of an existing \code{lmm_study}.
 }
 \examples{

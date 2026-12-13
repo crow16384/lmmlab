@@ -127,7 +127,7 @@ study <- lmm_roles(lmm_data(trees, name = "Loblolly"), response = "height", subj
 fit <- lmm_fit(lmm_spec(study, resid = "SP_EXP"), study, "nlme")
 dg <- lmm_diagnose(fit, study)
 dg
-#> <lmm_diagnosis> nlme | spec facad54e | status ok
+#> <lmm_diagnosis> nlme | spec f30221b5 | status ok
 #>   84 obs, 14 subjects; gaussian family, identity link; logLik -196.5453 (REML); 2 covariance parameters
 #> 
 #> Convergence

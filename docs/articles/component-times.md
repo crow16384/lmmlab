@@ -217,7 +217,7 @@ also shows how the same covariance model can be written using `corCAR1`.
 `#> 4             Separate residual variance groups (variance_by) are supported by nlme and by glmmTMB with VC.; G+R (random effects plus residual structure) for this specification is implemented for nlme only; <times> must be a glmmTMB::numFactor(<time>) column`\
 `fit`` ``<-`` `[`lmm_fit`](../reference/lmm_fit.md)`(``spec``, ``study``, ``"nlme"``)`\
 [`lmm_code`](../reference/lmm_code.md)`(``spec``, ``"nlme"``)`\
-`#> # lmmlab spec 857cd7ca | mixed | gaussian (identity link) | engine: nlme`\
+`#> # lmmlab spec 9413dbea | mixed | gaussian (identity link) | engine: nlme`\
 `` #> # expects a long-format data frame called `data` ``\
 `#> data[["ID"]] <- factor(data[["ID"]])`\
 `#> data[["VISIT"]] <- factor(data[["VISIT"]], levels = c("1", "2", "3", "4", "5"))`\

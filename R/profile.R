@@ -94,7 +94,7 @@
     }
   }
   # subject-level roles must be constant within subject
-  for (slot in c("group", "baseline", "cluster_outer")) {
+  for (slot in c("group", "baseline")) {
     v <- roles[[slot]]
     if (is.na(v)) next
     varying <- vapply(split(d[[v]], vf$subj), function(z) length(unique(z[!is.na(z)])) > 1L, logical(1))

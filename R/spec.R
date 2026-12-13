@@ -364,8 +364,6 @@ lmm_spec <- function(study, family = NULL, design = NULL, resid = NULL, ranef = 
   }
   # ---- fixed part -------------------------------------------------------------------
   mean <- .mean_formula(roles, names(d), time, fixed, interaction, baseline_by_time, random_time, correlation_time)
-  unused <- c(if (!is.na(roles$weights)) "weights", if (!is.na(roles$cluster_outer)) "cluster_outer")
-  if (length(unused)) notes <- c(notes, paste0("Roles not used by this version: ", paste(unused, collapse = ", "), "."))
   # ---- engines ----------------------------------------------------------------------
   eng <- .engine_support(family, design, resid, ranef, variance_by)
   if (!any(eng$status != "unsupported")) {

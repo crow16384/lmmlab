@@ -153,7 +153,7 @@ so you can see what is fitted:
 \
 `spec_ar1`` ``<-`` `[`lmm_spec`](../reference/lmm_spec.md)`(``study``, resid ``=`` ``"AR1"``)`\
 [`lmm_code`](../reference/lmm_code.md)`(``spec_ar1``, ``"nlme"``)`\
-`#> # lmmlab spec dd6eadac | marginal | gaussian (identity link) | engine: nlme`\
+`#> # lmmlab spec 22f0e655 | marginal | gaussian (identity link) | engine: nlme`\
 `` #> # expects a long-format data frame called `data` ``\
 `#> data[["USUBJID"]] <- factor(data[["USUBJID"]])`\
 `#> data[["AVISIT"]] <- factor(data[["AVISIT"]], levels = c("VIS1", "VIS2", "VIS3", "VIS4"))`\
@@ -168,7 +168,7 @@ so you can see what is fitted:
 `#>   na.action = stats::na.omit`\
 `#> )`\
 [`lmm_code`](../reference/lmm_code.md)`(``spec_ar1``, ``"glmmTMB"``)`\
-`#> # lmmlab spec dd6eadac | marginal | gaussian (identity link) | engine: glmmTMB`\
+`#> # lmmlab spec 22f0e655 | marginal | gaussian (identity link) | engine: glmmTMB`\
 `` #> # expects a long-format data frame called `data` ``\
 `#> data[["USUBJID"]] <- factor(data[["USUBJID"]])`\
 `#> data[["AVISIT"]] <- factor(data[["AVISIT"]], levels = c("VIS1", "VIS2", "VIS3", "VIS4"))`\
@@ -381,7 +381,7 @@ in each; the diagnostics below use the group of `mmrm`.
 `fit`` ``<-`` ``sel``$``fit``[[`[`match`](https://rdrr.io/r/base/match.html)`(``"mmrm"``, ``cmp``$``groups``$``engine``)``]``]`\
 `dg`` ``<-`` `[`lmm_diagnose`](../reference/lmm_diagnose.md)`(``fit``, ``study``)`\
 `dg`\
-`#> <lmm_diagnosis> mmrm | spec 5e0e40d3 | status ok`\
+`#> <lmm_diagnosis> mmrm | spec 7e260a6f | status ok`\
 `#>   537 obs, 197 subjects; gaussian family, identity link; logLik -1718.7040 (REML); 5 covariance parameters`\
 `#> `\
 `#> Convergence`\
@@ -513,9 +513,9 @@ without lmmlab:
 
 \
 `fit``$``spec``$``hash`\
-`#> [1] "5e0e40d3cd3753477a2842764e0bbe95"`\
+`#> [1] "7e260a6fe05c2ba32ffbefebd08b5d6f"`\
 [`lmm_code`](../reference/lmm_code.md)`(``fit``$``spec``, ``fit``$``engine``)`\
-`#> # lmmlab spec 5e0e40d3 | marginal | gaussian (identity link) | engine: mmrm`\
+`#> # lmmlab spec 7e260a6f | marginal | gaussian (identity link) | engine: mmrm`\
 `` #> # expects a long-format data frame called `data` ``\
 `#> data[["USUBJID"]] <- factor(data[["USUBJID"]])`\
 `#> data[["AVISIT"]] <- factor(data[["AVISIT"]], levels = c("VIS1", "VIS2", "VIS3", "VIS4"))`\

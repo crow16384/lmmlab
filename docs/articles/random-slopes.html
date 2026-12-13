@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas.html">Atlas of G/R structures</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas-ru.html">Атлас структур G/R (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -130,8 +132,6 @@ ten consecutive days of sleep deprivation.</p>
 <span><span class="co">#&gt;   group          -</span></span>
 <span><span class="co">#&gt;   baseline       -</span></span>
 <span><span class="co">#&gt;   covariates     -</span></span>
-<span><span class="co">#&gt;   cluster_outer  -</span></span>
-<span><span class="co">#&gt;   weights        -</span></span>
 <span><span class="co">#&gt;   ignore         -</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; subjects: 18 | observed responses: 180 | obs/subject: min 10, median 10, max 10</span></span>
@@ -240,7 +240,7 @@ is the Akaike weight.</p>
 <code class="sourceCode R"><span><span class="va">sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_select.html">lmm_select</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="va">sel</span><span class="op">$</span><span class="va">fit</span><span class="op">[[</span><span class="fl">1L</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; &lt;lmm_fit&gt; lme4 | spec a4765823 | status: ok</span></span>
+<span><span class="co">#&gt; &lt;lmm_fit&gt; lme4 | spec ab0e790b | status: ok</span></span>
 <span><span class="co">#&gt;   n = 180 obs, 18 subjects; logLik = -871.8346 (REML)</span></span>
 <span><span class="co">#&gt;   parameters: 2 fixed, 3 covariance | AIC 1749.669  AICc 1749.807  BIC 1759.215</span></span>
 <span><span class="co">#&gt;   IC rule: REML: k = covariance parameters, n = nobs - rank(X)</span></span>
@@ -283,7 +283,7 @@ are too few for a correlated random slope, which shows it:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_diagnose.html">lmm_diagnose</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">study</span><span class="op">)</span></span>
 <span><span class="va">dg</span></span>
-<span><span class="co">#&gt; &lt;lmm_diagnosis&gt; lme4 | spec a4765823 | status ok</span></span>
+<span><span class="co">#&gt; &lt;lmm_diagnosis&gt; lme4 | spec ab0e790b | status ok</span></span>
 <span><span class="co">#&gt;   180 obs, 18 subjects; gaussian family, identity link; logLik -871.8346 (REML); 3 covariance parameters</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Convergence</span></span>
@@ -431,18 +431,18 @@ random-number state of your session is left untouched.</p>
 <span><span class="va">dg_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_diagnose.html">lmm_diagnose</a></span><span class="op">(</span><span class="va">f_n</span>, <span class="va">st</span>, influence <span class="op">=</span> <span class="st">"no"</span>, nsim <span class="op">=</span> <span class="fl">250</span><span class="op">)</span></span>
 <span><span class="va">dg_p</span><span class="op">$</span><span class="va">tests</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"test"</span>, <span class="st">"statistic"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                     test  statistic      p.value</span></span>
-<span><span class="co">#&gt; 1             uniformity 0.06259767 5.737052e-01</span></span>
-<span><span class="co">#&gt; 2               outliers 0.02118644 3.585657e-02</span></span>
-<span><span class="co">#&gt; 3             dispersion 1.46442580 1.035857e-01</span></span>
-<span><span class="co">#&gt; 4                  zeros 1.57060912 8.764940e-02</span></span>
+<span><span class="co">#&gt; 1             uniformity 0.05028079 8.007968e-01</span></span>
+<span><span class="co">#&gt; 2               outliers 0.02542373 7.968127e-03</span></span>
+<span><span class="co">#&gt; 3             dispersion 1.46401150 1.035857e-01</span></span>
+<span><span class="co">#&gt; 4                  zeros 1.55028310 1.035857e-01</span></span>
 <span><span class="co">#&gt; 5 conditional_dispersion 1.58269202 4.141969e-08</span></span>
 <span><span class="va">dg_n</span><span class="op">$</span><span class="va">tests</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"test"</span>, <span class="st">"statistic"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                     test  statistic   p.value</span></span>
-<span><span class="co">#&gt; 1             uniformity 0.06270733 0.4900398</span></span>
-<span><span class="co">#&gt; 2               outliers 0.01271186 0.1314741</span></span>
-<span><span class="co">#&gt; 3             dispersion 1.04194620 0.6693227</span></span>
-<span><span class="co">#&gt; 4                  zeros 1.32794457 0.2071713</span></span>
-<span><span class="co">#&gt; 5 conditional_dispersion 0.77319617 0.9954397</span></span></code></pre></div>
+<span><span class="co">#&gt;                     test  statistic    p.value</span></span>
+<span><span class="co">#&gt; 1             uniformity 0.05502211 0.55776892</span></span>
+<span><span class="co">#&gt; 2               outliers 0.01694915 0.03984064</span></span>
+<span><span class="co">#&gt; 3             dispersion 1.09368697 0.54980080</span></span>
+<span><span class="co">#&gt; 4                  zeros 1.33225209 0.19123506</span></span>
+<span><span class="co">#&gt; 5 conditional_dispersion 0.77319617 0.99543972</span></span></code></pre></div>
 <p>The tests are uniformity of the quantile residuals, outliers
 (observations beyond every simulated value), dispersion (observed
 against simulated sum of squared standardised deviations), the number of

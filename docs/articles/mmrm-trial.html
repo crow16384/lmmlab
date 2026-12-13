@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas.html">Atlas of G/R structures</a></li>
+    <li><a class="dropdown-item" href="../articles/structures-atlas-ru.html">Атлас структур G/R (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas.html">Atlas of diagnostics</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics-atlas-ru.html">Атлас диагностик (RU)</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -310,7 +312,7 @@ it, so you can see what is fitted:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec_ar1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_spec.html">lmm_spec</a></span><span class="op">(</span><span class="va">study</span>, resid <span class="op">=</span> <span class="st">"AR1"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/lmm_code.html">lmm_code</a></span><span class="op">(</span><span class="va">spec_ar1</span>, <span class="st">"nlme"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # lmmlab spec dd6eadac | marginal | gaussian (identity link) | engine: nlme</span></span>
+<span><span class="co">#&gt; # lmmlab spec 22f0e655 | marginal | gaussian (identity link) | engine: nlme</span></span>
 <span><span class="co">#&gt; # expects a long-format data frame called `data`</span></span>
 <span><span class="co">#&gt; data[["USUBJID"]] &lt;- factor(data[["USUBJID"]])</span></span>
 <span><span class="co">#&gt; data[["AVISIT"]] &lt;- factor(data[["AVISIT"]], levels = c("VIS1", "VIS2", "VIS3", "VIS4"))</span></span>
@@ -325,7 +327,7 @@ it, so you can see what is fitted:</p>
 <span><span class="co">#&gt;   na.action = stats::na.omit</span></span>
 <span><span class="co">#&gt; )</span></span>
 <span><span class="fu"><a href="../reference/lmm_code.html">lmm_code</a></span><span class="op">(</span><span class="va">spec_ar1</span>, <span class="st">"glmmTMB"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # lmmlab spec dd6eadac | marginal | gaussian (identity link) | engine: glmmTMB</span></span>
+<span><span class="co">#&gt; # lmmlab spec 22f0e655 | marginal | gaussian (identity link) | engine: glmmTMB</span></span>
 <span><span class="co">#&gt; # expects a long-format data frame called `data`</span></span>
 <span><span class="co">#&gt; data[["USUBJID"]] &lt;- factor(data[["USUBJID"]])</span></span>
 <span><span class="co">#&gt; data[["AVISIT"]] &lt;- factor(data[["AVISIT"]], levels = c("VIS1", "VIS2", "VIS3", "VIS4"))</span></span>
@@ -530,7 +532,7 @@ same in each; the diagnostics below use the group of
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="va">sel</span><span class="op">$</span><span class="va">fit</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="st">"mmrm"</span>, <span class="va">cmp</span><span class="op">$</span><span class="va">groups</span><span class="op">$</span><span class="va">engine</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lmm_diagnose.html">lmm_diagnose</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">study</span><span class="op">)</span></span>
 <span><span class="va">dg</span></span>
-<span><span class="co">#&gt; &lt;lmm_diagnosis&gt; mmrm | spec 5e0e40d3 | status ok</span></span>
+<span><span class="co">#&gt; &lt;lmm_diagnosis&gt; mmrm | spec 7e260a6f | status ok</span></span>
 <span><span class="co">#&gt;   537 obs, 197 subjects; gaussian family, identity link; logLik -1718.7040 (REML); 5 covariance parameters</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Convergence</span></span>
@@ -652,9 +654,9 @@ Read it alongside the covariance panels, not in place of them.</p>
 <code><a href="../reference/lmm_code.html">lmm_code()</a></code> gives the code that fits it without lmmlab:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">spec</span><span class="op">$</span><span class="va">hash</span></span>
-<span><span class="co">#&gt; [1] "5e0e40d3cd3753477a2842764e0bbe95"</span></span>
+<span><span class="co">#&gt; [1] "7e260a6fe05c2ba32ffbefebd08b5d6f"</span></span>
 <span><span class="fu"><a href="../reference/lmm_code.html">lmm_code</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">spec</span>, <span class="va">fit</span><span class="op">$</span><span class="va">engine</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # lmmlab spec 5e0e40d3 | marginal | gaussian (identity link) | engine: mmrm</span></span>
+<span><span class="co">#&gt; # lmmlab spec 7e260a6f | marginal | gaussian (identity link) | engine: mmrm</span></span>
 <span><span class="co">#&gt; # expects a long-format data frame called `data`</span></span>
 <span><span class="co">#&gt; data[["USUBJID"]] &lt;- factor(data[["USUBJID"]])</span></span>
 <span><span class="co">#&gt; data[["AVISIT"]] &lt;- factor(data[["AVISIT"]], levels = c("VIS1", "VIS2", "VIS3", "VIS4"))</span></span>

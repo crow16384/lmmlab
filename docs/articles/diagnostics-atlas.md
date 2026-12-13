@@ -1850,7 +1850,7 @@ wrong is also seen only in part.
 fitted with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.025 (p = 0.988).
+from the uniform distribution: 0.034 (p = 0.924).
 
 **What you see.** The points follow the diagonal from the lower left
 corner to the upper right, with small wobbles.
@@ -1871,8 +1871,8 @@ as well, because this one can look good when the mean is wrong.
 a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.216 (p = 0.004). Share of the quantile
-residuals below 0.1: 27%; above 0.9: 14% (10% each under a correct
+from the uniform distribution: 0.213 (p = 0.004). Share of the quantile
+residuals below 0.1: 28%; above 0.9: 14% (10% each under a correct
 model).
 
 **What you see.** The curve runs below the diagonal at the left, above
@@ -1897,8 +1897,8 @@ draw the plot again. The dispersion check tells how large the excess is.
 with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.221 (p = 0.004). Share of the quantile
-residuals below 0.1: 30%; above 0.9: 17% (10% each under a correct
+from the uniform distribution: 0.210 (p = 0.004). Share of the quantile
+residuals below 0.1: 30%; above 0.9: 15% (10% each under a correct
 model).
 
 **What you see.** The same S as for overdispersion, with a strong bend
@@ -1923,8 +1923,8 @@ or a hurdle; a negative binomial model may take care of part of it.
 (binomial with 5 trials); fitted with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.095 (p = 0.004). Share of the quantile
-residuals between 0.4 and 0.6: 27% (20% under a correct model).
+from the uniform distribution: 0.090 (p = 0.004). Share of the quantile
+residuals between 0.4 and 0.6: 22% (20% under a correct model).
 
 **What you see.** The curve runs above the diagonal at the left, below
 it at the right and is flat in the middle. The deviation is smaller than
@@ -1950,8 +1950,8 @@ intervals of the predictions are too wide.
 fitted with a straight line in time.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.086 (p = 0.096). The mean quantile
-residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2); 0.5 under
+from the uniform distribution: 0.085 (p = 0.076). The mean quantile
+residual by visit runs from 0.28 (visit 5) to 0.66 (visit 2); 0.5 under
 a correct model.
 
 **What you see.** The points follow the line closely, with a slight
@@ -1997,8 +1997,8 @@ first and last bars wobble.
 fitted with a Poisson model.
 
 *In this example.* Kolmogorov-Smirnov distance of the quantile residuals
-from the uniform distribution: 0.025 (p = 0.988). Share of the quantile
-residuals below 0.1: 10%; above 0.9: 8% (10% each under a correct
+from the uniform distribution: 0.034 (p = 0.924). Share of the quantile
+residuals below 0.1: 11%; above 0.9: 9% (10% each under a correct
 model).
 
 **What you see.** All ten bars are near the orange line at height 1,
@@ -2017,9 +2017,9 @@ without a trend.
 *Simulated study:* Overdispersed counts (negative binomial); fitted with
 a Poisson model.
 
-*In this example.* Share of the quantile residuals below 0.1: 27%; above
+*In this example.* Share of the quantile residuals below 0.1: 28%; above
 0.9: 14% (10% each under a correct model). Share of the quantile
-residuals between 0.4 and 0.6: 11% (20% under a correct model).
+residuals between 0.4 and 0.6: 14% (20% under a correct model).
 
 **What you see.** The first and the last bars are well above the line,
 the first much higher, and the bars between them are below it: a U.
@@ -2040,7 +2040,7 @@ binomial) or an observation-level random effect.
 with a Poisson model.
 
 *In this example.* Share of the quantile residuals below 0.1: 30%; above
-0.9: 17% (10% each under a correct model).
+0.9: 15% (10% each under a correct model).
 
 **What you see.** The first bar is about three times the height of the
 line, the last bar is also above it, and most of the others are below.
@@ -2061,7 +2061,7 @@ check); add zero inflation or a hurdle part.
 (binomial with 5 trials); fitted with a Poisson model.
 
 *In this example.* Share of the quantile residuals between 0.4 and 0.6:
-27% (20% under a correct model). Share of the quantile residuals below
+22% (20% under a correct model). Share of the quantile residuals below
 0.1: 5%; above 0.9: 3% (10% each under a correct model).
 
 **What you see.** The bars at both ends are well below the line, the
@@ -2108,9 +2108,9 @@ not for every bump.
 fitted with a Poisson model.
 
 *In this example.* Quartiles of the quantile residuals in the lowest
-tenth of the predicted means: 0.31 and 0.78; in the highest tenth: 0.31
-and 0.75 (0.25 and 0.75 under a correct model). Share of the quantile
-residuals between the quartiles 0.25 and 0.75: 51% (50% under a correct
+tenth of the predicted means: 0.36 and 0.83; in the highest tenth: 0.20
+and 0.66 (0.25 and 0.75 under a correct model). Share of the quantile
+residuals between the quartiles 0.25 and 0.75: 50% (50% under a correct
 model).
 
 **What you see.** The three orange lines run close to the dashed ones,
@@ -2131,9 +2131,9 @@ means.
 a Poisson model.
 
 *In this example.* Quartiles of the quantile residuals in the lowest
-tenth of the predicted means: 0.15 and 0.65; in the highest tenth: 0.04
-and 0.71 (0.25 and 0.75 under a correct model). Share of the quantile
-residuals between the quartiles 0.25 and 0.75: 31% (50% under a correct
+tenth of the predicted means: 0.13 and 0.68; in the highest tenth: 0.05
+and 0.72 (0.25 and 0.75 under a correct model). Share of the quantile
+residuals between the quartiles 0.25 and 0.75: 32% (50% under a correct
 model).
 
 **What you see.** The orange lines lie lower than the dashed ones along
@@ -2159,9 +2159,9 @@ random effect.
 (binomial with 5 trials); fitted with a Poisson model.
 
 *In this example.* Quartiles of the quantile residuals in the lowest
-tenth of the predicted means: 0.28 and 0.76; in the highest tenth: 0.35
-and 0.70 (0.25 and 0.75 under a correct model). Share of the quantile
-residuals between the quartiles 0.25 and 0.75: 60% (50% under a correct
+tenth of the predicted means: 0.33 and 0.73; in the highest tenth: 0.29
+and 0.72 (0.25 and 0.75 under a correct model). Share of the quantile
+residuals between the quartiles 0.25 and 0.75: 64% (50% under a correct
 model).
 
 **What you see.** The lower and upper orange lines lie closer to the
@@ -2184,9 +2184,9 @@ family when the number of trials is known.
 fitted with a straight line in time.
 
 *In this example.* Quartiles of the quantile residuals in the lowest
-tenth of the predicted means: 0.20 and 0.67; in the highest tenth: 0.20
-and 0.58 (0.25 and 0.75 under a correct model). The mean quantile
-residual by visit runs from 0.29 (visit 5) to 0.65 (visit 2); 0.5 under
+tenth of the predicted means: 0.26 and 0.73; in the highest tenth: 0.07
+and 0.48 (0.25 and 0.75 under a correct model). The mean quantile
+residual by visit runs from 0.28 (visit 5) to 0.66 (visit 2); 0.5 under
 a correct model.
 
 **What you see.** The median line starts well below the dashed line at
@@ -2233,7 +2233,7 @@ fitted with a Poisson model.
 
 *In this example.* The mean quantile residual by visit runs from 0.46
 (visit 1) to 0.53 (visit 0); 0.5 under a correct model. Share of the
-quantile residuals between the quartiles 0.25 and 0.75: 51% (50% under a
+quantile residuals between the quartiles 0.25 and 0.75: 50% (50% under a
 correct model).
 
 **What you see.** At every visit the box is centred near the horizontal
@@ -2253,8 +2253,8 @@ The diamonds lie near the medians.
 *Simulated study:* The log-mean of the counts rises and falls in time;
 fitted with a straight line in time.
 
-*In this example.* The mean quantile residual by visit runs from 0.29
-(visit 5) to 0.65 (visit 2); 0.5 under a correct model.
+*In this example.* The mean quantile residual by visit runs from 0.28
+(visit 5) to 0.66 (visit 2); 0.5 under a correct model.
 
 **What you see.** The diamonds are low at the first and the last visit
 (about 0.3) and high at the third and the fourth (above 0.6).
@@ -2276,9 +2276,9 @@ this plot is the one that shows the problem.
 *Simulated study:* Overdispersed counts (negative binomial); fitted with
 a Poisson model.
 
-*In this example.* The mean quantile residual by visit runs from 0.40
-(visit 1) to 0.42 (visit 5); 0.5 under a correct model. Share of the
-quantile residuals between the quartiles 0.25 and 0.75: 31% (50% under a
+*In this example.* The mean quantile residual by visit runs from 0.41
+(visit 2) to 0.42 (visit 5); 0.5 under a correct model. Share of the
+quantile residuals between the quartiles 0.25 and 0.75: 32% (50% under a
 correct model).
 
 **What you see.** The boxes are taller than half of the plot at every
@@ -2302,7 +2302,7 @@ or an observation-level random effect.
 (binomial with 5 trials); fitted with a Poisson model.
 
 *In this example.* Share of the quantile residuals between the quartiles
-0.25 and 0.75: 60% (50% under a correct model).
+0.25 and 0.75: 64% (50% under a correct model).
 
 **What you see.** The boxes are much shorter than half of the plot at
 every visit, with few dots near 0 and near 1.
@@ -2348,7 +2348,7 @@ fitted with a Poisson model.
 
 *In this example.* 0 of the 10 bins have an interval of the observed
 mean that does not contain the predicted mean; the largest gap between
-the observed and the predicted mean is 0.65.
+the observed and the predicted mean is 1.05.
 
 **What you see.** The ten points lie on the diagonal or close to it, and
 the grey bars cross the diagonal.
@@ -2370,7 +2370,7 @@ variance and the zeros are right; see the dispersion and zero checks.
 
 *In this example.* 4 of the 10 bins have an interval of the observed
 mean that does not contain the predicted mean; the largest gap between
-the observed and the predicted mean is 1.03.
+the observed and the predicted mean is 0.97.
 
 **What you see.** The points at the ends are below the diagonal, those
 in the middle are above it, and for several groups the diagonal passes
@@ -2392,9 +2392,9 @@ model fails.
 *Simulated study:* Overdispersed counts (negative binomial); fitted with
 a Poisson model.
 
-*In this example.* 0 of the 10 bins have an interval of the observed
+*In this example.* 1 of the 10 bins have an interval of the observed
 mean that does not contain the predicted mean; the largest gap between
-the observed and the predicted mean is 1.28.
+the observed and the predicted mean is 1.96.
 
 **What you see.** The points lie along the diagonal and the bars cross
 it, as in the healthy example.
@@ -2439,7 +2439,7 @@ model.
 *Simulated study:* Binary responses, a logistic trend in time and a
 random intercept; fitted with a logistic model.
 
-*In this example.* 3 of the 26 bins lie outside the dashed lines (about
+*In this example.* 2 of the 26 bins lie outside the dashed lines (about
 one in twenty does by chance in a correct model).
 
 **What you see.** Almost all points lie inside the dashed lines, with no
@@ -2459,7 +2459,7 @@ shares.
 *Simulated study:* The probability jumps at the last visit; fitted with
 a straight line in time on the logit scale.
 
-*In this example.* 12 of the 26 bins lie outside the dashed lines (about
+*In this example.* 9 of the 26 bins lie outside the dashed lines (about
 one in twenty does by chance in a correct model).
 
 **What you see.** Many points lie outside the dashed lines, far more
@@ -2532,8 +2532,8 @@ as the number of simulations allows, 0.008 for 250.
 *Simulated study:* Counts from a Poisson model with a random intercept;
 fitted with a Poisson model.
 
-*In this example.* Dispersion ratio 1.08 (1 for a correct model, above 1
-for overdispersion), simulation p = 0.550. Conditional dispersion ratio
+*In this example.* Dispersion ratio 1.10 (1 for a correct model, above 1
+for overdispersion), simulation p = 0.534. Conditional dispersion ratio
 0.82 (1 for a correct model), p = 0.993.
 
 **What you see.** The orange line lies inside the histogram, near its
@@ -2552,8 +2552,8 @@ centre.
 *Simulated study:* Overdispersed counts (negative binomial); fitted with
 a Poisson model.
 
-*In this example.* Dispersion ratio 2.03 (1 for a correct model, above 1
-for overdispersion), simulation p = 0.024. Conditional dispersion ratio
+*In this example.* Dispersion ratio 1.89 (1 for a correct model, above 1
+for overdispersion), simulation p = 0.080. Conditional dispersion ratio
 4.57 (1 for a correct model), p below 0.0001.
 
 **What you see.** The orange line lies far right of the simulated
@@ -2596,8 +2596,8 @@ model that allows a variance below the mean.
 *Simulated study:* A third of the counts are structural zeros; fitted
 with a Poisson model.
 
-*In this example.* Dispersion ratio 1.74 (1 for a correct model, above 1
-for overdispersion), simulation p = 0.120. Conditional dispersion ratio
+*In this example.* Dispersion ratio 1.78 (1 for a correct model, above 1
+for overdispersion), simulation p = 0.064. Conditional dispersion ratio
 2.32 (1 for a correct model), p below 0.0001.
 
 **What you see.** The orange line lies to the right of the middle of the
@@ -2642,7 +2642,7 @@ sets.
 fitted with a Poisson model.
 
 *In this example.* Observed zeros: 17; the average over the simulated
-data sets: 13 (p = 0.398).
+data sets: 13 (p = 0.343).
 
 **What you see.** The orange line lies among the simulated values.
 
@@ -2682,8 +2682,8 @@ again; if too many remain, use a model with zero inflation or a hurdle.
 a Poisson model.
 
 *In this example.* Observed zeros: 149; the average over the simulated
-data sets: 52 (p = 0.008). Dispersion ratio 2.03 (1 for a correct model,
-above 1 for overdispersion), simulation p = 0.024.
+data sets: 51 (p = 0.008). Dispersion ratio 1.89 (1 for a correct model,
+above 1 for overdispersion), simulation p = 0.080.
 
 **What you see.** The orange line is again far to the right, at about
 three times the simulated number.
@@ -2706,7 +2706,7 @@ the overdispersion.
 (binomial with 5 trials); fitted with a Poisson model.
 
 *In this example.* Observed zeros: 21; the average over the simulated
-data sets: 46 (p = 0.008).
+data sets: 45 (p = 0.008).
 
 **What you see.** The orange line is to the left of the histogram, at
 about half of the simulated number.
