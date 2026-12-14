@@ -1,3 +1,17 @@
+# lmmlab 0.1.0
+
+[English](NEWS.md) | [Русский](https://meguty.github.io/lmmlab/NEWS-ru.html)
+
+## New features
+
+* Add Russian companions for the getting-started, application, clinical-trial, random-slopes and component-times guides, and publish the Russian README and release notes.
+* Add English/Russian language switching for every paired article on the pkgdown site.
+* Bring the Russian component-times vignette into line with the English guide, including all executable examples.
+
+## Fixes
+
+* Make `scripts/run-doc-code.R` honor knitr chunk `code=` overrides, so examples using displayed external code execute as they do when knitted.
+
 # lmmlab 0.0.9
 
 ## New features

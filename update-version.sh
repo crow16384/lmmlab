@@ -163,7 +163,7 @@ grep -rn "[0-9]\+\.[0-9]\+\.[0-9]\+" vignettes/*.Rmd 2>/dev/null | grep -i "lmml
 if [[ "$REBUILD" == "1" ]]; then
     echo -e "${YELLOW}Rebuilding pkgdown site (offline Rscript build-docs.R)...${NC}"
     Rscript build-docs.R || { echo -e "${RED}Error: site build failed${NC}" >&2; exit 1; }
-    grep -qF "Version ${VERSION}" docs/index.html \
+    grep -qF "${VERSION}</small>" docs/index.html \
         && echo -e "${GREEN}OK  docs/index.html navbar releases shows Version ${VERSION}${NC}" \
         || echo -e "${YELLOW}WARN docs/index.html navbar does NOT show Version ${VERSION}${NC}" >&2
 fi

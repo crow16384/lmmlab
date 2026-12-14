@@ -1,5 +1,8 @@
 # lmmlab
 
+[English](README.md) \|
+[Русский](https://meguty.github.io/lmmlab/articles/lmmlab-ru.html)
+
 A guided, deterministic workflow for longitudinal linear and generalized
 linear mixed models. lmmlab takes a data set through variable roles, a
 model specification, a grid of candidate covariance structures (residual

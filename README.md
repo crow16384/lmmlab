@@ -1,5 +1,7 @@
 # lmmlab <img src="man/figures/logo.png" align="right" height="139" alt="lmmlab logo" />
 
+[English](README.md) | [Русский](https://meguty.github.io/lmmlab/articles/lmmlab-ru.html)
+
 A guided, deterministic workflow for longitudinal linear and generalized linear mixed models.
 lmmlab takes a data set through variable roles, a model specification, a grid of candidate covariance
 structures (residual and random-effect), fits with `mmrm`, `nlme`, `lme4` and `glmmTMB`, a comparison that

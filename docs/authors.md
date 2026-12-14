@@ -7,11 +7,11 @@
 ## Citation
 
 Larchenko V (2026). *lmmlab: Deterministic Model Selection for
-Longitudinal Mixed Models*. R package version 0.0.9.
+Longitudinal Mixed Models*. R package version 0.1.0.
 
 @Manual{,\
   title = {lmmlab: Deterministic Model Selection for Longitudinal Mixed Models},\
   author = {Vladimir Larchenko},\
   year = {2026},\
-  note = {R package version 0.0.9},\
+  note = {R package version 0.1.0},\
 }

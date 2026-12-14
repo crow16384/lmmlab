@@ -1,15 +1,22 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>/404.html</loc></url>
 <url><loc>/LICENSE-text.html</loc></url>
+<url><loc>/NEWS-ru.html</loc></url>
+<url><loc>/README-ru.html</loc></url>
+<url><loc>/articles/app-ru.html</loc></url>
 <url><loc>/articles/app.html</loc></url>
+<url><loc>/articles/component-times-ru.html</loc></url>
 <url><loc>/articles/component-times.html</loc></url>
 <url><loc>/articles/diagnostics-atlas-ru.html</loc></url>
 <url><loc>/articles/diagnostics-atlas.html</loc></url>
 <url><loc>/articles/index.html</loc></url>
+<url><loc>/articles/lmmlab-ru.html</loc></url>
 <url><loc>/articles/lmmlab.html</loc></url>
+<url><loc>/articles/mmrm-trial-ru.html</loc></url>
 <url><loc>/articles/mmrm-trial.html</loc></url>
 <url><loc>/articles/model-selection-ru.html</loc></url>
 <url><loc>/articles/model-selection.html</loc></url>
+<url><loc>/articles/random-slopes-ru.html</loc></url>
 <url><loc>/articles/random-slopes.html</loc></url>
 <url><loc>/articles/spatial-structures-ru.html</loc></url>
 <url><loc>/articles/spatial-structures.html</loc></url>

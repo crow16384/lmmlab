@@ -16,9 +16,17 @@ for (f in args) {
   for (s in starts) {
     e <- close[close > s][1L]
     hdr <- lines[s]
-    if (grepl("eval *= *(FALSE|F)\\b", hdr)) next
+    params_text <- sub("^```\\{r\\s*", "", sub("\\}$", "", hdr))
+    params <- knitr:::parse_params(params_text)
+    if (identical(params$eval, FALSE)) next
     code <- lines[(s + 1L):(e - 1L)]
-    if (grepl("^# *(interactive|not run)", code[1L])) next       # a block that cannot run unattended
+    # knitr evaluates a chunk's `code=` option in place of its literal body.
+    if (!is.null(params$code)) {
+      code <- eval(parse(text = params$code), envir = env)
+      if (is.expression(code)) code <- as.character(code)
+      if (!is.character(code)) stop("chunk `code=` must evaluate to character code: ", hdr)
+    }
+    if (length(code) && grepl("^# *(interactive|not run)", code[1L])) next  # cannot run unattended
     n_chunk <- n_chunk + 1L
     t0 <- proc.time()[[3]]
     show <- identical(Sys.getenv("DOC_SHOW"), "1")

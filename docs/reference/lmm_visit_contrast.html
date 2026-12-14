@@ -8,8 +8,15 @@ p-value. Numeric covariates are reduced to their fitted-data means by the
 reference grid. Factor covariates are averaged according to weights."><meta property="og:image" content="/logo.png"><meta name="theme-color" content="#070b14"><style>.lmm-lang { margin: .5rem 0 1.2rem; font-size: .9rem; } .lmm-lang a, .lmm-lang strong { margin-right: .55rem; }</style><script>
 document.addEventListener('DOMContentLoaded', function () {
   const pairs = {
+    'lmmlab': 'lmmlab-ru',
+    'app': 'app-ru',
+    'model-selection': 'model-selection-ru',
+    'structures-atlas': 'structures-atlas-ru',
     'diagnostics-atlas': 'diagnostics-atlas-ru',
-    'spatial-structures': 'spatial-structures-ru'
+    'mmrm-trial': 'mmrm-trial-ru',
+    'random-slopes': 'random-slopes-ru',
+    'spatial-structures': 'spatial-structures-ru',
+    'component-times': 'component-times-ru'
   };
   const name = location.pathname.split('/').pop().replace('.html', '');
   const base = Object.keys(pairs).find(key => key === name || pairs[key] === name);
@@ -35,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <a class="navbar-brand me-2" href="../index.html">lmmlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.0.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,8 +55,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Start here</h6></li>
+    <li><a class="dropdown-item" href="../NEWS-ru.html">Журнал изменений (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/lmmlab.html">Getting started</a></li>
+    <li><a class="dropdown-item" href="../articles/lmmlab-ru.html">Начало работы (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/app.html">The application</a></li>
+    <li><a class="dropdown-item" href="../articles/app-ru.html">Приложение (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection.html">Step-by-step model selection</a></li>
     <li><a class="dropdown-item" href="../articles/model-selection-ru.html">Подбор модели в GUI (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/structures-atlas.html">Atlas of G/R structures</a></li>
@@ -59,9 +69,12 @@ document.addEventListener('DOMContentLoaded', function () {
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked analyses</h6></li>
     <li><a class="dropdown-item" href="../articles/mmrm-trial.html">A clinical-trial analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/mmrm-trial-ru.html">Анализ клинического исследования (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/random-slopes.html">Random intercepts and slopes, and a count model</a></li>
+    <li><a class="dropdown-item" href="../articles/random-slopes-ru.html">Случайные наклоны и счётные данные (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures.html">Continuous time and spatial covariance</a></li>
     <li><a class="dropdown-item" href="../articles/component-times.html">Separate time variables in one model</a></li>
+    <li><a class="dropdown-item" href="../articles/component-times-ru.html">Разные переменные времени (RU)</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-structures-ru.html">Пространственные структуры (RU)</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">

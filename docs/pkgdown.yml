@@ -2,17 +2,22 @@ pandoc: '3.14'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  app-ru: app-ru.html
   app: app.html
+  component-times-ru: component-times-ru.html
   component-times: component-times.html
   diagnostics-atlas-ru: diagnostics-atlas-ru.html
   diagnostics-atlas: diagnostics-atlas.html
+  lmmlab-ru: lmmlab-ru.html
   lmmlab: lmmlab.html
+  mmrm-trial-ru: mmrm-trial-ru.html
   mmrm-trial: mmrm-trial.html
   model-selection-ru: model-selection-ru.html
   model-selection: model-selection.html
+  random-slopes-ru: random-slopes-ru.html
   random-slopes: random-slopes.html
   spatial-structures-ru: spatial-structures-ru.html
   spatial-structures: spatial-structures.html
   structures-atlas-ru: structures-atlas-ru.html
   structures-atlas: structures-atlas.html
-last_built: 2026-12-13T08:14Z
+last_built: 2026-12-14T14:15Z

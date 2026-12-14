@@ -28,8 +28,15 @@ template:
       <script>
       document.addEventListener('DOMContentLoaded', function () {
         const pairs = {
+          'lmmlab': 'lmmlab-ru',
+          'app': 'app-ru',
+          'model-selection': 'model-selection-ru',
+          'structures-atlas': 'structures-atlas-ru',
           'diagnostics-atlas': 'diagnostics-atlas-ru',
-          'spatial-structures': 'spatial-structures-ru'
+          'mmrm-trial': 'mmrm-trial-ru',
+          'random-slopes': 'random-slopes-ru',
+          'spatial-structures': 'spatial-structures-ru',
+          'component-times': 'component-times-ru'
         };
         const name = location.pathname.split('/').pop().replace('.html', '');
         const base = Object.keys(pairs).find(key => key === name || pairs[key] === name);
@@ -64,10 +71,16 @@ navbar:
       text: Articles
       menu:
         - text: "Start here"
+        - text: Журнал изменений (RU)
+          href: NEWS-ru.html
         - text: Getting started
           href: articles/lmmlab.html
+        - text: Начало работы (RU)
+          href: articles/lmmlab-ru.html
         - text: The application
           href: articles/app.html
+        - text: Приложение (RU)
+          href: articles/app-ru.html
         - text: Step-by-step model selection
           href: articles/model-selection.html
         - text: Подбор модели в GUI (RU)
@@ -84,21 +97,29 @@ navbar:
         - text: "Worked analyses"
         - text: A clinical-trial analysis
           href: articles/mmrm-trial.html
+        - text: Анализ клинического исследования (RU)
+          href: articles/mmrm-trial-ru.html
         - text: Random intercepts and slopes, and a count model
           href: articles/random-slopes.html
+        - text: Случайные наклоны и счётные данные (RU)
+          href: articles/random-slopes-ru.html
         - text: Continuous time and spatial covariance
           href: articles/spatial-structures.html
         - text: Separate time variables in one model
           href: articles/component-times.html
+        - text: Разные переменные времени (RU)
+          href: articles/component-times-ru.html
         - text: Пространственные структуры (RU)
           href: articles/spatial-structures-ru.html
 articles:
   - title: Start here
-    contents: [lmmlab, app, model-selection, model-selection-ru, structures-atlas, structures-atlas-ru, diagnostics-atlas, diagnostics-atlas-ru]
+    contents: [lmmlab, lmmlab-ru, app, app-ru, model-selection, model-selection-ru, structures-atlas, structures-atlas-ru, diagnostics-atlas, diagnostics-atlas-ru]
   - title: Worked analyses
-    contents: [mmrm-trial, random-slopes, spatial-structures, spatial-structures-ru, component-times]
+    contents: [mmrm-trial, mmrm-trial-ru, random-slopes, random-slopes-ru, spatial-structures, spatial-structures-ru, component-times, component-times-ru]
 news:
   releases:
+  - text: "Version 0.1.0"
+    href: news/index.html#lmmlab-010
   - text: "Version 0.0.9"
     href: news/index.html#lmmlab-009
   - text: "Version 0.0.8"
