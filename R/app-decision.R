@@ -67,8 +67,9 @@
   alternatives <- alternatives[order(alternatives$rank), , drop = FALSE]
   columns <- c("job", "structure", "engine", "status", cmp$criterion, "delta", "gr_status", "gr_joint_rank", "gr_min_angle_deg")
   alternatives <- alternatives[, intersect(columns, names(alternatives)), drop = FALSE]
-  if (nrow(alternatives) && !is.null(cmp$gr)) {
-    alternatives$gr_detail <- cmp$gr$detail[match(alternatives$job, cmp$gr$job)]
+  gr <- cmp[["gr"]]
+  if (nrow(alternatives) && !is.null(gr)) {
+    alternatives$gr_detail <- gr$detail[match(alternatives$job, gr$job)]
   }
   related_jobs <- c(sel$chosen, alternatives$job)
   plan_notes <- st$plan$jobs$cohort_reason[match(related_jobs, st$plan$jobs$job)]

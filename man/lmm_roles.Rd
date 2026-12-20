@@ -19,7 +19,7 @@ Roles: \code{response}, \code{subject}, \code{time_cont} (continuous time), \cod
 (visit factor), \code{group} (treatment/exposure), \code{baseline}, \code{covariates},
 \code{ignore}. \code{time_cont} and \code{time_cat} may name the same column (two forms
 of one variable) or two
-different columns. Pass \code{NULL} to clear a role of an existing \code{lmm_study}.
+different columns. Continuous time cannot contain infinite values. Pass \code{NULL} to clear a role of an existing \code{lmm_study}.
 }
 \examples{
 trees <- as.data.frame(datasets::Loblolly)

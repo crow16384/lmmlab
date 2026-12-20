@@ -235,12 +235,19 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   err <- tryCatch({
     withCallingHandlers({
       exprs <- parse(text = code)
-      if (.needs_fit_data_validation(spec)) {
-        # The final expression is the engine call; validate after the same preparation.
-        eval(exprs[-length(exprs)], env)
-        .validate_fit_data(env$data, spec)
-        eval(exprs[[length(exprs)]], env)
-      } else eval(exprs, env)
+      # The final expression is the engine call; validate after the same preparation.
+      eval(exprs[-length(exprs)], env)
+      if (.needs_fit_data_validation(spec)) .validate_fit_data(env$data, spec)
+      fit_expr <- exprs[[length(exprs)]]
+      if (!is.null(control) && engine %in% c("nlme", "glmmTMB")) {
+        # Capture the evaluated control without evaluating user code a second time.
+        ctl_expr <- fit_expr[[3L]][["control"]]
+        if (!is.null(ctl_expr)) {
+          fit_expr[[3L]][["control"]] <- substitute(.lmmlab_control <- value, list(value = ctl_expr))
+        }
+        eval(fit_expr, env)
+        if (!is.null(ctl_expr)) env$fit$call$control <- ctl_expr
+      } else eval(fit_expr, env)
     },
       warning = function(w) { warns <<- c(warns, conditionMessage(w)); invokeRestart("muffleWarning") },
       message = function(m) { msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage") })
@@ -251,6 +258,16 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
   ex <- tryCatch(ad$extract(env$fit, env$data, spec), error = function(e) e)
   if (inherits(ex, "error")) {
     return(.finish_error(rec, paste0("result extraction failed: ", conditionMessage(ex)), warns, msgs, secs))
+  }
+  ctl <- env$.lmmlab_control
+  if (!is.null(ctl)) {
+    if (engine == "nlme" && !is.null(ctl$opt)) ex$optimizer <- ctl$opt
+    if (engine == "glmmTMB" && !is.null(ctl$optimizer)) {
+      ex$optimizer <- if (identical(ctl$optimizer, stats::nlminb)) "nlminb"
+      else if (identical(ctl$optimizer, stats::optim)) {
+        paste("optim", if (is.null(ctl$optArgs$method)) "Nelder-Mead" else ctl$optArgs$method)
+      } else "custom optimizer (see control)"
+    }
   }
   rec$contrast_data <- .contrast_predictors(spec, env$data, ex$frame$.row)
   .finish_ok(rec, env$fit, ex, warns, msgs, secs, spec)
@@ -274,10 +291,10 @@ lmm_fit <- function(spec, study, engine = NULL, control = NULL) {
 
 # Recover the fitted labels from native objects in records saved by earlier versions.
 .fitted_visit_levels <- function(fit) {
-  levels <- switch(fit$engine,
+  fitted_levels <- switch(fit$engine,
     mmrm = rownames(fit$native$cov),
     glmmTMB = levels(.tmb_visit_factor(fit$native, fit$spec)))
-  if (is.null(levels)) fit$time_levels else levels
+  if (is.null(fitted_levels)) fit$time_levels else fitted_levels
 }
 
 .finish_ok <- function(rec, native, ex, warns, msgs, secs, spec) {

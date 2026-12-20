@@ -46,7 +46,7 @@ lmm_residuals <- function(fit, type = c("marginal", "conditional", "pearson", "c
   r <- fr$observed - fr$fitted
   nongauss <- fit$family != "gaussian"
   if (type == "cholesky" && nongauss) {
-    .abort("Decorrelated (Cholesky) residuals are defined for Gaussian models; non-Gaussian diagnostics use simulated quantile residuals (planned).",
+    .abort("Decorrelated (Cholesky) residuals are defined for Gaussian models; non-Gaussian diagnostics use simulated quantile residuals via lmm_diagnose().",
            "lmmlab_not_available")
   }
   if (type == "conditional") {

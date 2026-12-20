@@ -51,11 +51,12 @@
     .abort("At least two treatment groups must occur in the fitted rows.", "lmmlab_not_available")
   }
 
-  terms <- attr(stats::terms(form), "factors")
+  term_spec <- stats::terms(form)
+  terms <- attr(term_spec, "factors")
   expressions <- lapply(rownames(terms), str2lang)
   term_vars <- lapply(expressions, all.vars)
   coerced_factors <- unlist(lapply(expressions, function(x) {
-    if (is.call(x) && tail(all.names(x[[1L]]), 1L) %in% c("factor", "as.factor", "ordered") &&
+    if (is.call(x) && utils::tail(all.names(x[[1L]]), 1L) %in% c("factor", "as.factor", "ordered") &&
         is.symbol(x[[2L]])) as.character(x[[2L]])
   }), use.names = FALSE)
   is_categorical <- function(x) is.factor(x) || is.character(x) || is.logical(x)
@@ -69,10 +70,9 @@
   bare_time <- vapply(expressions, function(x) is.symbol(x) && identical(as.character(x), time), logical(1))
   uses_group <- vapply(term_vars, function(x) group %in% x, logical(1))
   visit_terms <- vapply(term_vars, function(x) visit %in% x, logical(1))
-  group_visit_interaction <- any(uses_group & visit_terms & vapply(expressions, function(x) {
-    is.call(x) && identical(as.character(x[[1L]]), ":") &&
-      group %in% all.vars(x) && visit %in% all.vars(x)
-  }, logical(1)))
+  group_visit_interaction <- any(attr(term_spec, "order") > 1L &
+                                 colSums(terms[visit_terms, , drop = FALSE] > 0) > 0 &
+                                 colSums(terms[uses_group, , drop = FALSE] > 0) > 0)
   interaction <- any(colSums(terms[uses_time, , drop = FALSE] > 0) > 0 &
                      colSums(terms[uses_group, , drop = FALSE] > 0) > 0)
   reasons <- c(visits = if (has_visit) "" else "The fixed-effects formula needs a categorical visit term.",

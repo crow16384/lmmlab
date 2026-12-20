@@ -30,6 +30,7 @@
   add("R010", "FEW_SUBJECTS",            "warning", "Fewer than 10 subjects; covariance estimates will be unstable.")
   add("R011", "TOO_FEW_SUBJECTS",        "error",   "Fewer than 2 subjects.")
   add("R012", "TIME_CONT_FEW_DISTINCT",  "note",    "Continuous time has few distinct values; a visit factor (time_cat) may be more natural.")
+  add("R013", "NON_FINITE_TIME_CONT",     "error",   "Continuous time contains infinite values.")
   # data checks given roles
   add("C001", "DUPLICATE_SUBJECT_TIME",  "error",   "More than one row per subject and time point.")
   add("C002", "MISSING_KEY_VALUE",       "error",   "Missing subject or time value.")

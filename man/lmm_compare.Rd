@@ -19,13 +19,13 @@ lmm_compare(
 
 \item{criterion}{\code{"BIC"} (default), \code{"AICc"} or \code{"AIC"}.}
 
-\item{corridor}{Width of the near-equivalence corridor, in criterion units.}
+\item{corridor}{Width of the near-equivalence corridor, in criterion units (finite and non-negative).}
 
 \item{force}{Job ids to rank although their status excludes them.}
 
 \item{pool_engines}{Compare Gaussian fits across engines.}
 
-\item{equiv_tol}{Tolerance for equivalent candidates.}
+\item{equiv_tol}{Tolerance for equivalent candidates (finite and non-negative).}
 
 \item{gr_diagnostics}{If \code{TRUE}, compute local G/R sensitivity for supported mixed
 Gaussian fits within the corridor of each group. The diagnostics are advisory.}

@@ -72,8 +72,8 @@ lmm_ranef <- function(fit) {
   n <- as.integer(table(k)); tot <- fit$n_subjects
   tab <- data.frame(point = levels(k), n_obs = n, n_subjects = as.integer(tapply(fr$subject, k, function(z) length(unique(z)))),
                     stringsAsFactors = FALSE)
-  tab$pct_of_subjects <- 100 * tab$n_subjects / tot
   tab$n_subjects[is.na(tab$n_subjects)] <- 0L
+  tab$pct_of_subjects <- 100 * tab$n_subjects / tot
   rows_total <- if (!is.null(study)) nrow(study$data_obj$data) else NA_integer_
   list(by_point = tab, n_subjects = tot, rows_in_data = rows_total, rows_used = fit$nobs,
        rows_dropped = if (is.na(rows_total)) NA_integer_ else rows_total - fit$nobs)
@@ -165,21 +165,22 @@ lmm_ranef <- function(fit) {
 .diag_variogram <- function(fit, max_bins = 20L) {
   fr <- fit$frame; mats <- lmm_cov_matrices(fit)
   r <- lmm_residuals(fit, "marginal")$residual
-  lag <- numeric(); emp <- numeric(); mod <- numeric()
-  for (s in names(mats)) {
-    ix <- which(fr$subject == s); V <- mats[[s]]$V
-    if (length(ix) < 2L || is.null(V)) next
-    tt <- if (is.null(fr$correlation_time)) fr$time[ix] else fr$correlation_time[ix]
-    rr <- r[ix]
-    for (a in 1:(length(ix) - 1L)) for (b in (a + 1L):length(ix)) {
-      lag <- c(lag, abs(tt[a] - tt[b])); emp <- c(emp, 0.5 * (rr[a] - rr[b])^2)
-      mod <- c(mod, 0.5 * (V[a, a] + V[b, b] - 2 * V[a, b]))
-    }
-  }
-  if (!length(lag)) return(data.frame(lag = numeric(), empirical = numeric(), model = numeric(), n = integer()))
+  time <- if (is.null(fr$correlation_time)) fr$time else fr$correlation_time
+  by_subject <- split(seq_len(nrow(fr)), fr$subject)
+  pairs <- lapply(names(mats), function(s) {
+    ix <- by_subject[[s]]; V <- mats[[s]]$V
+    if (length(ix) < 2L || is.null(V)) return(NULL)
+    ij <- utils::combn(length(ix), 2L)
+    a <- ij[1L, ]; b <- ij[2L, ]; v <- diag(V)
+    data.frame(lag = abs(time[ix[a]] - time[ix[b]]),
+               emp = 0.5 * (r[ix[a]] - r[ix[b]])^2,
+               mod = 0.5 * (v[a] + v[b] - 2 * V[cbind(a, b)]))
+  })
+  d <- do.call(rbind, pairs)
+  if (is.null(d)) return(data.frame(lag = numeric(), empirical = numeric(), model = numeric(), n = integer()))
+  lag <- d$lag
   key <- round(lag, 8); u <- sort(unique(key))
-  grp <- if (length(u) <= max_bins) match(key, u) else cut(lag, breaks = seq(min(lag) - 1e-9, max(lag) + 1e-9, length.out = max_bins + 1L), labels = FALSE)
-  d <- data.frame(g = grp, lag = lag, emp = emp, mod = mod)
+  d$g <- if (length(u) <= max_bins) match(key, u) else cut(lag, breaks = seq(min(lag) - 1e-9, max(lag) + 1e-9, length.out = max_bins + 1L), labels = FALSE)
   agg <- do.call(rbind, lapply(sort(unique(d$g)), function(g) {
     z <- d[d$g == g, ]
     data.frame(lag = mean(z$lag), empirical = mean(z$emp), model = mean(z$mod), n = nrow(z))
@@ -190,15 +191,19 @@ lmm_ranef <- function(fit) {
 # Autocorrelation of the decorrelated residuals by within-subject lag --------------------------
 .diag_acf <- function(fit, max_lag = NULL) {
   rs <- .diag_residuals(fit)
-  rs <- rs[order(rs$subject, rs$time), ]
+  time <- if (is.null(rs$correlation_time)) rs$time else rs$correlation_time
+  rs <- rs[order(rs$subject, time), ]
   by <- split(rs$cholesky, rs$subject)
   mx <- max(vapply(by, length, 1L)) - 1L
   if (is.null(max_lag)) max_lag <- min(mx, 10L)
   rows <- lapply(seq_len(max(max_lag, 0L)), function(k) {
     a <- unlist(lapply(by, function(z) if (length(z) > k) z[seq_len(length(z) - k)] else NULL))
     b <- unlist(lapply(by, function(z) if (length(z) > k) z[(k + 1L):length(z)] else NULL))
+    keep <- is.finite(a) & is.finite(b)
+    a <- a[keep]; b <- b[keep]
     n <- length(a)
-    data.frame(lag = k, acf = if (n) sum(a * b) / sqrt(sum(a^2) * sum(b^2)) else NA_real_, n_pairs = n,
+    denom <- sqrt(sum(a^2) * sum(b^2))
+    data.frame(lag = k, acf = if (denom > 0) sum(a * b) / denom else NA_real_, n_pairs = n,
                bound = if (n) 1.96 / sqrt(n) else NA_real_)
   })
   do.call(rbind, rows)

@@ -159,7 +159,6 @@ theme_lmmlab <- function(base_size = 11) {
 .p_profiles <- function(d) {
   r <- d$residuals; has_g <- "group" %in% names(r)
   r$grp <- if (has_g) as.character(r$group) else "all"
-  key <- paste(r$grp, r$time)
   m <- stats::aggregate(cbind(observed, fitted) ~ grp + time, data = r, FUN = mean)
   p <- ggplot2::ggplot(r, ggplot2::aes(.data$time, .data$observed)) +
     ggplot2::geom_line(ggplot2::aes(group = .data$subject), colour = "grey70", alpha = 0.5, linewidth = 0.3) +

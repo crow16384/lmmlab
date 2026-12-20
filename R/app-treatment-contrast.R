@@ -14,7 +14,7 @@
       bslib::layout_columns(col_widths = c(4, 4, 4),
         shiny::selectInput("tc_treatment", "Treatment", model$groups, selected = model$groups[2L]),
         shiny::selectInput("tc_reference", "Reference", model$groups, selected = model$groups[1L]),
-        shiny::selectInput("tc_mode", "Comparison", modes, selected = head(c(defaults, "visits"), 1L))),
+        shiny::selectInput("tc_mode", "Comparison", modes, selected = utils::head(c(defaults, "visits"), 1L))),
       shiny::uiOutput("tc_points"))
   })
   output$tc_points <- shiny::renderUI({

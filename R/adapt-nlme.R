@@ -11,8 +11,9 @@
   rows <- if (is_lme) used else names(stats::residuals(fit))
   if (!identical(as.character(rows), as.character(used))) stop("row alignment failed (engine rows differ from complete cases)")
   fv <- if (is_lme) stats::fitted(fit, level = 0) else stats::fitted(fit)
-  fixed <- if (is_lme) stats::formula(fit) else stats::formula(fit)
-  X <- stats::model.matrix(fixed, data[rows, , drop = FALSE])
+  fixed <- stats::formula(fit)
+  X <- stats::model.matrix(fixed, droplevels(data[rows, , drop = FALSE]),
+                           contrasts.arg = fit$contrasts)
   beta <- if (is_lme) nlme::fixef(fit) else stats::coef(fit)
   if (length(fv) != nrow(X) || max(abs(as.numeric(fv) - as.numeric(X %*% beta))) > 1e-6 * max(1, max(abs(fv)))) {
     stop("row alignment failed (marginal fitted values differ from X beta)")

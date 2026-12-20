@@ -42,6 +42,8 @@
 
 .needs_visit <- function(spec) {
   spec$time$term == "cat" ||
+    (identical(spec$time$vis_var, ".lmm_visit") &&
+       ".lmm_visit" %in% all.vars(stats::as.formula(spec$fixed$formula))) ||
     (!is.null(spec$resid) && lmm_cov(spec$resid)$requires == "visit_index")
 }
 

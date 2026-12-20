@@ -61,7 +61,6 @@
   d <- rbind(.atlas_long(a$cov, "Covariance"), .atlas_long(a$cor, "Correlation"))
   d$what <- factor(d$what, levels = c("Covariance", "Correlation"))
   d$label <- formatC(d$value, format = "f", digits = 2L)
-  big <- a$cov[1L] > 0
   ggplot2::ggplot(d, ggplot2::aes(.data$col, .data$row, fill = .data$value)) +
     ggplot2::geom_tile(colour = "white") +
     ggplot2::geom_text(ggplot2::aes(label = .data$label), size = 3.2, colour = "grey10") +

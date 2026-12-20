@@ -506,7 +506,6 @@
       if (is.null(r)) return(FALSE)
       S(r); TRUE
     }
-    need <- function(state, msg) if (!have(state)) .alert(msg, "secondary") else NULL
     if (identical(start, "atlas")) session$onFlushed(function() bslib::nav_select("nav", "atlas", session = session), once = TRUE)
 
     output$goal_complete <- shiny::renderText(if (is.null(goal())) "no" else "yes")
@@ -1094,9 +1093,14 @@
     })
     output$sel_out <- shiny::renderUI({
       if (!have("sel")) return(.alert("The chosen model appears here.", "secondary"))
-      if (!length(st()$sel$fit)) return(shiny::tags$pre(class = "lmm-code", .printed(st()$sel)))
-      f <- st()$sel$fit[[1L]]
-      shiny::tagList(shiny::tags$pre(class = "lmm-code", .printed(st()$sel)),
+      sel <- st()$sel
+      summary <- shiny::tags$pre(class = "lmm-code", .printed(sel))
+      groups <- sel$selection$group
+      g <- input$sel_group
+      if (!length(g) || !g %in% groups) g <- groups[1L]
+      if (!length(groups) || is.null(sel$fit[[g]])) return(summary)
+      f <- sel$fit[[g]]
+      shiny::tagList(summary,
                      shiny::tags$p(class = "small text-muted", "Standalone code of the chosen model:"),
                      shiny::tags$pre(class = "lmm-code", paste(f$code, collapse = "\n")))
     })

@@ -380,7 +380,15 @@ lmm_spec <- function(study, family = NULL, design = NULL, resid = NULL, ranef = 
   if (!is.null(random_time)) core$time$random_var <- random_time
   if (!is.null(correlation_time)) core$time$correlation_var <- correlation_time
   if (!is.null(variance_by)) core$time$variance_by <- variance_by
-  structure(c(core, list(hash = .hash_object(core), engines = eng, defaults = defaults, notes = notes,
+  # Keep the schema-one hash layout independent of the public role slots.
+  hash_core <- core
+  hash_core$roles <- append(core$roles, list(cluster_outer = NA_character_, weights = NA_character_),
+                            after = match("covariates", names(core$roles)))
+  if (identical(mean$source, "user")) {
+    hash_core$fixed$interaction <- TRUE
+    hash_core$fixed$baseline_by_time <- FALSE
+  }
+  structure(c(core, list(hash = .hash_object(hash_core), engines = eng, defaults = defaults, notes = notes,
                          study_name = study$data_obj$name)),
             class = "lmm_spec")
 }

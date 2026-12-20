@@ -52,7 +52,12 @@
   for (b in blocks) {
     v <- diag(b) / scale
     if (any(!is.finite(v)) || any(v < .sing_tol)) add("singular", "a random-effect variance is at the boundary (relative variance < 1e-8)")
-    else if (nrow(b) > 1L && .min_eig(stats::cov2cor(b)) < .sing_tol) add("singular", "random-effect correlation matrix is singular (min eigenvalue < 1e-8)")
+    else if (nrow(b) > 1L) {
+      cor <- stats::cov2cor(b)
+      me <- if (all(is.finite(cor))) .min_eig(cor) else NA_real_
+      if (!is.finite(me)) add("singular", "random-effect correlation matrix is non-finite")
+      else if (me < .sing_tol) add("singular", "random-effect correlation matrix is singular (min eigenvalue < 1e-8)")
+    }
   }
   sm <- summary(fit)$coefficients$cond
   frame <- .build_frame(data, rows, spec, .linkinv(fit, eta, spec$family))

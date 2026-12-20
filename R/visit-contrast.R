@@ -57,13 +57,11 @@ lmm_visit_contrast <- function(fit, visit, treatment, reference, level = 0.95,
   }
   contrast <- as.numeric(groups == treatment) - as.numeric(groups == reference)
   effects <- emmeans::contrast(means, list(difference = contrast), adjust = "none")
-  result <- as.data.frame(summary(effects, infer = c(TRUE, TRUE), level = level))
-  if (nrow(result) != 1L || !is.finite(result$estimate) || !is.finite(result$SE)) {
+  result <- .contrast_summary(effects, level)
+  if (nrow(result) != 1L || !is.finite(result$estimate) || !is.finite(result$se)) {
     .abort("This treatment contrast is not estimable at the requested visit.", "lmmlab_not_available")
   }
-  table <- data.frame(visit = visit, treatment = treatment, reference = reference,
-                      estimate = result$estimate, se = result$SE, df = result$df,
-                      lower = result$lower.CL, upper = result$upper.CL, p.value = result$p.value)
+  table <- data.frame(visit = visit, treatment = treatment, reference = reference, result)
   list(contrast = table, df_method = fit$df_method, level = level, weights = weights,
        reference_grid = grid@grid)
 }

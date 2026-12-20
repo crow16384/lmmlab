@@ -73,7 +73,10 @@ test_that("vignettes are complete vignettes", {
     title <- sub('^title: "(.*)"$', "\\1", grep("^title:", fm, value = TRUE))
     expect_true(any(grepl(paste0("VignetteIndexEntry\\{", gsub("([().])", "\\\\\\1", title), "\\}"), fm)), info = basename(f))
     expect_true(any(grepl("VignetteEngine\\{knitr::rmarkdown\\}", fm))); expect_true(any(grepl("VignetteEncoding\\{UTF-8\\}", fm)))
-    if (any(grepl("^```\\{r([ ,}]|$)", l))) {
+    # Static companion articles can have only hidden setup, with no engine examples.
+    chunks <- grep("^```\\{r([ ,}]|$)", l, value = TRUE)
+    examples <- chunks[!grepl("include\\s*=\\s*FALSE|eval\\s*=\\s*FALSE", chunks)]
+    if (length(examples)) {
       expect_true(any(grepl("eval = engines_ok", l)), info = basename(f))
     }
   }

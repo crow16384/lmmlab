@@ -222,7 +222,7 @@ print.lmm_diagnosis <- function(x, ...) {
     }
     a <- x$acf
     if (!is.null(a) && nrow(a)) cat(sprintf("\nAutocorrelation of decorrelated residuals: lag 1 = %.3f (bound +/- %.3f)%s\n", a$acf[1L], a$bound[1L],
-                             if (nrow(a) > 1L) sprintf("; largest |acf| over lags = %.3f", max(abs(a$acf), na.rm = TRUE)) else ""))
+                             if (nrow(a) > 1L && any(is.finite(a$acf))) sprintf("; largest |acf| over lags = %.3f", max(abs(a$acf), na.rm = TRUE)) else ""))
     r <- x$residuals$cholesky
     if (!is.null(x$covariance_note)) cat(x$covariance_note, "\n")
     else cat(sprintf("Decorrelated residuals: mean %.3f, variance %.3f (1 for a well-fitting covariance model)\n", mean(r), stats::var(r)))
@@ -230,8 +230,10 @@ print.lmm_diagnosis <- function(x, ...) {
   cat("\nInfluence of subjects (leave one subject out)\n")
   if (is.null(x$influence)) cat("  not run: ", x$influence_note, "\n", sep = "") else {
     i <- x$influence; fl <- i[i$flag %in% TRUE, ]; fl <- fl[order(-fl$cook_beta), ]
-    cat(sprintf("  %d refits; Cook's distance of the fixed effects: median %.4f, max %.4f (flag > 4/n = %.4f)\n",
-                nrow(i), stats::median(i$cook_beta, na.rm = TRUE), max(i$cook_beta, na.rm = TRUE), 4 / nrow(i)))
+    cook <- i$cook_beta[is.finite(i$cook_beta)]
+    cat(sprintf("  %d refits; Cook's distance of the fixed effects: %s\n", nrow(i),
+                if (length(cook)) sprintf("median %.4f, max %.4f (flag > 4/n = %.4f)",
+                                          stats::median(cook), max(cook), 4 / nrow(i)) else "not available"))
     if (nrow(fl)) cat(sprintf("  flagged: %s%s\n", paste(utils::head(fl$subject, 8L), collapse = ", "), if (nrow(fl) > 8L) ", ..." else "")) else cat("  no subject flagged\n")
     if (any(is.na(i$cook_beta))) cat(sprintf("  %d refit(s) did not converge even after the optimizer ladder: values left empty (%s)\n", sum(is.na(i$cook_beta)),
                                              paste(utils::head(i$subject[is.na(i$cook_beta)], 6L), collapse = ", ")))

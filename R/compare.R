@@ -139,10 +139,10 @@
 #'
 #' @param set An `lmm_fit_set`.
 #' @param criterion `"BIC"` (default), `"AICc"` or `"AIC"`.
-#' @param corridor Width of the near-equivalence corridor, in criterion units.
+#' @param corridor Width of the near-equivalence corridor, in criterion units (finite and non-negative).
 #' @param force Job ids to rank although their status excludes them.
 #' @param pool_engines Compare Gaussian fits across engines.
-#' @param equiv_tol Tolerance for equivalent candidates.
+#' @param equiv_tol Tolerance for equivalent candidates (finite and non-negative).
 #' @param gr_diagnostics If `TRUE`, compute local G/R sensitivity for supported mixed
 #'   Gaussian fits within the corridor of each group. The diagnostics are advisory.
 #' @return An `lmm_compare` (`$table`, `$groups`, `$lrt`). With `gr_diagnostics = TRUE`,
@@ -156,7 +156,12 @@ lmm_compare <- function(set, criterion = c("BIC", "AICc", "AIC"), corridor = 2, 
     .abort("`gr_diagnostics` must be TRUE or FALSE.", "lmmlab_bad_arg")
   }
   criterion <- match.arg(criterion)
-  if (!is.numeric(corridor) || length(corridor) != 1L || corridor < 0) .abort("`corridor` must be a non-negative number.", "lmmlab_bad_arg")
+  for (arg in c("corridor", "equiv_tol")) {
+    value <- if (arg == "corridor") corridor else equiv_tol
+    if (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value < 0) {
+      .abort(paste0("`", arg, "` must be a finite non-negative number."), "lmmlab_bad_arg")
+    }
+  }
   t <- set$table
   if (is.null(t) || !nrow(t)) .abort("The fit set is empty.", "lmmlab_bad_arg")
   if (!is.null(force)) {

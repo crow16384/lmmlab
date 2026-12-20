@@ -34,6 +34,8 @@ test_that("catalogue and emitted codes reconcile in both directions", {
   # R010 R011 R012
   grab(lmm_roles(make_long(5, 4), response = "AVAL", subject = "USUBJID", time_cont = "VISITN"))
   grab(lmm_roles(make_long(1, 4), response = "AVAL", subject = "USUBJID", time_cont = "VISITN"))
+  d_inf <- d; d_inf$VISITN[1L] <- Inf
+  grab(roles_ok(d_inf))
   # C001 C002 C003 C004 C005 C006 C007 C008 C009 C010
   dc <- d; dc <- rbind(dc, dc[3, ])
   grab(roles_ok(dc))

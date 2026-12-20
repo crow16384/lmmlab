@@ -40,7 +40,7 @@
 #' (visit factor), `group` (treatment/exposure), `baseline`, `covariates`,
 #' `ignore`. `time_cont` and `time_cat` may name the same column (two forms
 #' of one variable) or two
-#' different columns. Pass `NULL` to clear a role of an existing `lmm_study`.
+#' different columns. Continuous time cannot contain infinite values. Pass `NULL` to clear a role of an existing `lmm_study`.
 #'
 #' @param x A data frame, an `lmm_data`, or an `lmm_study` (roles are then updated).
 #' @param ... Role assignments by name.
@@ -150,7 +150,6 @@ lmm_propose_roles <- function(x) {
 
 #' @export
 format.lmm_roles <- function(x, ...) {
-  tab <- .role_table(x)
   src <- attr(x, "source")
   lines <- paste0("roles (", if (is.null(src)) "user" else src, "):")
   for (s in .role_slots) {
@@ -172,7 +171,7 @@ print.lmm_roles <- function(x, ...) {
 
 # Errors that make the profile/checks meaningless.
 .blocking_codes <- c("D001", "R001", "R002", "R003", "R004", "R005", "R006",
-                     "R007", "R008", "R011")
+                     "R007", "R008", "R011", "R013")
 
 .check_roles <- function(dobj, roles) {
   d <- dobj$data
@@ -203,6 +202,10 @@ print.lmm_roles <- function(x, ...) {
   if (has("time_cont") && !is.numeric(d[[roles$time_cont]])) {
     push(.new_issue("R007", where = roles$time_cont,
                     detail = paste0("(class ", class(d[[roles$time_cont]])[1L], ").")))
+  }
+  if (has("time_cont") && is.numeric(d[[roles$time_cont]])) {
+    n_inf <- sum(is.infinite(d[[roles$time_cont]]))
+    if (n_inf > 0L) push(.new_issue("R013", where = roles$time_cont, n = n_inf))
   }
   if (has("time_cat")) {
     nl <- length(unique(d[[roles$time_cat]][!is.na(d[[roles$time_cat]])]))
