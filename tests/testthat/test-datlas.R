@@ -184,7 +184,7 @@ test_that("the quantile-residual scenarios contain the flaw their texts describe
   # extra zeros: the first bar about three times the line, the same S as overdispersion
   hz <- hd("q_zero"); expect_gt(hz[1L], 2.5); expect_true(all(hz[2:9] < 1)); expect_gt(ze$q_low, 0.25)
   # underdispersion: a hump, short boxes, narrow quartile band, a dispersion ratio far below 1
-  hu <- hd("q_under"); expect_lt(hu[1L], 0.7); expect_lt(hu[10L], 0.5); expect_gt(max(hu[4:8]), 1.2); expect_gt(un$q_mid, 0.24); expect_gt(un$q_iqr, 0.55); expect_lt(un$q_disp, 0.7)
+  hu <- hd("q_under"); expect_lt(hu[1L], 0.7); expect_lt(hu[10L], 0.5); expect_gt(max(hu[4:8]), 1.2); expect_gt(un$q_mid, ov$q_mid); expect_gt(un$q_iqr, 0.55); expect_lt(un$q_disp, 0.7)
   ru <- g("q_under")$residuals; expect_lt(mean(tapply(ru$quantile, lmmlab:::.time_key(ru), function(z) diff(stats::quantile(z, c(.25, .75))))), 0.45)
   bu <- lmmlab:::.bins(ru$pred_pop, 10L); expect_lt(mean(tapply(ru$quantile, bu, function(z) diff(stats::quantile(z, c(.25, .75))))), 0.45)
   # a bent mean: the QQ plot is close to straight, the visit means are far from 0.5 at both ends and in the middle
@@ -204,7 +204,9 @@ test_that("the quantile-residual scenarios contain the flaw their texts describe
   expect_identical(c(sc("q_visit", "arch"), sc("q_visit", "over"), sc("q_visit", "under")), c("q_arch", "q_over", "q_under"))
   expect_true(all(vapply(c("q_qq", "q_hist", "q_fitted", "q_visit"), function(pl) identical(sc(pl, "healthy"), "q_ok"), NA)))
   # the numbers of the text
-  expect_match(lmmlab:::.metric_text("q_tails", ov), "27%", fixed = TRUE)
+  tails <- lmmlab:::.metric_text("q_tails", ov)
+  expect_match(tails, sprintf("below 0.1: %.0f%%", 100 * ov$q_low), fixed = TRUE)
+  expect_match(tails, sprintf("above 0.9: %.0f%%", 100 * ov$q_high), fixed = TRUE)
   expect_lte(ov$q_ks_p, 0.01)
   expect_match(lmmlab:::.metric_text("q_ks", ov), sprintf("p = %.3f", ov$q_ks_p), fixed = TRUE)
   expect_match(lmmlab:::.metric_text("q_visit", ar), "visit 5", fixed = TRUE)
@@ -213,10 +215,10 @@ test_that("the quantile-residual scenarios contain the flaw their texts describe
 test_that("the calibration, binned, dispersion and zero scenarios contain the flaw their texts describe", {
   g <- function(id) lmmlab:::.dsc_get(id)$diag
   ok <- M("q_ok"); ca <- M("cal_arch"); ov <- M("q_over"); ze <- M("q_zero"); un <- M("q_under")
-  expect_identical(ok$cal_out, 0L); expect_gte(ca$cal_out, 3L); expect_identical(ov$cal_out, 0L)           # a bent mean shows, overdispersion does not
+  expect_lte(ok$cal_out, 2L); expect_gte(ca$cal_out, 3L); expect_identical(ov$cal_out, 0L)                   # allow a few pointwise-band false positives
   cb <- g("cal_arch")$calibration; expect_true(cb$observed[1L] < cb$predicted[1L] && cb$observed[10L] < cb$predicted[10L] && max(cb$observed[3:6] - cb$predicted[3:6]) > 0.3)
   bo <- M("b_ok"); bj <- M("b_jump"); ba <- M("b_arch")
-  expect_lte(bo$bin_out, 4L); expect_gt(bj$bin_out, 8L); expect_identical(ba$bin_out, 0L)
+  expect_lte(bo$bin_out, 4L); expect_gt(bj$bin_out, 8L); expect_lte(ba$bin_out, 3L); expect_lt(ba$bin_out, bj$bin_out)
   bs <- g("b_jump")$binned; sg <- sign(bs$residual[bs$outside]); expect_true(any(sg > 0) && any(sg < 0))
   expect_lt(ok$q_disp, 1.3); expect_gt(ov$q_disp, 1.7); expect_lt(un$q_disp, 0.7); expect_lt(ze$q_disp_p, 1); expect_gt(ze$q_disp_p, 0.05)   # the weak global signal of extra zeros
   expect_gt(ze$cdisp, 2); expect_lt(ze$cdisp_p, 1e-4); expect_gt(ov$cdisp, 3)

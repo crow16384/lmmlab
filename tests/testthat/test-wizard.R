@@ -159,7 +159,7 @@ test_that("a scripted wizard run equals the direct API run, with back-navigation
   sc <- readLines(file.path(out, "analysis.R"))
   expect_true(any(grepl("^lmm_diagnose|^dg <- lmm_diagnose", sc))); expect_true(any(grepl("^# +formula = FEV1 ~ ARMCD \\* AVISIT \\+ FEV1_BL \\+ us\\(AVISIT \\| USUBJID\\)", sc)))
   expect_false(any(grepl("^# #", sc)))                                                                  # no doubled comment marks
-  expect_true(any(grepl("hash 399b62e8", sc[1])))
+  expect_true(any(grepl(paste0("hash ", substr(s$data_hash, 1L, 8L)), sc[1])))
   expect_false(any(grepl(", \\)", sc)))                                                                   # no empty call arguments
   # the saved session replays to the same result
   s_back <- lmm_session_load(file.path(out, "session.rds"), data = fev)

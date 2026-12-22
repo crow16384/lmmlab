@@ -778,10 +778,10 @@ try: Look at the quantile residuals by visit to find the visit. Add time as a fa
 numbers: q_binned
 
 ### blind
-title: All points inside although the model is wrong
+title: Few points outside, without a clear pattern
 scenario: b_arch
-see: All points lie inside the dashed lines, with no pattern. The plot looks healthy.
-cause: The logit of the probability rises and falls in time, and the model has a straight line. The predicted probabilities hardly differ between visits, so observations of the visits that fit badly are mixed together in the same bins and their errors cancel.
+see: Few points lie outside the dashed lines, without a clear pattern. The plot can still look fairly healthy.
+cause: The logit of the probability rises and falls in time, and the model has a straight line. The predicted probabilities hardly differ between visits, so observations of visits that fit badly are mixed together in the same bins and their errors can partly cancel.
 try: Plot the residuals by visit as well (quantile residuals by visit) and add a quadratic term if they show a pattern. Do not conclude from this plot alone.
 numbers: q_binned
 
