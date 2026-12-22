@@ -165,8 +165,10 @@ test_that("status rules (applied to a real extraction with controlled defects)",
   # natural example: a random intercept with no between-subject variance gives an unusable variance-parameter covariance
   n <- 12; tt <- 0:3
   d <- do.call(rbind, lapply(seq_len(n), function(i) data.frame(id = i, t = tt,
-        y = 10 + 2 * tt + c(1, -1, 1, -1) * ((i %% 3) - 1) * (1 + 0.1 * i) * (-1)^(tt + i))))
+        y = 10 + 2 * tt + c(1, -1, 1, -1) * ((i %% 3) - 1) * (1 + 0.1 * i))))
   st <- lmm_roles(d, response = "y", subject = "id", time_cont = "t")
+  subject_residual_means <- vapply(split(d$y - 10 - 2 * d$t, d$id), mean, numeric(1))
+  expect_equal(unname(subject_residual_means), rep(0, n), tolerance = 1e-12)
   r <- fit_uncached(lmm_spec(st, ranef = "RI"), st, "nlme")
   expect_false(r$status %in% c("ok", "error"))
   expect_true(any(grepl("variance parameters|singular", r$reasons$text)))
