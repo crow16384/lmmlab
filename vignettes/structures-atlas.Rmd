@@ -13,7 +13,7 @@ knitr::opts_chunk$set(collapse=TRUE, comment="#>")
 
 # Purpose and notation
 
-For repeated observations on subject *i*, write **yᵢ = Xᵢβ + Zᵢbᵢ + εᵢ**, where *bᵢ* ~ N(0,G), εᵢ ~ N(0,Rᵢ), and Var(yᵢ)=ZᵢGZᵢᵀ+Rᵢ. **G** is the random-effects (between-subject) covariance; **R** is the residual (within-subject) covariance. A marginal model specifies R directly and has no G terms; an lme4-style mixed model specifies G and ordinarily takes R=σ²I. See the [structure atlas in the app](https://meguty.github.io/lmmlab/articles/spatial-structures.html) for worked examples.
+For repeated observations on subject *i*, write **yᵢ = Xᵢβ + Zᵢbᵢ + εᵢ**, where *bᵢ* ~ N(0,G), εᵢ ~ N(0,Rᵢ), and Var(yᵢ)=ZᵢGZᵢᵀ+Rᵢ. **G** is the random-effects (between-subject) covariance; **R** is the residual (within-subject) covariance. A marginal model specifies R directly and has no G terms; an lme4-style mixed model specifies G and ordinarily takes R=σ²I. See the [structure atlas in the app](https://crow16384.github.io/lmmlab/articles/spatial-structures.html) for worked examples.
 
 # G-side structures: random effects
 

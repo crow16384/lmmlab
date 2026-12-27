@@ -118,7 +118,7 @@ lmmlab импортирует `nlme`, `ggplot2` и `cli`. Остальные д�
 ## Документация
 
 Русские и английские руководства доступны в меню **Articles / Статьи**
-на [сайте lmmlab](https://meguty.github.io/lmmlab/). Русские материалы
+на [сайте lmmlab](https://crow16384.github.io/lmmlab/). Русские материалы
 включают:
 
 - [`vignette("lmmlab-ru")`](articles/lmmlab-ru.md) — полный путь анализа

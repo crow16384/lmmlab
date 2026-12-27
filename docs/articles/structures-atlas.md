@@ -8,7 +8,7 @@ the random-effects (between-subject) covariance; **R** is the residual
 (within-subject) covariance. A marginal model specifies R directly and
 has no G terms; an lme4-style mixed model specifies G and ordinarily
 takes R=σ²I. See the [structure atlas in the
-app](https://meguty.github.io/lmmlab/articles/spatial-structures.html)
+app](https://crow16384.github.io/lmmlab/articles/spatial-structures.html)
 for worked examples.
 
 ## G-side structures: random effects

@@ -3,7 +3,7 @@
 ## lmmlab 0.1.0
 
 [English](NEWS.md) \|
-[Русский](https://meguty.github.io/lmmlab/NEWS-ru.html)
+[Русский](https://crow16384.github.io/lmmlab/NEWS-ru.html)
 
 ### New features
 

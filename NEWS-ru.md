@@ -1,6 +1,6 @@
 # lmmlab 0.1.0
 
-[English](https://meguty.github.io/lmmlab/news/index.html) | Русский
+[English](https://crow16384.github.io/lmmlab/news/index.html) | Русский
 
 ## Новые возможности
 
